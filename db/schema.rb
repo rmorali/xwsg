@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_003744) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_145345) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -69,6 +69,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_003744) do
     t.boolean "ai"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.integer "shield"
+    t.integer "hull"
     t.index ["planet_id"], name: "index_fleets_on_planet_id"
     t.index ["squad_id"], name: "index_fleets_on_squad_id"
     t.index ["unit_id"], name: "index_fleets_on_unit_id"
@@ -108,6 +110,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_003744) do
     t.string "description"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.integer "shield"
+    t.integer "hull"
   end
 
   create_table "rounds", force: :cascade do |t|
