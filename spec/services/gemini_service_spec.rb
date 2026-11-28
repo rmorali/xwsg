@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe GeminiNarrativeService, type: :service do
+RSpec.describe GeminiService, type: :service do
   let!(:round_1) { create(:round, number: 1) }
   let!(:round_2) { create(:round, number: 2) }
   let(:service) { described_class.new(round_2) }
@@ -17,12 +17,66 @@ RSpec.describe GeminiNarrativeService, type: :service do
     allow(service).to receive(:sleep)
   end
 
-  describe '#generate!' do
+  describe '#ask' do
+    it 'sends system and user prompts with optional response_mime_type and returns parsed text' do
+      models_response = instance_double(Net::HTTPSuccess, body: {
+        models: [
+          { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] }
+        ]
+      }.to_json)
+      allow(models_response).to receive(:is_a?).with(Net::HTTPSuccess).and_return(true)
+
+      generate_response = instance_double(Net::HTTPResponse, code: '200', body: {
+        candidates: [
+          { content: { parts: [{ text: '{"blasted": 2}' }] } }
+        ]
+      }.to_json)
+
+      captured_payload = nil
+      allow(http_double).to receive(:request) do |req|
+        if req.is_a?(Net::HTTP::Get)
+          models_response
+        else
+          captured_payload = JSON.parse(req.body)
+          generate_response
+        end
+      end
+
+      result = service.ask(
+        system_prompt: 'Você é um árbitro tático.',
+        user_prompt: 'Resolva o combate em Endor.',
+        temperature: 0.2,
+        max_output_tokens: 512,
+        response_mime_type: 'application/json'
+      )
+
+      expect(result).to eq('{"blasted": 2}')
+      expect(captured_payload.dig('systemInstruction', 'parts', 0, 'text')).to eq('Você é um árbitro tático.')
+      expect(captured_payload.dig('contents', 0, 'parts', 0, 'text')).to eq('Resolva o combate em Endor.')
+      expect(captured_payload.dig('generationConfig', 'temperature')).to eq(0.2)
+      expect(captured_payload.dig('generationConfig', 'maxOutputTokens')).to eq(512)
+      expect(captured_payload.dig('generationConfig', 'responseMimeType')).to eq('application/json')
+    end
+
+    it 'returns nil and sets last_error when API key is missing' do
+      allow(Rails.application.credentials).to receive(:dig).with(:gemini, :api_key).and_return(nil)
+      allow(ENV).to receive(:[]).and_call_original
+      allow(ENV).to receive(:[]).with('GEMINI_API_KEY').and_return(nil)
+
+      expect(Net::HTTP).not_to receive(:new)
+
+      result = service.ask(system_prompt: 'Teste', user_prompt: 'Teste')
+      expect(result).to be_nil
+      expect(service.last_error).to eq('Chave da API do Gemini não configurada')
+    end
+  end
+
+  describe '#generate_narrative! (and #generate! alias)' do
     context 'when there are no battle reports or results for the round' do
       it 'saves a default quiet-cycle message without calling the Gemini API' do
         expect(Net::HTTP).not_to receive(:new)
 
-        result = service.generate!
+        result = service.generate_narrative!
 
         expect(result).to eq('Nenhum confronto ou movimentação relevante foi registrado nos sensores neste ciclo.')
         expect(round_2.reload.narrative).to eq('Nenhum confronto ou movimentação relevante foi registrado nos sensores neste ciclo.')
@@ -40,7 +94,7 @@ RSpec.describe GeminiNarrativeService, type: :service do
       it 'saves an unavailable API message' do
         expect(Net::HTTP).not_to receive(:new)
 
-        result = service.generate!
+        result = service.generate_narrative!
 
         expect(result).to eq('Transmissão da HoloNet indisponível: chave da API do Gemini não configurada.')
         expect(round_2.reload.narrative).to eq('Transmissão da HoloNet indisponível: chave da API do Gemini não configurada.')
@@ -78,11 +132,11 @@ RSpec.describe GeminiNarrativeService, type: :service do
       before do
         create(:battle_report, round: round_1, squad: imperial_squad, content: 'Frota reunida em Kuat.')
         create(:battle_report, round: round_2, squad: imperial_squad, content: 'Bloqueio orbital iniciado em Endor.')
-        create(:result, round: round_2, fleet: named_fleet)
+        create(:result, round: round_2, fleet: named_fleet, shield: 150, hull: 400)
         create(:result, round: round_2, fleet: unnamed_fleet)
       end
 
-      it 'includes fleet descriptions, current reports, and past history in the prompt and saves the narrative' do
+      it 'includes fleet descriptions, integrity stats, current reports, and past history in the prompt' do
         models_response = instance_double(Net::HTTPSuccess, body: {
           models: [
             { name: 'models/gemini-2.5-flash-lite', supportedGenerationMethods: ['generateContent'] },
@@ -113,6 +167,8 @@ RSpec.describe GeminiNarrativeService, type: :service do
         expect(prompt_text).to include('Frota reunida em Kuat.')
         expect(prompt_text).to include('Bloqueio orbital iniciado em Endor.')
         expect(prompt_text).to include('[Esquadrão Tempestade] 1x Imperial Star Destroyer [ISD Executor, capitânia do Lorde Vader]')
+        expect(prompt_text).to include('shield: 150')
+        expect(prompt_text).to include('hull: 400')
         expect(prompt_text).to include('[Aliança Rebelde] 12x X-Wing (')
 
         expect(narrative).to eq("BOLETIM HOLONET - SETOR ENDOR\n\nO ISD Executor liderou o cerco orbital.")
@@ -145,7 +201,7 @@ RSpec.describe GeminiNarrativeService, type: :service do
           end
         end
 
-        expect(service.generate!).to eq('BOLETIM HOLONET - FALLBACK OK')
+        expect(service.generate_narrative!).to eq('BOLETIM HOLONET - FALLBACK OK')
         expect(post_calls).to eq(3)
       end
     end
@@ -156,9 +212,13 @@ RSpec.describe GeminiNarrativeService, type: :service do
         allow(http_double).to receive(:request).and_raise(StandardError, 'Socket closed')
       end
 
-      it 'logs the error and returns nil gracefully' do
+      it 'logs the error and saves a technical failure narrative message' do
         expect(Rails.logger).to receive(:error).with(/Falha ao gerar narrativa do Turno 2/)
-        expect(service.generate!).to be_nil
+
+        result = service.generate_narrative!
+
+        expect(result).to eq('Falha técnica na transmissão da HoloNet (Turno 2): Socket closed')
+        expect(round_2.reload.narrative).to eq('Falha técnica na transmissão da HoloNet (Turno 2): Socket closed')
       end
     end
   end

@@ -4,11 +4,11 @@ require 'uri'
 require 'openssl'
 require 'resolv'
 
-class GeminiNarrativeService
+class GeminiService
   BASE_URL        = 'https://generativelanguage.googleapis.com/v1beta/models'.freeze
   FALLBACK_MODELS = %w[gemini-3.5-flash-lite gemini-3.5-flash gemini-2.5-flash].freeze
 
-  SYSTEM_PROMPT = <<~PROMPT.freeze
+  NARRATIVE_SYSTEM_PROMPT = <<~PROMPT.freeze
     Você é o Cronista Oficial da HoloNet Galáctica redigindo boletins militares de uma campanha no universo de Star Wars.
     Sua tarefa é escrever o resumo do turno atual de combate em português do Brasil, mantendo continuidade com os turnos anteriores.
 
@@ -21,21 +21,49 @@ class GeminiNarrativeService
     6. Retorne apenas texto limpo separado por parágrafos (sem blocos de código ou marcações markdown).
   PROMPT
 
+  attr_reader :last_error
+
   def initialize(round = nil)
     @round = round || Round.current
     @last_error = nil
   end
 
-  def generate!
+  # Método genérico reutilizável para qualquer tarefa de IA no jogo
+  def ask(system_prompt:, user_prompt:, temperature: 0.7, max_output_tokens: 2048, response_mime_type: nil)
+    @last_error = nil
+    api_key = fetch_api_key
+    if api_key.blank?
+      @last_error = 'Chave da API do Gemini não configurada'
+      return nil
+    end
+
+    request_with_resilience(
+      api_key: api_key,
+      system_prompt: system_prompt,
+      user_prompt: user_prompt,
+      temperature: temperature,
+      max_output_tokens: max_output_tokens,
+      response_mime_type: response_mime_type
+    )
+  end
+
+  def generate_narrative!
     return nil unless @round
 
     briefing = build_campaign_briefing
     return save_narrative('Nenhum confronto ou movimentação relevante foi registrado nos sensores neste ciclo.') if briefing.blank?
 
-    api_key = Rails.application.credentials.dig(:gemini, :api_key) || ENV['GEMINI_API_KEY']
-    return save_narrative('Transmissão da HoloNet indisponível: chave da API do Gemini não configurada.') if api_key.blank?
+    if fetch_api_key.blank?
+      return save_narrative('Transmissão da HoloNet indisponível: chave da API do Gemini não configurada.')
+    end
 
-    narrative_text = request_with_resilience(api_key, briefing)
+    narrative_text = ask(
+      system_prompt: NARRATIVE_SYSTEM_PROMPT,
+      user_prompt: "Escreva a narrativa oficial do Turno #{@round.number} considerando todo o contexto abaixo:\n\n#{briefing}",
+      temperature: 0.75,
+      max_output_tokens: 2048
+    )
+
     if narrative_text.blank?
       detail = @last_error.present? ? " (#{@last_error})" : ''
       return save_narrative("Transmissão da HoloNet interrompida: falha de comunicação com os retransmissores do Gemini neste turno#{detail}.")
@@ -43,11 +71,17 @@ class GeminiNarrativeService
 
     save_narrative(narrative_text.strip)
   rescue StandardError => e
-    Rails.logger.error("[GeminiNarrativeService] Falha ao gerar narrativa do Turno #{@round&.number}: #{e.class} - #{e.message}")
+    Rails.logger.error("[GeminiService] Falha ao gerar narrativa do Turno #{@round&.number}: #{e.class} - #{e.message}")
     save_narrative("Falha técnica na transmissão da HoloNet (Turno #{@round&.number}): #{e.message}")
   end
 
+  alias generate! generate_narrative!
+
   private
+
+  def fetch_api_key
+    Rails.application.credentials.dig(:gemini, :api_key) || ENV['GEMINI_API_KEY']
+  end
 
   def build_campaign_briefing
     current_results = Result.where(round: @round).includes(fleet: [:unit, :squad, :planet]).to_a
@@ -110,65 +144,82 @@ class GeminiNarrativeService
     lines.join("\n")
   end
 
-  def request_with_resilience(api_key, briefing)
+  def request_with_resilience(api_key:, system_prompt:, user_prompt:, temperature:, max_output_tokens:, response_mime_type:)
     discovered = discover_flash_models(api_key)
     models_to_try = (FALLBACK_MODELS + discovered).uniq
 
     models_to_try.each do |model|
-      text = try_model(model, api_key, briefing)
+      text = try_model(
+        model: model,
+        api_key: api_key,
+        system_prompt: system_prompt,
+        user_prompt: user_prompt,
+        temperature: temperature,
+        max_output_tokens: max_output_tokens,
+        response_mime_type: response_mime_type
+      )
       return text if text.present?
     end
 
     nil
   end
 
-  def try_model(model, api_key, briefing)
+  def try_model(model:, api_key:, system_prompt:, user_prompt:, temperature:, max_output_tokens:, response_mime_type:)
     2.times do |attempt|
-      status, body = post_to_gemini(model, api_key, briefing)
+      status, body = post_to_gemini(
+        model: model,
+        api_key: api_key,
+        system_prompt: system_prompt,
+        user_prompt: user_prompt,
+        temperature: temperature,
+        max_output_tokens: max_output_tokens,
+        response_mime_type: response_mime_type
+      )
 
       if status == 200
         parsed = JSON.parse(body)
         text = parsed.dig('candidates', 0, 'content', 'parts', 0, 'text')
         if text.present?
-          Rails.logger.info("[GeminiNarrativeService] Narrativa gerada com sucesso usando #{model}")
+          Rails.logger.info("[GeminiService] Resposta gerada com sucesso usando #{model}")
           return text
         end
 
         finish_reason = parsed.dig('candidates', 0, 'finishReason') || parsed.dig('promptFeedback', 'blockReason') || 'sem texto'
         @last_error = "#{model}: HTTP 200 mas resposta vazia (#{finish_reason})"
-        Rails.logger.warn("[GeminiNarrativeService] #{@last_error}")
+        Rails.logger.warn("[GeminiService] #{@last_error}")
         break
       elsif [429, 503, 504].include?(status)
         @last_error = "#{model}: HTTP #{status}"
-        Rails.logger.warn("[GeminiNarrativeService] #{model} indisponível/lento (HTTP #{status}), tentativa #{attempt + 1}...")
+        Rails.logger.warn("[GeminiService] #{model} indisponível/lento (HTTP #{status}), tentativa #{attempt + 1}...")
         sleep(1)
       else
         api_msg = (JSON.parse(body).dig('error', 'message') rescue body.to_s[0..120])
         @last_error = "#{model}: HTTP #{status} - #{api_msg}"
-        Rails.logger.error("[GeminiNarrativeService] #{@last_error}")
+        Rails.logger.error("[GeminiService] #{@last_error}")
         break
       end
     end
     nil
   end
 
-  def post_to_gemini(model, api_key, briefing)
+  def post_to_gemini(model:, api_key:, system_prompt:, user_prompt:, temperature:, max_output_tokens:, response_mime_type:)
     uri = URI("#{BASE_URL}/#{model}:generateContent?key=#{api_key}")
     http = build_http(uri, read_timeout: 55)
 
     gen_config = {
-      temperature: 0.75,
-      maxOutputTokens: 2048
+      temperature: temperature,
+      maxOutputTokens: max_output_tokens
     }
+    gen_config[:responseMimeType] = response_mime_type if response_mime_type.present?
 
     payload = {
       systemInstruction: {
-        parts: [{ text: SYSTEM_PROMPT }]
+        parts: [{ text: system_prompt }]
       },
       contents: [
         {
           role: 'user',
-          parts: [{ text: "Escreva a narrativa oficial do Turno #{@round.number} considerando todo o contexto abaixo:\n\n#{briefing}" }]
+          parts: [{ text: user_prompt }]
         }
       ],
       generationConfig: gen_config
@@ -181,7 +232,7 @@ class GeminiNarrativeService
     [response.code.to_i, response.body]
   rescue Net::ReadTimeout, Net::OpenTimeout => e
     @last_error = "#{model}: #{e.class}"
-    Rails.logger.warn("[GeminiNarrativeService] Timeout em #{model}: #{e.class}")
+    Rails.logger.warn("[GeminiService] Timeout em #{model}: #{e.class}")
     [504, e.message]
   end
 

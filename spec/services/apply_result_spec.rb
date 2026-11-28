@@ -6,11 +6,12 @@ RSpec.describe ApplyResult, type: :service do
     @squad_a = create(:squad)
     @squad_b = create(:squad)
     @fleet_a = create(:fleet, quantity: 10, squad: @squad_a, planet: planet)
-    @fleet_b = create(:fleet, quantity:10, squad: @squad_b, planet: planet)
+    @fleet_b = create(:fleet, quantity: 10, squad: @squad_b, planet: planet)
     CreateResult.new.create!
     @result = Result.last
     @fleet = @result.fleet
   end
+
   context 'blasted units' do
     it 'all of them' do
       @result.update(blasted: 10)
@@ -23,6 +24,7 @@ RSpec.describe ApplyResult, type: :service do
       expect(@fleet.quantity).to eq(9)
     end
   end
+
   context 'Fled units' do
     before do
       @destination = create(:planet)
@@ -37,34 +39,32 @@ RSpec.describe ApplyResult, type: :service do
     end
     it 'only one' do
       @result.update(fled: 1)
-      
-      # Vamos garantir que estamos comparando com a frota certa
+
       original_fleet = @result.fleet
-      
-      # Verificamos que uma nova frota será criada
+
       expect {
         ApplyResult.new(@result).flee!
       }.to change(Fleet, :count).by(1)
 
       expect(original_fleet.reload.quantity).to eq(9)
-      
-      # Em vez de Fleet.last, pegamos a frota que acabou de ser criada para o destino
+
       new_fleet = Fleet.where(planet: @destination).last
-      
+
       expect(new_fleet.quantity).to eq(1)
       expect(new_fleet.planet).to eq(@destination)
     end
     it 'best route allied planets' do
-     @allied_destination = create(:planet)
-     @route = create(:route, vector_a: planet, vector_b: @allied_destination)
-     @fleet_c = create(:fleet, quantity:10, squad: @squad_b, planet: @allied_destination)
-     @result.update(fled: 10)
-     ApplyResult.new(@result).flee!
-     expect(Fleet.last.quantity).to eq(10)
-     expect(Fleet.last.squad).to eq(@squad_b)
-     expect(Fleet.last.planet).to eq(@allied_destination)
+      @allied_destination = create(:planet)
+      @route = create(:route, vector_a: planet, vector_b: @allied_destination)
+      @fleet_c = create(:fleet, quantity: 10, squad: @squad_b, planet: @allied_destination)
+      @result.update(fled: 10)
+      ApplyResult.new(@result).flee!
+      expect(Fleet.last.quantity).to eq(10)
+      expect(Fleet.last.squad).to eq(@squad_b)
+      expect(Fleet.last.planet).to eq(@allied_destination)
     end
   end
+
   context 'captured units' do
     it 'all of them' do
       @result.update(captured: 10, captor: @squad_b)
@@ -75,28 +75,25 @@ RSpec.describe ApplyResult, type: :service do
     end
     it 'only one' do
       @result.update(captured: 1, captor: @squad_b)
-      
-      # Guardamos a referência da frota original
+
       original_fleet = @result.fleet
-      
-      # Garantimos que uma nova frota será realmente criada no banco
+
       expect {
         ApplyResult.new(@result).capture!
       }.to change(Fleet, :count).by(1)
 
-      # A frota original perde 1 unidade
       expect(original_fleet.reload.quantity).to eq(9)
-      
-      # Em vez do .last genérico, buscamos especificamente a frota que o @squad_b acabou de ganhar
+
       new_fleet = Fleet.where(squad: @squad_b).where.not(id: original_fleet.id).last
-      
+
       expect(new_fleet.quantity).to eq(1)
       expect(new_fleet.squad).to eq(@squad_b)
     end
   end
+
   context 'unload carrier' do
     before(:each) do
-      @cargo = create(:fleet, quantity:10, squad: @squad_b, carrier: @fleet_b, planet: planet)
+      @cargo = create(:fleet, quantity: 10, squad: @squad_b, carrier: @fleet_b, planet: planet)
     end
     it 'when totally destroyed' do
       @result.update(blasted: 10)
@@ -112,6 +109,39 @@ RSpec.describe ApplyResult, type: :service do
       @result.update(captured: 1)
       ApplyResult.new(@result).capture!
       expect(@cargo.reload.carrier).to_not eq(@fleet_b)
+    end
+  end
+
+  context 'syncing shield and hull integrity' do
+    it 'persists partial shield and hull damage back to surviving fleet' do
+      @fleet.update!(quantity: 1, shield: 400, hull: 600)
+      @result.update!(quantity: 1, shield: 150, hull: 480, blasted: 0)
+
+      ApplyResult.new(@result).apply!
+
+      expect(@fleet.reload.shield).to eq(150)
+      expect(@fleet.hull).to eq(480)
+      expect(@fleet.quantity).to eq(1)
+    end
+
+    it 'allows shield to drop to zero without destroying the fleet' do
+      @fleet.update!(quantity: 1, shield: 200, hull: 300)
+      @result.update!(quantity: 1, shield: 0, hull: 290, blasted: 0)
+
+      ApplyResult.new(@result).apply!
+
+      expect(@fleet.reload.shield).to eq(0)
+      expect(@fleet.hull).to eq(290)
+    end
+
+    it 'does not overwrite fleet shield or hull when result values are nil' do
+      @fleet.update!(quantity: 1, shield: 250, hull: 500)
+      @result.update!(quantity: 1, shield: nil, hull: nil, blasted: 0)
+
+      ApplyResult.new(@result).apply!
+
+      expect(@fleet.reload.shield).to eq(250)
+      expect(@fleet.hull).to eq(500)
     end
   end
 end

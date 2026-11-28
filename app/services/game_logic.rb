@@ -52,9 +52,9 @@ class GameLogic
     # Gera a narrativa ANTES do ApplyResult para que frotas destruídas (quantity == 0)
     # ainda existam no banco com suas descriptions e quantidades originais
     begin
-      GeminiNarrativeService.new(@round).generate!
+      GeminiService.new(@round).generate_narrative!
     rescue StandardError => e
-      Rails.logger.error("[GameLogic] Erro ao chamar GeminiNarrativeService: #{e.message}")
+      Rails.logger.error("[GameLogic] Erro ao chamar GeminiService: #{e.message}")
     end
 
     results = Result.where(round: @round)

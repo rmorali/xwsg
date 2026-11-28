@@ -16,8 +16,8 @@ RSpec.describe GameLogic, type: :service do
     @rebel = create(:squad, faction: Faction.second)
     @round = Round.current
 
-    narrative_double = instance_double(GeminiNarrativeService, generate!: 'Narrativa gerada')
-    allow(GeminiNarrativeService).to receive(:new).and_return(narrative_double)
+    narrative_double = instance_double(GeminiService, generate_narrative!: 'Narrativa gerada', generate!: 'Narrativa gerada')
+    allow(GeminiService).to receive(:new).and_return(narrative_double)
   end
 
   context 'all squads ready' do
@@ -119,12 +119,27 @@ RSpec.describe GameLogic, type: :service do
       expect(Result.all.count).to be > 0
     end
 
-    it 'triggers GeminiNarrativeService when finishing the combat turn' do
-      narrative_double = instance_double(GeminiNarrativeService, generate!: 'Crônica do Turno')
-      expect(GeminiNarrativeService).to receive(:new).with(@round).and_return(narrative_double)
-      expect(narrative_double).to receive(:generate!)
+    it 'triggers GeminiService when finishing the combat turn' do
+      narrative_double = instance_double(GeminiService, generate_narrative!: 'Crônica do Turno')
+      expect(GeminiService).to receive(:new).with(@round).and_return(narrative_double)
+      expect(narrative_double).to receive(:generate_narrative!)
 
       GameLogic.new.finished!
+    end
+
+    it 'persists updated shield and hull on surviving fleets when finishing combat' do
+      cap_unit = create(:unit, type: 'CapitalShip', shield: 500, hull: 800)
+      capital_fleet = create(:fleet, unit: cap_unit, squad: @squad_a, planet: planet, quantity: 1, shield: 500, hull: 800)
+
+      GameLogic.new.space_combat!
+
+      result = Result.find_by(round: @round, fleet: capital_fleet)
+      result.update!(shield: 180, hull: 620, blasted: 0)
+
+      GameLogic.new.finished!
+
+      expect(capital_fleet.reload.shield).to eq(180)
+      expect(capital_fleet.hull).to eq(620)
     end
   end
 end

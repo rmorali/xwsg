@@ -11,9 +11,9 @@ class Result < ApplicationRecord
   belongs_to :armament, class_name: 'Unit', foreign_key: 'armament_id', optional: true
 
   delegate :name, :credits, :type, :influence_ratio, :facility?, :image,
-           :hyperdrive, :groupable, :carriable, :armable, :armory, :producing_time, to: :unit
+           :hyperdrive, :groupable, :groupable?, :carriable, :armable, :armory, :producing_time, to: :unit
 
-  validates_numericality_of :blasted, :fled, :captured, allow_nil: true
+  validates_numericality_of :blasted, :fled, :captured, :shield, :hull, allow_nil: true
   validate :captor_if_captured
   validate :posted_results
 
@@ -74,7 +74,7 @@ class Result < ApplicationRecord
 
   def influence
     fleet_influence = 0
-    fleet_influence = quantity * credits * influence_ratio unless moving? || in_production? 
+    fleet_influence = quantity * credits * influence_ratio unless moving? || in_production?
     fleet_influence
   end
 
@@ -88,5 +88,4 @@ class Result < ApplicationRecord
     return errors.add :blasted, 'exceed fleet quantity' if posted > quantity.to_i || posted < 0
     true
   end
-
 end

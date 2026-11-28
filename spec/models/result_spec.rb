@@ -17,6 +17,8 @@ RSpec.describe Result, type: :model do
     it { is_expected.to validate_numericality_of(:blasted).allow_nil }
     it { is_expected.to validate_numericality_of(:fled).allow_nil }
     it { is_expected.to validate_numericality_of(:captured).allow_nil }
+    it { is_expected.to validate_numericality_of(:shield).allow_nil }
+    it { is_expected.to validate_numericality_of(:hull).allow_nil }
 
     it 'requires a captor when captured is greater than zero' do
       result = build(:result, quantity: 10, captured: 2, captor: nil)
@@ -38,6 +40,16 @@ RSpec.describe Result, type: :model do
 
       exact = build(:result, quantity: 5, blasted: 2, fled: 2, captured: 1, captor: captor)
       expect(exact).to be_valid
+    end
+  end
+
+  describe '#groupable?' do
+    it 'delegates groupable? flag from unit' do
+      fighter_unit = create(:unit, groupable: true)
+      capital_unit = create(:unit, type: 'CapitalShip', groupable: false)
+
+      expect(build(:result, unit: fighter_unit).groupable?).to be true
+      expect(build(:result, unit: capital_unit).groupable?).to be false
     end
   end
 
