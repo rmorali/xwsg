@@ -10,7 +10,7 @@ class SquadsController < ApplicationController
 
   def create
     @squad = Squad.create(squad_params)
-    @squad.update(color: resolve_color(squad_params[:color]), credits: 1000)
+    @squad.update(color: resolve_color(squad_params[:color]), credits: 0, metals: 0, rare_elements: 0, map_ratio: 100)
     current_user.squad = @squad
     current_user.save
     redirect_to map_squads_path

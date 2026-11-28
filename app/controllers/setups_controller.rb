@@ -22,7 +22,11 @@ class SetupsController < ApplicationController
 
   def new_game
     @round = Round.current
-    GameLogic.new.new_game!
+    if Fleet.none? && Squad.sum(:credits).to_i.zero?
+      GameLogic.new.new_game!
+    else
+      redirect_to setups_path, alert: 'A partida já foi iniciada. Execute o Reset de Game antes de iniciar um novo jogo.'
+    end
   end
 
   def finaliza_turno
@@ -34,7 +38,7 @@ class SetupsController < ApplicationController
   def reset_game
     ActiveRecord::Base.transaction do
       admin_user = User.find_by(email: 'setup@xwsg.com')
-      admin_squad_id = admin_user&.squad_id
+      admin_squad = Squad.find_by(id: admin_user&.squad_id) || Squad.order(:id).first
 
       # 1. Remove registros móveis respeitando as foreign keys
       BattleReport.delete_all
@@ -42,26 +46,35 @@ class SetupsController < ApplicationController
       Fleet.delete_all
       Round.delete_all
 
-      # 2. Remove usuários jogadores e todos os Squads exceto o do admin
+      # 2. Remove usuários jogadores (mantendo apenas setup@xwsg.com)
       User.where.not(email: 'setup@xwsg.com').delete_all
-      if admin_squad_id.present?
-        Squad.where.not(id: admin_squad_id).delete_all
-        Squad.where(id: admin_squad_id).update_all(credits: 0, ready: nil)
+
+      # 3. Mantém apenas o primeiro Squad do admin e zera todos os recursos/estados de partida
+      if admin_squad.present?
+        Squad.where.not(id: admin_squad.id).delete_all
+        admin_squad.update_columns(
+          credits: 0,
+          metals: 0,
+          rare_elements: 0,
+          ready: nil,
+          map_ratio: 100
+        )
+        admin_user&.update_columns(squad_id: admin_squad.id)
       else
         Squad.delete_all
       end
 
-      # 3. Remove rotas de wormhole geradas na partida e limpa estado dinâmico dos planetas
+      # 4. Remove rotas de wormhole geradas na partida e limpa estado dinâmico dos planetas
       Route.where(wormhole: true).delete_all
       Planet.update_all(credits: 0, domination: nil)
 
-      # 4. Reinicia as sequências do SQLite das tabelas móveis para ID 1
+      # 5. Reinicia as sequências do SQLite das tabelas móveis
       %w[battle_reports results fleets rounds].each do |table_name|
         ActiveRecord::Base.connection.execute("DELETE FROM sqlite_sequence WHERE name = '#{table_name}'")
       end
-      ActiveRecord::Base.connection.execute("DELETE FROM sqlite_sequence WHERE name = 'squads'") if admin_squad_id.blank?
+      ActiveRecord::Base.connection.execute("DELETE FROM sqlite_sequence WHERE name = 'squads'") if admin_squad.blank?
 
-      # 5. Cria o Round inicial (id: 1, phase: 0 => strategy)
+      # 6. Cria o Round inicial (id: 1, phase: 0 => strategy)
       Round.create!(phase: 0)
     end
 

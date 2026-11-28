@@ -379,7 +379,8 @@ TEXT
 
   <!-- QUARTA LINHA: CONTROLE DE CICLO & RESET DE PARTIDA -->
   <% if is_admin %>
-    <% can_start_new_game = Squad.exists? && Fleet.none? && Squad.sum(:credits).zero? %>
+    <% has_player_squads = Squad.where.not(id: @user.squad_id).exists? %>
+    <% can_start_new_game = has_player_squads && Fleet.none? && Squad.sum(:credits).to_i.zero? %>
 
     <div class="terminal-card" style="border-left-color: #f59e0b; margin-top: 10px;">
       <div class="terminal-card-header terminal-header-split">
