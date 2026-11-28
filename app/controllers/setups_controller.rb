@@ -1,10 +1,11 @@
 class SetupsController < ApplicationController
   before_action :authenticate_user!
+  before_action :ensure_admin!, only: %i[update new_game finaliza_turno reset_game]
 
   def index
     @user = current_user
     @setup = Setup.current
-    @units = ['CapitalShip','LightTransport','HeavyTransport','Trooper']
+    @units = ['CapitalShip', 'LightTransport', 'HeavyTransport', 'Trooper']
     @round = Round.current
   end
 
@@ -15,7 +16,7 @@ class SetupsController < ApplicationController
   def update
     @setup = Setup.find(params[:id])
     @setup.update(setup_params)
-    Squad.update_all(ai_level: setup_params[:ai_level])
+    Squad.update_all(ai_level: setup_params[:ai_level]) if setup_params[:ai_level].present?
     redirect_back(fallback_location: root_path)
   end
 
@@ -30,7 +31,48 @@ class SetupsController < ApplicationController
     @round = Round.current
   end
 
+  def reset_game
+    ActiveRecord::Base.transaction do
+      admin_user = User.find_by(email: 'setup@xwsg.com')
+      admin_squad_id = admin_user&.squad_id
+
+      # 1. Remove registros móveis respeitando as foreign keys
+      BattleReport.delete_all
+      Result.delete_all
+      Fleet.delete_all
+      Round.delete_all
+
+      # 2. Remove usuários jogadores e todos os Squads exceto o do admin
+      User.where.not(email: 'setup@xwsg.com').delete_all
+      if admin_squad_id.present?
+        Squad.where.not(id: admin_squad_id).delete_all
+        Squad.where(id: admin_squad_id).update_all(credits: 0, ready: nil)
+      else
+        Squad.delete_all
+      end
+
+      # 3. Remove rotas de wormhole geradas na partida e limpa estado dinâmico dos planetas
+      Route.where(wormhole: true).delete_all
+      Planet.update_all(credits: 0, domination: nil)
+
+      # 4. Reinicia as sequências do SQLite das tabelas móveis para ID 1
+      %w[battle_reports results fleets rounds].each do |table_name|
+        ActiveRecord::Base.connection.execute("DELETE FROM sqlite_sequence WHERE name = '#{table_name}'")
+      end
+      ActiveRecord::Base.connection.execute("DELETE FROM sqlite_sequence WHERE name = 'squads'") if admin_squad_id.blank?
+
+      # 5. Cria o Round inicial (id: 1, phase: 0 => strategy)
+      Round.create!(phase: 0)
+    end
+
+    @round = Round.current
+  end
+
   private
+
+  def ensure_admin!
+    redirect_to setups_path, alert: 'Acesso restrito ao administrador.' unless current_user&.email == 'setup@xwsg.com'
+  end
 
   def setup_params
     params.require(:setup).permit(
@@ -43,6 +85,8 @@ class SetupsController < ApplicationController
       :upgrade_cost,
       :builder_unit,
       :ai,
-      :ai_level)
+      :ai_level,
+      :narrative_system_prompt
+    )
   end
 end

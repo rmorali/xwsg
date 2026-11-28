@@ -1,7 +1,38 @@
-<h1>Passa Turno OK</h1>
-<br>
-<br>
-Fase atual: <%= @round.phase %>
-<br>
-<br>
-<%= link_to 'Voltar', setups_path %>
+<script>
+  document.title = "SISTEMA // VIRADA DE TURNO";
+</script>
+
+<div class="fleet-terminal">
+  <div class="terminal-card" style="border-left-color: #f59e0b;">
+    <div class="terminal-card-header terminal-header-split">
+      <span style="color: #fbbf24;">VIRADA FORÇADA DE TURNO EXECUTADA</span>
+      <span class="level-pill">ADMIN ACTION</span>
+    </div>
+
+    <div class="tactical-form-grid">
+      <div style="background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 4px; padding: 12px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+          <div>
+            <div style="font-size: 10px; color: #94a3b8; letter-spacing: 0.5px;">CICLO ATUAL</div>
+            <div style="font-size: 16px; font-weight: 700; color: #f8fafc; margin-top: 2px;">
+              TURNO #<%= format('%02d', @round.number) %>
+            </div>
+          </div>
+
+          <div style="text-align: right;">
+            <div style="font-size: 10px; color: #94a3b8; letter-spacing: 0.5px; margin-bottom: 4px;">FASE ATUAL</div>
+            <span class="hud-phase-badge phase-<%= @round.phase %>"><%= @round.phase.upcase %></span>
+          </div>
+        </div>
+
+        <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(148, 163, 184, 0.25); font-size: 11.5px; color: #cbd5e1; line-height: 1.5;">
+          ✔ Todos os esquadrões foram marcados como prontos e a transição de fase foi processada com sucesso.
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <%= link_to 'VOLTAR AOS PARÂMETROS', setups_path, class: 't-btn t-btn-primary', style: 'flex: 1; text-align: center;' %>
+      </div>
+    </div>
+  </div>
+</div>

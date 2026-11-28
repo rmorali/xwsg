@@ -16,13 +16,24 @@ RSpec.describe Setup, type: :model do
     expect(setup.ai_level).to be_a(Integer)
   end
 
-  before do
-  end
-
   it 'returns game settings' do
     setup = Setup.new
     setup.save
     expect(Setup.current).to_not be_nil
   end
 
+  describe '#effective_narrative_prompt' do
+    it 'falls back to DEFAULT_NARRATIVE_SYSTEM_PROMPT when blank' do
+      setup = build(:setup, narrative_system_prompt: nil)
+      expect(setup.effective_narrative_prompt).to eq(Setup::DEFAULT_NARRATIVE_SYSTEM_PROMPT)
+
+      setup.narrative_system_prompt = '   '
+      expect(setup.effective_narrative_prompt).to eq(Setup::DEFAULT_NARRATIVE_SYSTEM_PROMPT)
+    end
+
+    it 'returns the custom prompt configured by the administrator when present' do
+      setup = build(:setup, narrative_system_prompt: 'Narre no estilo documental imperial.')
+      expect(setup.effective_narrative_prompt).to eq('Narre no estilo documental imperial.')
+    end
+  end
 end

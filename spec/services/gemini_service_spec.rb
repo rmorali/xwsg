@@ -136,7 +136,7 @@ RSpec.describe GeminiService, type: :service do
         create(:result, round: round_2, fleet: unnamed_fleet)
       end
 
-      it 'includes fleet descriptions, integrity stats, current reports, and past history in the prompt' do
+      it 'uses Setup::DEFAULT_NARRATIVE_SYSTEM_PROMPT by default, includes campaign context, and saves the narrative' do
         models_response = instance_double(Net::HTTPSuccess, body: {
           models: [
             { name: 'models/gemini-2.5-flash-lite', supportedGenerationMethods: ['generateContent'] },
@@ -163,6 +163,8 @@ RSpec.describe GeminiService, type: :service do
 
         narrative = service.generate!
 
+        expect(captured_payload.dig('systemInstruction', 'parts', 0, 'text')).to eq(Setup::DEFAULT_NARRATIVE_SYSTEM_PROMPT)
+
         prompt_text = captured_payload.dig('contents', 0, 'parts', 0, 'text')
         expect(prompt_text).to include('Frota reunida em Kuat.')
         expect(prompt_text).to include('Bloqueio orbital iniciado em Endor.')
@@ -173,6 +175,38 @@ RSpec.describe GeminiService, type: :service do
 
         expect(narrative).to eq("BOLETIM HOLONET - SETOR ENDOR\n\nO ISD Executor liderou o cerco orbital.")
         expect(round_2.reload.narrative).to eq(narrative)
+      end
+
+      it 'uses the custom narrative_system_prompt configured in Setup.current when present' do
+        create(:setup, narrative_system_prompt: 'Diretriz customizada do Mestre do Jogo.')
+
+        models_response = instance_double(Net::HTTPSuccess, body: {
+          models: [
+            { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] }
+          ]
+        }.to_json)
+        allow(models_response).to receive(:is_a?).with(Net::HTTPSuccess).and_return(true)
+
+        generate_response = instance_double(Net::HTTPResponse, code: '200', body: {
+          candidates: [
+            { content: { parts: [{ text: 'BOLETIM CUSTOMIZADO' }] } }
+          ]
+        }.to_json)
+
+        captured_payload = nil
+        allow(http_double).to receive(:request) do |req|
+          if req.is_a?(Net::HTTP::Get)
+            models_response
+          else
+            captured_payload = JSON.parse(req.body)
+            generate_response
+          end
+        end
+
+        result = service.generate_narrative!
+
+        expect(captured_payload.dig('systemInstruction', 'parts', 0, 'text')).to eq('Diretriz customizada do Mestre do Jogo.')
+        expect(result).to eq('BOLETIM CUSTOMIZADO')
       end
 
       it 'falls back to the next available model when the primary model fails with HTTP 429' do

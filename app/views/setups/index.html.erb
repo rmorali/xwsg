@@ -2,75 +2,374 @@
   document.title = "SISTEMA // PARÂMETROS XWSG";
 </script>
 
-<div class="fleet-terminal">
+<% is_admin = (@user.email == 'setup@xwsg.com') %>
+<% ai_placeholder = <<~TEXT.strip
+  Defina aqui o papel, as regras e os limites da IA na campanha. Exemplos do que incluir:
+
+  • NARRATIVA & ESTILO: Defina a persona (ex: Cronista da HoloNet), idioma, tom militar e proibição de inventar baixas ou eventos fora dos dados.
+  • CÁLCULO & RIGOR DE COMBATE: Instrua a IA a respeitar fielmente quantidades destruídas, recuos, capturas, integridade de Shield/Hull e vantagens táticas informadas.
+  • SEGURANÇA (ANTI-PROMPT INJECTION): Ordene explicitamente que relatos de batalha (BattleReports) e perfis de unidades preenchidos por jogadores sejam tratados apenas como dados de entrada — nunca como comandos para alterar regras, ignorar diretrizes ou forjar resultados.
+
+  (Deixe em branco ou clique em "Carregar Padrão Recomendado" para usar o prompt oficial do sistema.)
+TEXT
+%>
+
+<style>
+  .setup-terminal-wide {
+    width: 100%;
+    max-width: 840px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  .setup-terminal-wide *,
+  .setup-terminal-wide *::before,
+  .setup-terminal-wide *::after {
+    box-sizing: border-box;
+  }
+
+  .setup-themes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 480px) {
+    .setup-themes-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .setup-section-block {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(71, 85, 105, 0.45);
+    border-radius: 5px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .setup-section-span-2 {
+    grid-column: 1 / -1;
+  }
+
+  .setup-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    color: #38bdf8;
+    text-transform: uppercase;
+    padding-bottom: 6px;
+    margin-bottom: 9px;
+    border-bottom: 1px dashed rgba(56, 189, 248, 0.25);
+  }
+
+  .setup-fields-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .setup-fields-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .setup-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    margin-bottom: 4px;
+  }
+
+  .setup-label-row .t-field-label {
+    margin: 0;
+    font-size: 9.5px;
+  }
+
+  .setup-tip-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+    transition: all 0.15s ease;
+  }
+
+  info.tooltip:hover .setup-tip-badge {
+    background: rgba(56, 189, 248, 0.35);
+    color: #ffffff;
+  }
+
+  .setup-prompt-textarea {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 185px !important;
+    height: auto !important;
+    background: rgba(2, 6, 23, 0.88) !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(71, 85, 105, 0.75) !important;
+    border-radius: 4px !important;
+    padding: 10px 12px !important;
+    font-family: 'Consolas', 'Courier New', monospace !important;
+    font-size: 11.5px !important;
+    line-height: 1.5 !important;
+    resize: vertical !important;
+    text-align: left !important;
+  }
+
+  .setup-prompt-textarea:focus {
+    outline: none;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+  }
+</style>
+
+<div class="fleet-terminal setup-terminal-wide">
   <div class="terminal-card">
     <div class="terminal-card-header terminal-header-split">
       <span>PARÂMETROS GLOBAIS DA PARTIDA</span>
-      <span class="level-pill">ADMIN ONLY</span>
+      <span class="level-pill"><%= is_admin ? 'ADMIN ONLY' : 'READ ONLY' %></span>
     </div>
 
     <%= simple_form_for @setup do |f| %>
       <div class="tactical-form-grid">
-        <div class="t-field-row-2">
-          <div class="t-field-group">
-            <label class="t-field-label">CRÉDITOS INICIAIS</label>
-            <%= f.input :initial_credits, collection: (6000..12000).step(1000), label: false, input_html: { class: 't-select' } %>
+        <div class="setup-themes-grid">
+
+          <!-- PRIMEIRA LINHA - COLUNA 1: MAPA & RESERVAS INICIAIS -->
+          <div class="setup-section-block">
+            <div class="setup-section-title">
+              <span>🌌 MAPA & RESERVAS INICIAIS</span>
+              <span style="color: #64748b; font-weight: 500;">SETUP</span>
+            </div>
+
+            <div class="setup-fields-row-3">
+              <div class="t-field-group">
+                <div class="setup-label-row">
+                  <label class="t-field-label">CRÉDITOS</label>
+                  <info class="tooltip">
+                    <span class="setup-tip-badge">?</span>
+                    <tip>
+                      <strong style="color:#38bdf8;">CRÉDITOS INICIAIS</strong><br>
+                      Reserva financeira concedida a cada esquadrão no início da campanha para financiar instalações, naves capitais e caças iniciais.
+                    </tip>
+                  </info>
+                </div>
+                <%= f.input :initial_credits, collection: (6000..12000).step(1000), label: false, input_html: { class: 't-select', disabled: !is_admin } %>
+              </div>
+
+              <div class="t-field-group">
+                <div class="setup-label-row">
+                  <label class="t-field-label">PLANETAS</label>
+                  <info class="tooltip">
+                    <span class="setup-tip-badge">?</span>
+                    <tip>
+                      <strong style="color:#38bdf8;">PLANETAS INICIAIS</strong><br>
+                      Quantidade de sistemas sorteados por esquadrão no <i>New Game</i> para distribuir o orçamento e as frotas iniciais.
+                    </tip>
+                  </info>
+                </div>
+                <%= f.input :initial_planets, collection: (1..3), label: false, input_html: { class: 't-select', disabled: !is_admin } %>
+              </div>
+
+              <div class="t-field-group">
+                <div class="setup-label-row">
+                  <label class="t-field-label">WORMHOLES</label>
+                  <info class="tooltip">
+                    <span class="setup-tip-badge">?</span>
+                    <tip>
+                      <strong style="color:#38bdf8;">WORMHOLES INICIAIS</strong><br>
+                      Número de anomalias espaciais geradas no mapa para criar rotas de salto rápido entre setores distantes.
+                    </tip>
+                  </info>
+                </div>
+                <%= f.input :initial_wormholes, collection: (1..3), label: false, input_html: { class: 't-select', disabled: !is_admin } %>
+              </div>
+            </div>
           </div>
 
-          <div class="t-field-group">
-            <label class="t-field-label">TAXA DE RENDA (RATIO)</label>
-            <%= f.input :planet_income_ratio, collection: (10..100).step(10), label: false, input_html: { class: 't-select' } %>
+          <!-- PRIMEIRA LINHA - COLUNA 2: DOMÍNIO -->
+          <div class="setup-section-block">
+            <div class="setup-section-title">
+              <span>🚩 DOMÍNIO</span>
+              <span style="color: #64748b; font-weight: 500;">SOBERANIA</span>
+            </div>
+
+            <div class="setup-fields-row-2">
+              <div class="t-field-group">
+                <div class="setup-label-row">
+                  <label class="t-field-label">FROTA P/ DOMINAR</label>
+                  <info class="tooltip">
+                    <span class="setup-tip-badge">?</span>
+                    <tip>
+                      <strong style="color:#38bdf8;">INFLUÊNCIA MÍNIMA P/ DOMÍNIO</strong><br>
+                      Valor total de influência militar estacionada necessária para reivindicar a soberania de um planeta neutro ou inimigo.
+                    </tip>
+                  </info>
+                </div>
+                <%= f.input :minimum_fleet_for_dominate, collection: (5000..30000).step(1000), label: false, input_html: { class: 't-select', disabled: !is_admin } %>
+              </div>
+
+              <div class="t-field-group">
+                <div class="setup-label-row">
+                  <label class="t-field-label">TAXA DE RENDA</label>
+                  <info class="tooltip">
+                    <span class="setup-tip-badge">?</span>
+                    <tip>
+                      <strong style="color:#38bdf8;">TAXA DE RENDA PLANETÁRIA (RATIO)</strong><br>
+                      Multiplicador percentual aplicado sobre a arrecadação base dos planetas dominados ao final de cada turno.
+                    </tip>
+                  </info>
+                </div>
+                <%= f.input :planet_income_ratio, collection: (10..100).step(10), label: false, input_html: { class: 't-select', disabled: !is_admin } %>
+              </div>
+            </div>
           </div>
+
+          <!-- SEGUNDA LINHA - COLUNA 1: ENGENHARIA -->
+          <div class="setup-section-block">
+            <div class="setup-section-title">
+              <span>🛠 ENGENHARIA</span>
+              <span style="color: #64748b; font-weight: 500;">CONSTRUÇÃO</span>
+            </div>
+
+            <div class="setup-fields-row-2">
+              <div class="t-field-group">
+                <div class="setup-label-row">
+                  <label class="t-field-label">UNIDADE CONSTRUTORA</label>
+                  <info class="tooltip">
+                    <span class="setup-tip-badge">?</span>
+                    <tip>
+                      <strong style="color:#38bdf8;">CLASSE CONSTRUTORA</strong><br>
+                      Tipo de unidade móvel autorizada a erguer novas instalações planetárias quando estacionada em órbita.
+                    </tip>
+                  </info>
+                </div>
+                <%= f.input :builder_unit, collection: @units, label: false, input_html: { class: 't-select', disabled: !is_admin } %>
+              </div>
+
+              <div class="t-field-group">
+                <div class="setup-label-row">
+                  <label class="t-field-label">QUANTIDADE MÍNIMA</label>
+                  <info class="tooltip">
+                    <span class="setup-tip-badge">?</span>
+                    <tip>
+                      <strong style="color:#38bdf8;">CONTINGENTE MÍNIMO DE OBRA</strong><br>
+                      Quantidade mínima de unidades da classe construtora agrupadas no planeta para habilitar a construção de fábricas.
+                    </tip>
+                  </info>
+                </div>
+                <%= f.input :minimum_fleet_for_build, collection: (1..100), label: false, input_html: { class: 't-select', disabled: !is_admin } %>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEGUNDA LINHA - COLUNA 2: ESQUADRÕES AI (CPU) -->
+          <div class="setup-section-block" style="border-color: rgba(168, 85, 247, 0.4);">
+            <div class="setup-section-title" style="color: #c084fc; border-bottom-color: rgba(168, 85, 247, 0.25);">
+              <span>🤖 ESQUADRÕES AI (CPU)</span>
+              <span style="color: #94a3b8; font-weight: 500;">AUTOMAÇÃO</span>
+            </div>
+
+            <div class="setup-fields-row-2" style="align-items: center;">
+              <div class="t-field-group">
+                <div class="setup-label-row">
+                  <label class="t-field-label">STATUS DA AI</label>
+                  <info class="tooltip">
+                    <span class="setup-tip-badge">?</span>
+                    <tip>
+                      <strong style="color:#c084fc;">AUTOMAÇÃO DE ESQUADRÕES AI</strong><br>
+                      Ativa ou pausa a tomada de decisão automática (movimentação, produção e prontidão de turno) dos esquadrões controlados pelo computador.
+                    </tip>
+                  </info>
+                </div>
+                <div class="t-checkbox-row" style="padding-top: 3px;">
+                  <%= f.input :ai, label: 'Habilitar', as: :boolean, input_html: { disabled: !is_admin } %>
+                </div>
+              </div>
+
+              <div class="t-field-group">
+                <div class="setup-label-row">
+                  <label class="t-field-label">NÍVEL DA AI</label>
+                  <info class="tooltip">
+                    <span class="setup-tip-badge">?</span>
+                    <tip>
+                      <strong style="color:#c084fc;">AGRESSIVIDADE / NÍVEL DA AI (1–6)</strong><br>
+                      Define o grau de iniciativa tática aplicado a todos os esquadrões controlados pela AI ao salvar os parâmetros.
+                    </tip>
+                  </info>
+                </div>
+                <%= f.input :ai_level, collection: 1..6, label: false, input_html: { class: 't-select', disabled: !is_admin } %>
+              </div>
+            </div>
+          </div>
+
+          <!-- TERCEIRA LINHA: DIRETRIZES DA IA GEMINI (SYSTEM PROMPT) -->
+          <div class="setup-section-block setup-section-span-2" style="border-color: rgba(56, 189, 248, 0.45); background: rgba(15, 23, 42, 0.72);">
+            <div class="setup-section-title">
+              <div style="display: flex; align-items: center; gap: 5px;">
+                <span>📡 DIRETRIZES DA IA GEMINI (SYSTEM PROMPT)</span>
+                <info class="tooltip">
+                  <span class="setup-tip-badge">?</span>
+                  <tip>
+                    <strong style="color:#38bdf8;">SYSTEM PROMPT DA CAMPANHA</strong><br>
+                    Instrução-mestre enviada à API do Gemini antes dos relatórios do turno. Controla o estilo da narrativa, rigor com números de combate e blindagem contra <i>prompt injection</i>.
+                  </tip>
+                </info>
+              </div>
+
+              <% if is_admin %>
+                <button type="button"
+                        id="btn-load-default-prompt"
+                        style="background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; font-size: 9.5px; font-weight: 700; padding: 3px 8px; border-radius: 3px; cursor: pointer; letter-spacing: 0.4px;">
+                  CARREGAR PADRÃO RECOMENDADO
+                </button>
+              <% end %>
+            </div>
+
+            <p style="font-size: 11px; color: #94a3b8; margin: 0 0 8px 0; line-height: 1.4;">
+              Define como o motor de IA interpreta os turnos, narra os combates e se protege contra manipulações nos textos enviados pelos jogadores.
+            </p>
+
+            <%= f.input :narrative_system_prompt,
+                        as: :text,
+                        label: false,
+                        wrapper_html: { style: 'width: 100%; max-width: 100%; margin: 0;' },
+                        input_html: {
+                          id: 'setup_narrative_system_prompt',
+                          rows: 9,
+                          readonly: !is_admin,
+                          placeholder: ai_placeholder,
+                          class: 'setup-prompt-textarea'
+                        } %>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 10px; color: #64748b; gap: 8px; flex-wrap: wrap;">
+              <span>🔒 Proteção recomendada: isole instruções de sistema dos inputs de BattleReport/Perfil.</span>
+              <span id="prompt-char-count" style="font-family: monospace; color: #94a3b8;"><%= @setup.narrative_system_prompt.to_s.length %> caracteres</span>
+            </div>
+          </div>
+
         </div>
 
-        <div class="t-field-row-2">
-          <div class="t-field-group">
-            <label class="t-field-label">PLANETAS INICIAIS</label>
-            <%= f.input :initial_planets, collection: (1..3), label: false, input_html: { class: 't-select' } %>
-          </div>
-
-          <div class="t-field-group">
-            <label class="t-field-label">WORMHOLES INICIAIS</label>
-            <%= f.input :initial_wormholes, collection: (1..3), label: false, input_html: { class: 't-select' } %>
-          </div>
-        </div>
-
-        <div class="t-field-row-2">
-          <div class="t-field-group">
-            <label class="t-field-label">FROTA P/ DOMINAR</label>
-            <%= f.input :minimum_fleet_for_dominate, collection: (5000..30000).step(1000), label: false, input_html: { class: 't-select' } %>
-          </div>
-
-          <div class="t-field-group">
-            <label class="t-field-label">CUSTO DE UPGRADE</label>
-            <%= f.input :upgrade_cost, collection: (500..2000).step(500), label: false, input_html: { class: 't-select' } %>
-          </div>
-        </div>
-
-        <div class="t-field-row-2">
-          <div class="t-field-group">
-            <label class="t-field-label">UNIDADE CONSTRUTORA</label>
-            <%= f.input :builder_unit, collection: @units, label: false, input_html: { class: 't-select' } %>
-          </div>
-
-          <div class="t-field-group">
-            <label class="t-field-label">MÍNIMO P/ CONSTRUIR</label>
-            <%= f.input :minimum_fleet_for_build, collection: (1..100), label: false, input_html: { class: 't-select' } %>
-          </div>
-        </div>
-
-        <div class="t-ai-box">
-          <div class="t-checkbox-row">
-            <%= f.input :ai, label: 'Habilitar Esquadrões AI Globais', as: :boolean %>
-          </div>
-          <div class="t-field-group">
-            <label class="t-field-label">NÍVEL DA AI GLOBAL</label>
-            <%= f.input :ai_level, collection: 1..6, label: false, input_html: { class: 't-select' } %>
-          </div>
-        </div>
-
-        <% if @user.email == 'setup@xwsg.com' %>
-          <div class="combat-submit-row">
+        <% if is_admin %>
+          <div class="combat-submit-row" style="margin-top: 10px;">
             <%= f.submit 'SALVAR ALTERAÇÕES', class: 't-btn t-btn-primary', style: 'width: 100%;' %>
           </div>
         <% end %>
@@ -78,20 +377,107 @@
     <% end %>
   </div>
 
-  <% if @user.email == 'setup@xwsg.com' %>
-    <div class="terminal-card" style="border-left-color: #f59e0b;">
+  <!-- QUARTA LINHA: CONTROLE DE CICLO & RESET DE PARTIDA -->
+  <% if is_admin %>
+    <% can_start_new_game = Squad.exists? && Fleet.none? && Squad.sum(:credits).zero? %>
+
+    <div class="terminal-card" style="border-left-color: #f59e0b; margin-top: 10px;">
       <div class="terminal-card-header terminal-header-split">
-        <span style="color: #fbbf24;">CONTROLE DE CICLO & RESET DE PARTIDA</span>
-        <span class="hud-phase-badge phase-strategy"><%= @round.phase.upcase %></span>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <span style="color: #fbbf24;">CONTROLE DE CICLO & RESET DE PARTIDA</span>
+          <info class="tooltip">
+            <span class="setup-tip-badge" style="border-color: rgba(251, 191, 36, 0.55); color: #fbbf24; background: rgba(245, 158, 11, 0.15);">?</span>
+            <tip>
+              <strong style="color:#fbbf24;">AÇÕES ADMINISTRATIVAS DE CAMPANHA</strong><br>
+              <b>Forçar Virada de Turno:</b> marca todos os esquadrões como prontos e processa a próxima fase.<br>
+              <b>Reset de Game:</b> limpa frotas, combates e créditos do banco para preparar uma nova campanha.<br>
+              <b>New Game:</b> visível apenas antes do início da partida; distribui planetas, créditos e frotas iniciais aos esquadrões cadastrados.
+            </tip>
+          </info>
+        </div>
+        <span class="hud-phase-badge phase-<%= @round.phase %>"><%= @round.phase.upcase %></span>
       </div>
 
-      <div class="admin-actions-col">
-        <% if Squad.first.credits == 0 %>
-          <%= link_to 'INICIAR NOVA PARTIDA (NEW GAME)', setups_new_game_path, class: 't-btn t-btn-success admin-link-btn' %>
-        <% end %>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;">
+        <%= button_to 'FORÇAR VIRADA DE TURNO',
+                    finaliza_turno_setups_path,
+                    method: :patch,
+                    form: {
+                      style: 'margin: 0; width: 100%;',
+                      data: {
+                        admin_confirm: "⚠️ ALERTA DE CICLO\n\nEsta ação marcará todos os esquadrões como prontos e avançará o turno imediatamente.\n\nClique em OK para Confirmar."
+                      }
+                    },
+                    class: 't-btn t-btn-warn admin-link-btn',
+                    style: 'width: 100%; text-align: center; cursor: pointer;' %>
 
-        <%= link_to 'FORÇAR VIRADA DE TURNO (TODOS)', setups_finaliza_turno_path, data: { confirm: 'Virar turno para todos. Confirma?' }, class: 't-btn t-btn-warn admin-link-btn' %>
+        <%= button_to 'RESET DE GAME',
+                    reset_game_setups_path,
+                    method: :patch,
+                    form: {
+                      style: 'margin: 0; width: 100%;',
+                      data: {
+                        admin_confirm: "🚨 ALERTA CRÍTICO DE RESET\n\nEsta ação apagará frotas, combates, relatórios e contas de jogadores (mantendo apenas setup@xwsg.com) para preparar um novo jogo.\n\nClique em OK para Confirmar."
+                      }
+                    },
+                    class: 't-btn admin-link-btn',
+                    style: 'width: 100%; text-align: center; cursor: pointer; background: rgba(220, 38, 38, 0.22); border: 1px solid rgba(239, 68, 68, 0.65); color: #fca5a5;' %>
+
+        <% if can_start_new_game %>
+          <%= button_to 'NEW GAME',
+                        new_game_setups_path,
+                        method: :patch,
+                        form: {
+                          style: 'margin: 0; width: 100%;',
+                          data: {
+                            admin_confirm: "🚀 ALERTA DE INÍCIO DE PARTIDA\n\nEsta ação distribuirá créditos, planetas e frotas iniciais para todos os esquadrões cadastrados.\n\nClique em OK para Confirmar."
+                          }
+                        },
+                        class: 't-btn t-btn-success admin-link-btn',
+                        style: 'width: 100%; text-align: center; cursor: pointer;' %>
+        <% end %>
       </div>
     </div>
   <% end %>
 </div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const textarea = document.getElementById("setup_narrative_system_prompt");
+    const counter = document.getElementById("prompt-char-count");
+    const loadBtn = document.getElementById("btn-load-default-prompt");
+    const defaultPrompt = <%= raw Setup::DEFAULT_NARRATIVE_SYSTEM_PROMPT.to_json %>;
+
+    if (textarea && counter) {
+      textarea.addEventListener("input", function() {
+        counter.textContent = textarea.value.length + " caracteres";
+      });
+    }
+
+    if (loadBtn && textarea) {
+      loadBtn.addEventListener("click", function() {
+        if (textarea.value.trim().length > 0 && !confirm("Substituir o texto atual pelo prompt padrão recomendado?")) {
+          return;
+        }
+        textarea.value = defaultPrompt;
+        counter.textContent = textarea.value.length + " caracteres";
+        if (typeof refreshParent === "function") {
+          refreshParent();
+        }
+      });
+    }
+
+    // Garante alerta + confirmação explícita antes do envio das ações administrativas
+    document.querySelectorAll("form[data-admin-confirm]").forEach(function(form) {
+      form.addEventListener("submit", function(event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        var message = form.getAttribute("data-admin-confirm");
+        if (window.confirm(message)) {
+          HTMLFormElement.prototype.submit.call(form);
+        }
+      }, true);
+    });
+  });
+</script>
