@@ -1,30 +1,30 @@
 module ApplicationHelper
   def show(fleet)
     params = format_unit_label(fleet)
-    params << " [#{fleet.production_status}%]" if fleet.in_production?
-    params << " +#{fleet.armament.acronym}" if fleet.armament
-    params << " [RADAR]" if fleet.radar?
+    params << " [#{fleet.production_status}%]" if fleet.respond_to?(:in_production?) && fleet.in_production?
+    params << " +#{fleet.armament.acronym}" if fleet.respond_to?(:armament) && fleet.armament
     params
   end
 
   def show_fog(fleet)
-    params = if fleet.in_production?
+    in_prod = fleet.respond_to?(:in_production?) && fleet.in_production?
+    params = if in_prod
                "#{fleet.name} [#{fleet.production_status}%]"
              elsif non_groupable?(fleet)
                format_unit_label(fleet)
              else
-               "#{fleet.final_quantity} #{fleet.name}"
+               qty = fleet.respond_to?(:final_quantity) ? fleet.final_quantity : fleet.try(:quantity)
+               "#{qty} #{fleet.name}"
              end
-    params << " +#{fleet.armament.acronym}" if fleet.armament
-    params << " [RADAR]" if fleet.radar?
+    params << " +#{fleet.armament.acronym}" if fleet.respond_to?(:armament) && fleet.armament
     params
   end
 
   def style(fleet)
-    squad_color = fleet.squad.color.presence || '#e2e8f0'
+    squad_color = fleet.squad&.color.presence || '#e2e8f0'
     styles = ["color: #{squad_color};"]
 
-    case fleet.type
+    case unit_type_for(fleet)
     when 'CapitalShip'
       styles << 'font-weight: 700; font-size: 11px; letter-spacing: 0.3px;'
     when 'Facility'
@@ -35,49 +35,99 @@ module ApplicationHelper
       styles << 'font-weight: 500; font-size: 11px;'
     end
 
-    styles << 'border: 1px dashed rgba(250, 204, 21, 0.7); padding: 1px 4px; border-radius: 3px; opacity: 0.85;' if fleet.in_production?
+    if fleet.respond_to?(:in_production?) && fleet.in_production?
+      styles << 'border: 1px dashed rgba(250, 204, 21, 0.7); padding: 1px 4px; border-radius: 3px; opacity: 0.85;'
+    end
+
     styles.join(' ')
   end
 
   def tip(fleet)
     setups = Setup.current
+    unit = fleet.try(:unit)
+    u_type = unit_type_for(fleet)
     lines = []
-    lines << "<div style='border-bottom: 1px solid rgba(56,189,248,0.3); padding-bottom: 4px; margin-bottom: 4px;'>"
-    lines << "<strong style='color: #38bdf8; font-size: 12px;'>#{fleet.name.upcase}</strong>"
-    lines << "<br><span style='color: #94a3b8; font-size: 10px;'>Custo: #{fleet.credits} cr | Tempo: #{fleet.producing_time}t | Influência: #{fleet.influence}</span>"
+
+    # 1. CABEÇALHO & ECONOMIA
+    header_title = format_unit_label(fleet).upcase
+    category_tag = unit_category_label(u_type)
+    credits = unit&.credits || fleet.try(:credits) || 0
+    prod_time = unit&.producing_time || fleet.try(:producing_time) || 0
+    influence = fleet.try(:influence) || unit&.influence_ratio || 0
+
+    lines << "<div style='border-bottom: 1px solid rgba(56,189,248,0.3); padding-bottom: 5px; margin-bottom: 6px;'>"
+    lines << "<div style='display: flex; align-items: center; justify-content: space-between; gap: 8px;'>"
+    lines << "<strong style='color: #38bdf8; font-size: 12px; letter-spacing: 0.4px;'>#{ERB::Util.html_escape(header_title)}</strong>"
+    lines << "<span style='background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: #7dd3fc; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px; letter-spacing: 0.5px;'>#{category_tag}</span>"
+    lines << "</div>"
+    lines << "<div style='color: #94a3b8; font-size: 10px; margin-top: 2px;'>Custo: <b style='color:#e2e8f0;'>#{credits} cr</b> &nbsp;•&nbsp; Tempo: <b style='color:#e2e8f0;'>#{prod_time}t</b> &nbsp;•&nbsp; Influência: <b style='color:#e2e8f0;'>#{influence}</b></div>"
     lines << "</div>"
 
-    case fleet.type
-    when 'CapitalShip'
-      lines << "<div>• <b>Carga:</b> #{fleet.used_capacity} / #{fleet.capacity} tons</div>"
-      lines << "<div>• <b>Nível Tático:</b> #{fleet.level}</div>"
-      lines << "<div>• <b>Capacidade:</b> Abordagem / Captura de Fábricas</div>"
-    when 'Facility'
-      lines << "<div>• <b>Função:</b> Produção / Treinamento de Unidades</div>"
-    when 'Warrior'
-      lines << "<div>• <b>Nível Tático:</b> #{fleet.level}</div>"
-      lines << "<div>• <b>Massa:</b> #{fleet.weight} tons</div>"
-    when 'LightTransport', 'HeavyTransport'
-      lines << "<div>• <b>Carga:</b> #{fleet.used_capacity} / #{fleet.capacity} tons</div>"
-      lines << "<div>• <b>Capacidade:</b> Abordagem / Captura de Fábricas</div>"
-    when 'Fighter'
-      lines << "<div>• <b>Massa:</b> #{fleet.weight} tons</div>"
+    # 2. DEFESA & INTEGRIDADE (SHIELD / HULL ou HP)
+    unit_shield = unit&.shield.to_i
+    unit_hull = unit&.hull.to_i
+    vitality_label = u_type == 'Warrior' ? 'HP' : 'HULL'
+
+    if non_groupable?(fleet)
+      current_shield = fleet.respond_to?(:shield) && !fleet.shield.nil? ? fleet.shield.to_i : unit_shield
+      current_hull = fleet.respond_to?(:hull) && !fleet.hull.nil? ? fleet.hull.to_i : unit_hull
+
+      lines << "<div style='background: rgba(15,23,42,0.75); border: 1px solid rgba(71,85,105,0.45); border-radius: 4px; padding: 5px 7px; margin-bottom: 6px;'>"
+      lines << render_integrity_bar('SHIELD', current_shield, unit_shield, '#38bdf8')
+      lines << render_integrity_bar(vitality_label, current_hull, unit_hull, hull_status_color(current_hull, unit_hull))
+      lines << "</div>"
+    else
+      lines << "<div style='display: flex; gap: 10px; background: rgba(15,23,42,0.75); border: 1px solid rgba(71,85,105,0.45); border-radius: 4px; padding: 4px 7px; margin-bottom: 6px; font-size: 10px;'>"
+      lines << "<span><span style='color:#38bdf8;'>■</span> <b>Shield:</b> #{unit_shield}</span>"
+      lines << "<span><span style='color:#4ade80;'>■</span> <b>#{vitality_label.capitalize}:</b> #{unit_hull}</span>"
+      lines << "</div>"
     end
 
-    lines << "<div style='color: #facc15;'>• <b>Armamento:</b> #{fleet.armament.name}</div>" if fleet.armament
-    lines << "<div style='color: #4ade80;'>• <b>Armorial:</b> Reabastece Unidades</div>" if fleet.armory?
-    lines << "<div style='color: #fbbf24;'>• <b>Status:</b> Em Construção/Reparo (#{fleet.production_status}%)</div>" if fleet.in_production?
+    # 3. PODER DE FOGO / COMBATE
+    attacks = render_attack_strip(unit, u_type)
+    lines << attacks if attacks.present?
 
-    if (fleet.builder? && fleet.type != 'Facility') || (fleet.type == setups.builder_unit && fleet.type == 'Facility')
-      lines << "<div style='color: #38bdf8;'>• <b>Unidade Construtora</b> (Mínimo: #{setups.minimum_fleet_for_build})</div>"
+    # 4. ATRIBUTOS TÁTICOS POR ARQUÉTIPO (GRADE 2 COLUNAS)
+    stat_items = build_role_stats(fleet, unit, u_type)
+    if stat_items.any?
+      lines << "<div style='display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; font-size: 10.5px; line-height: 1.4;'>"
+      lines << stat_items.join
+      lines << "</div>"
     end
 
-    if fleet.respond_to?(:description) && fleet.description.present?
-      lines << "<div style='margin-top: 5px; padding-top: 4px; border-top: 1px dashed rgba(56,189,248,0.35); color: #e2e8f0; white-space: normal;'><b>Identificação:</b> #{ERB::Util.html_escape(fleet.description)}</div>"
+    role_function = unit_role_function(u_type)
+    if role_function.present?
+      lines << "<div style='font-size: 10.5px; margin-top: 3px;'>• <b>Função:</b> #{role_function}</div>"
     end
 
-    if fleet.unit.description.present?
-      lines << "<div style='margin-top: 5px; padding-top: 4px; border-top: 1px dashed rgba(148,163,184,0.25); color: #cbd5e1; font-style: italic; white-space: normal;'>#{fleet.unit.description}</div>"
+    # 5. EQUIPAMENTOS E STATUS OPERACIONAL
+    badges = []
+    armament = fleet.respond_to?(:armament) ? fleet.armament : nil
+    has_radar = fleet.respond_to?(:radar?) && fleet.radar?
+    has_armory = fleet.respond_to?(:armory?) ? fleet.armory? : unit&.armory?
+    in_prod = fleet.respond_to?(:in_production?) && fleet.in_production?
+    is_builder = fleet.respond_to?(:builder?) && fleet.builder?
+
+    badges << "<div style='color: #facc15;'>⚡ <b>Armamento:</b> #{ERB::Util.html_escape(armament.name)}</div>" if armament
+    badges << "<div style='color: #38bdf8;'>📡 <b>Radar:</b> Sensores de Longo Alcance</div>" if has_radar
+    badges << "<div style='color: #4ade80;'>✚ <b>Armorial:</b> Reabastece Unidades</div>" if has_armory
+    badges << "<div style='color: #fbbf24;'>⚙ <b>Status:</b> Em Construção/Reparo (#{fleet.production_status}%)</div>" if in_prod
+
+    if (is_builder && u_type != 'Facility') || (u_type == setups.builder_unit && u_type == 'Facility')
+      badges << "<div style='color: #38bdf8;'>🛠 <b>Unidade Construtora</b> (Mínimo: #{setups.minimum_fleet_for_build})</div>"
+    end
+
+    if badges.any?
+      lines << "<div style='margin-top: 5px; padding-top: 5px; border-top: 1px dashed rgba(148,163,184,0.25); font-size: 10.5px; line-height: 1.45;'>#{badges.join}</div>"
+    end
+
+    # 6. PERFIL DA UNIDADE E DESCRIÇÃO DA CLASSE
+    if fleet.respond_to?(:description) && fleet.description.present? && !html_combat_log?(fleet)
+      lines << "<div style='margin-top: 6px; padding: 5px 6px; background: rgba(56,189,248,0.08); border-left: 2px solid #38bdf8; border-radius: 2px; color: #f1f5f9; font-size: 10.5px; white-space: normal;'><b>Perfil:</b> #{ERB::Util.html_escape(fleet.description)}</div>"
+    end
+
+    if unit&.description.present?
+      lines << "<div style='margin-top: 5px; padding-top: 4px; border-top: 1px dashed rgba(148,163,184,0.2); color: #94a3b8; font-size: 10px; font-style: italic; white-space: normal;'>#{ERB::Util.html_escape(unit.description)}</div>"
     end
 
     lines.join
@@ -105,24 +155,170 @@ module ApplicationHelper
 
   private
 
-  def format_unit_label(fleet)
-    if fleet.type == 'Warrior' && fleet.respond_to?(:description) && fleet.description.present?
-      warrior_name = fleet.description.to_s[/\A\s*([^\s.]+)/, 1]
-      warrior_name.present? ? "#{fleet.name} '#{warrior_name}'" : fleet.name.dup
-    elsif non_groupable?(fleet)
-      fleet.name.dup
+  def render_attack_strip(unit, u_type)
+    return nil unless unit
+
+    laser = unit.try(:laser_attack).to_i
+    ion = unit.try(:ion_attack).to_i
+    ordnance = unit.try(:ordnance_attack).to_i
+    return nil if laser <= 0 && ion <= 0 && ordnance <= 0
+
+    parts = []
+    if %w[Warrior Trooper].include?(u_type)
+      parts << "<span style='color:#f87171;'>⚔ <b>Combate:</b> #{laser}</span>" if laser > 0
+      parts << "<span style='color:#38bdf8;'>⚡ <b>Íon:</b> #{ion}</span>" if ion > 0
+      parts << "<span style='color:#fbbf24;'>💥 <b>Explosivos:</b> #{ordnance}</span>" if ordnance > 0
     else
-      "#{fleet.quantity} #{fleet.name}"
+      parts << "<span style='color:#f87171;'>⚔ <b>Laser:</b> #{laser}</span>" if laser > 0
+      parts << "<span style='color:#38bdf8;'>⚡ <b>Íon:</b> #{ion}</span>" if ion > 0
+      parts << "<span style='color:#fbbf24;'>🚀 <b>Mísseis:</b> #{ordnance}</span>" if ordnance > 0
+    end
+
+    "<div style='display: flex; flex-wrap: wrap; gap: 8px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 4px; padding: 3px 7px; margin-bottom: 6px; font-size: 10px;'>#{parts.join}</div>"
+  end
+
+  def build_role_stats(fleet, unit, u_type)
+    items = []
+    capacity = unit&.capacity || fleet.try(:capacity)
+    used_cap = fleet.respond_to?(:used_capacity) ? fleet.used_capacity : nil
+    weight = unit&.weight || fleet.try(:weight)
+    maneuverability = unit&.try(:maneuverability).to_i
+    speed = unit&.try(:speed).to_i
+    acceleration = unit&.try(:acceleration).to_i
+    armor = unit&.try(:armor_class).to_i
+    hyperdrive = unit&.try(:hyperdrive).to_i
+    morale = unit&.try(:morale).to_i
+    siege = unit&.try(:siege_power).to_i
+    force = unit&.try(:force_power).to_i
+    command = unit&.try(:command_bonus).to_i
+
+    case u_type
+    when 'Fighter'
+      items << stat_cell('Agilidade', maneuverability)
+      items << stat_cell('Velocidade', speed)
+      items << stat_cell('Aceleração', acceleration) if acceleration > 0
+      items << stat_cell('Blindagem', armor)
+      items << stat_cell('Hyperdrive', "Classe #{hyperdrive}") if hyperdrive > 0
+      items << stat_cell('Peso', "#{weight} tons")
+    when 'LightTransport', 'HeavyTransport'
+      items << stat_cell('Carga', used_cap ? "#{used_cap}/#{capacity}t" : "#{capacity}t")
+      items << stat_cell('Agilidade', maneuverability)
+      items << stat_cell('Velocidade', speed)
+      items << stat_cell('Blindagem', armor)
+      items << stat_cell('Hyperdrive', "Classe #{hyperdrive}") if hyperdrive > 0
+    when 'CapitalShip'
+      items << stat_cell('Carga', used_cap ? "#{used_cap}/#{capacity}t" : "#{capacity}t")
+      items << stat_cell('XP', fleet.level) if fleet.respond_to?(:level)
+      items << stat_cell('Comando', "+#{command}", '#c084fc') if command > 0
+      items << stat_cell('Cerco', siege, '#fb923c') if siege > 0
+      items << stat_cell('Blindagem', armor)
+      items << stat_cell('Velocidade', speed)
+      items << stat_cell('Hyperdrive', "Classe #{hyperdrive}") if hyperdrive > 0
+    when 'Warrior'
+      items << stat_cell('XP', fleet.level) if fleet.respond_to?(:level)
+      items << stat_cell('Poder da Força', force, '#c084fc') if force > 0
+      items << stat_cell('Comando', "+#{command}", '#38bdf8') if command > 0
+      items << stat_cell('Agilidade', maneuverability)
+      items << stat_cell('Moral', "#{morale}%")
+      items << stat_cell('Cerco', siege, '#fb923c') if siege > 0
+      items << stat_cell('Peso', "#{weight} tons")
+    when 'Trooper'
+      items << stat_cell('Moral', "#{morale}%")
+      items << stat_cell('Cerco', siege, '#fb923c') if siege > 0
+      items << stat_cell('Blindagem', armor)
+      items << stat_cell('Peso', "#{weight} tons")
+    when 'Facility'
+      items << stat_cell('Blindagem', armor) if armor > 0
+    end
+
+    items
+  end
+
+  def stat_cell(label, value, value_color = '#e2e8f0')
+    "<div>• <b>#{label}:</b> <span style='color:#{value_color};'>#{value}</span></div>"
+  end
+
+  def unit_role_function(u_type)
+    case u_type
+    when 'CapitalShip', 'LightTransport', 'HeavyTransport'
+      'Abordagem / Captura de Fábricas'
+    when 'Facility'
+      'Produção / Treinamento de Unidades'
+    end
+  end
+
+  def html_combat_log?(fleet)
+    fleet.is_a?(Result) || fleet.description.to_s.include?('<')
+  end
+
+  def unit_type_for(fleet)
+    if fleet.respond_to?(:type) && fleet.type.present?
+      fleet.type
+    else
+      fleet.try(:unit)&.type
+    end
+  end
+
+  def format_unit_label(fleet)
+    unit_name = fleet.try(:name) || fleet.try(:unit)&.name || ''
+    if non_groupable?(fleet)
+      if fleet.respond_to?(:description) && fleet.description.present? && !html_combat_log?(fleet)
+        unit_title = fleet.description.to_s[/\A\s*([^\s.]+)/, 1]
+        return "#{unit_name} '#{unit_title}'" if unit_title.present?
+      end
+      unit_name.dup
+    else
+      "#{fleet.try(:quantity)} #{unit_name}"
     end
   end
 
   def non_groupable?(fleet)
-    if fleet.respond_to?(:groupable?)
+    unit = fleet.try(:unit)
+    if unit && unit.respond_to?(:groupable?)
+      !unit.groupable?
+    elsif fleet.respond_to?(:groupable?)
       !fleet.groupable?
-    elsif fleet.respond_to?(:unit) && fleet.unit.respond_to?(:groupable?)
-      !fleet.unit.groupable?
     else
-      %w[CapitalShip Facility Warrior].include?(fleet.type)
+      %w[CapitalShip Facility Warrior].include?(unit_type_for(fleet))
     end
+  end
+
+  def unit_category_label(type)
+    {
+      'CapitalShip'    => 'NAVE CAPITAL',
+      'Facility'       => 'INSTALAÇÃO',
+      'Warrior'        => 'GUERREIRO',
+      'LightTransport' => 'TRANSPORTE LEVE',
+      'HeavyTransport' => 'TRANSPORTE PESADO',
+      'Fighter'        => 'CAÇA',
+      'Trooper'        => 'TROPA',
+      'Armament'       => 'ARMAMENTO'
+    }[type] || type.to_s.upcase
+  end
+
+  def hull_status_color(current, max)
+    return '#4ade80' if max <= 0
+
+    ratio = current.to_f / max
+    if ratio > 0.6
+      '#4ade80'
+    elsif ratio > 0.3
+      '#fbbf24'
+    else
+      '#f87171'
+    end
+  end
+
+  def render_integrity_bar(label, current, max, bar_color)
+    pct = max > 0 ? [[(current.to_f / max * 100).round, 0].max, 100].min : 0
+    "<div style='margin-bottom: 3px;'>" \
+      "<div style='display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px;'>" \
+        "<span style='color: #cbd5e1; font-weight: 700; letter-spacing: 0.4px;'>#{label}</span>" \
+        "<span style='color: #{bar_color}; font-family: monospace; font-weight: 700;'>#{current} / #{max}</span>" \
+      "</div>" \
+      "<div style='width: 100%; height: 4px; background: rgba(30,41,59,0.95); border-radius: 2px; overflow: hidden;'>" \
+        "<div style='width: #{pct}%; height: 100%; background: #{bar_color};'></div>" \
+      "</div>" \
+    "</div>"
   end
 end
