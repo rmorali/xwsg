@@ -30,7 +30,12 @@ class SetupsController < ApplicationController
   end
 
   def finaliza_turno
-    Squad.all.update(ready: true)
+    current_round = Round.current
+    if current_round&.space_combat?
+      Squad.update_all(ready: true, combat_ready: true)
+    else
+      Squad.update_all(ready: true)
+    end
     GameLogic.new.check_state!
     @round = Round.current
   end
@@ -99,6 +104,7 @@ class SetupsController < ApplicationController
       :builder_unit,
       :ai,
       :ai_level,
+      :combat_system_prompt,
       :narrative_system_prompt
     )
   end

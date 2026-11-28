@@ -67,11 +67,12 @@ RSpec.describe ApplyResult, type: :service do
 
   context 'captured units' do
     it 'all of them' do
-      @result.update(captured: 10, captor: @squad_b)
+      @result.update(captured: 10, captor: @squad_b, blocked: true)
       ApplyResult.new(@result).capture!
       expect(@result.reload.fleet).to be nil
       expect(Fleet.last.quantity).to eq(10)
       expect(Fleet.last.squad).to eq(@squad_b)
+      expect(Fleet.last.blocked).to be true
     end
     it 'only one' do
       @result.update(captured: 1, captor: @squad_b)
@@ -112,7 +113,7 @@ RSpec.describe ApplyResult, type: :service do
     end
   end
 
-  context 'syncing shield and hull integrity' do
+  context 'syncing shield, hull and blocked state' do
     it 'persists partial shield and hull damage back to surviving fleet' do
       @fleet.update!(quantity: 1, shield: 400, hull: 600)
       @result.update!(quantity: 1, shield: 150, hull: 480, blasted: 0)
@@ -122,6 +123,15 @@ RSpec.describe ApplyResult, type: :service do
       expect(@fleet.reload.shield).to eq(150)
       expect(@fleet.hull).to eq(480)
       expect(@fleet.quantity).to eq(1)
+    end
+
+    it 'persists blocked state onto the fleet' do
+      @fleet.update!(quantity: 1, blocked: false)
+      @result.update!(quantity: 1, blocked: true, blasted: 0)
+
+      ApplyResult.new(@result).apply!
+
+      expect(@fleet.reload.blocked).to be true
     end
 
     it 'allows shield to drop to zero without destroying the fleet' do

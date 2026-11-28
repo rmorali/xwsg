@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   resources :results do
     collection do
       post :save_report
+      post :execute_combat
     end
   end
 

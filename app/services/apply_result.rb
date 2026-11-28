@@ -5,8 +5,14 @@ class ApplyResult
   end
 
   def apply!
-    @result.update(final_quantity: @result.quantity)
+    @result.allow_ai_resolution = true
+    remaining = [@result.quantity.to_i - @result.blasted.to_i - @result.fled.to_i - @result.captured.to_i, 0].max
+    @result.update!(final_quantity: remaining)
+
+    return unless @fleet
+
     sync_integrity!
+    sync_blocked!
     blast! if @result.blasted.to_i > 0
     flee! if @result.fled.to_i > 0
     capture! if @result.captured.to_i > 0 && @result.captor
@@ -19,15 +25,19 @@ class ApplyResult
     @fleet.update(attrs) if attrs.any?
   end
 
+  def sync_blocked!
+    return if @result.blocked.nil?
+
+    @fleet.update(blocked: @result.blocked)
+  end
+
   def blast!
-    unload_carrier if @result.blasted == @fleet.quantity
-    @result.update(final_quantity: @fleet.quantity - @result.blasted)
-    @fleet.update(quantity: @fleet.quantity - @result.blasted)
+    unload_carrier if @result.blasted.to_i >= @fleet.quantity.to_i
+    @fleet.update(quantity: [@fleet.quantity.to_i - @result.blasted.to_i, 0].max)
   end
 
   def flee!
     unload_carrier
-    @result.update(final_quantity: @fleet.quantity - @result.fled)
     if @result.movable?
       routes = Route.in_range_for(@fleet)
       destination_planet = routes[rand(routes.count)]
@@ -38,14 +48,19 @@ class ApplyResult
     end
     fleeing_fleet = @fleet.dup
     fleeing_fleet.update(quantity: @result.fled, planet: destination_planet)
-    @fleet.update(quantity: @fleet.quantity - @result.fled)
+    @fleet.update(quantity: [@fleet.quantity.to_i - @result.fled.to_i, 0].max)
   end
 
   def capture!
     unload_carrier
     captured_fleet = @fleet.dup
-    captured_fleet.update(quantity: @result.captured, squad: @result.captor, ready_in: 2)
-    @fleet.update(quantity: @fleet.quantity - @result.captured)
+    captured_fleet.update(
+      quantity: @result.captured,
+      squad: @result.captor,
+      ready_in: 2,
+      blocked: @result.blocked.nil? ? true : @result.blocked
+    )
+    @fleet.update(quantity: [@fleet.quantity.to_i - @result.captured.to_i, 0].max)
   end
 
   def unload_carrier

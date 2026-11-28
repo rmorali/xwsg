@@ -8,7 +8,7 @@
 
   <% visible_fleets = planet.fleets_seen_by(@squad).reject { |f| !f.carrier.nil? } %>
   <% radar_fleets = @round.strategy? ? planet.fleets_seen_by_radar(@squad) : [] %>
-  <% fog_fleets = planet.fleets.none? { |f| f.squad == @squad } ? planet.fog_seen_by(@squad).reject { |f| !f.carrier.nil? || f.final_quantity <= 0 } : [] %>
+  <% fog_fleets = planet.fleets.none? { |f| f.squad == @squad } ? planet.fog_seen_by(@squad).reject { |f| !f.carrier.nil? || f.final_quantity.to_i <= 0 } : [] %>
   <% aura = planet_aura_data(planet, @squad, visible_fleets, radar_fleets, fog_fleets) %>
 
   <!-- WORMHOLE (ANOMALIA ESPACIAL) -->
@@ -116,11 +116,10 @@
         <div class="fleet-row fleet-fog">
           <info class="tooltip">
             <tip><span style="color:#94a3b8; font-weight:bold;">ÚLTIMO CONTATO //</span> Turno <%= fleet.round.number %></tip>
-            <span class="fog-badge">T-<%= fleet.round.number %></span>
             <span style="<%= style(fleet) %>"><%= show_fog(fleet) %></span>
           </info>
           <% fleet.cargo.each do |cargo| %>
-            <% unless cargo.final_quantity <= 0 %>
+            <% unless cargo.final_quantity.to_i <= 0 %>
               <div class="fleet-cargo-row">
                 <span class="cargo-branch">└</span>
                 <span style="<%= style(cargo) %>"><%= show_fog(cargo) %></span>

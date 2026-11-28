@@ -8,9 +8,6 @@ class GameLogic
   def new_game!
     Planet.all.each { |p| p.update(credits: rand(20..100)) }
     SetWormhole.new.create!
-    #faction = Faction.all.reject { |faction| faction == Squad.last.faction }
-    #faction = faction[rand(faction.count)]
-    #Squad.first.update(faction: faction)
     Squad.all.each do |squad|
       set_initial(squad)
       warp_fleets_for(squad)
@@ -40,27 +37,63 @@ class GameLogic
   def space_combat!
     UpdateFleet.new.move!
     CreateResult.new.create!
+    @round.update(combat_simulated: false)
+    Squad.update_all(combat_ready: false)
     ai_squads = Squad.where(ai: true)
     ai_squads.each do |squad|
-      squad.update(ready: true)
+      squad.update(ready: true, combat_ready: true)
     end
   end
 
   def ground_combat!; end
 
   def finished!
-    # Gera a narrativa ANTES do ApplyResult para que frotas destruídas (quantity == 0)
-    # ainda existam no banco com suas descriptions e quantidades originais
-    begin
-      GeminiService.new(@round).generate_narrative!
-    rescue StandardError => e
-      Rails.logger.error("[GameLogic] Erro ao chamar GeminiService: #{e.message}")
+    gemini = GeminiService.new(@round)
+
+    # 1. Caso o combate ainda não tenha sido simulado pelo botão "Executar Combate", resolve agora
+    unless @round.combat_simulated?
+      begin
+        gemini.resolve_combats!
+      rescue StandardError => e
+        Rails.logger.error("[GameLogic] Erro ao resolver combates via IA: #{e.message}")
+      end
     end
 
-    results = Result.where(round: @round)
+    # 2. Gera a narrativa oficial em texto puro com base nos resultados já preenchidos
+    begin
+      gemini.generate_narrative!
+    rescue StandardError => e
+      Rails.logger.error("[GameLogic] Erro ao gerar narrativa via IA: #{e.message}")
+    end
+
+    # Captura IDs de frotas já bloqueadas/avariadas do turno anterior para liberar após 1 rodada completa
+    previously_blocked_ids = Fleet.where(blocked: true).pluck(:id)
+    results = Result.where(round: @round).includes(:unit, :fleet).to_a
+    current_combat_fleet_ids = results.map(&:fleet_id).compact.uniq
+
+    # 3. Aplica baixas, fugas, capturas, danos de shield/hull e novos bloqueios deste turno
     results.each do |result|
       ApplyResult.new(result).apply!
     end
+
+    # 4. Libera bloqueios do turno anterior que não foram renovados neste turno
+    newly_blocked_ids = results.select(&:blocked).map(&:fleet_id).compact
+    ids_to_unblock = previously_blocked_ids - newly_blocked_ids
+    Fleet.where(id: ids_to_unblock).update_all(blocked: false) if ids_to_unblock.any?
+
+    # 5. Restaura shield e hull apenas das frotas que não estiveram em combate neste turno
+    #    (garantindo que danos sofridos no turno N persistam durante toda a rodada N+1)
+    Fleet.includes(:unit).where.not(id: current_combat_fleet_ids).find_each do |fleet|
+      next unless fleet.unit
+
+      max_shield = fleet.unit.shield
+      max_hull   = fleet.unit.hull
+      needs_repair = (!max_shield.nil? && fleet.shield.to_i < max_shield.to_i) ||
+                     (!max_hull.nil? && fleet.hull.to_i < max_hull.to_i)
+      fleet.update_columns(shield: max_shield, hull: max_hull) if needs_repair
+    end
+
+    Squad.update_all(combat_ready: false)
 
     Squad.all.each do |squad|
       squad.credits += SetIncome.new(squad, Planet.first).total

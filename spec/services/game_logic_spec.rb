@@ -102,9 +102,6 @@ RSpec.describe GameLogic, type: :service do
     end
   end
 
-  context 'strategy phase' do
-  end
-
   context 'space combat phase' do
     before do
       @squad_a = create(:squad)
@@ -125,6 +122,22 @@ RSpec.describe GameLogic, type: :service do
       expect(narrative_double).to receive(:generate_narrative!)
 
       GameLogic.new.finished!
+    end
+
+    it 'unlocks fleets blocked in the previous round and applies new blocks from current results' do
+      old_blocked_fleet = create(:fleet, squad: @squad_a, planet: planet, blocked: true)
+      facility_unit = create(:unit, type: 'Facility')
+      target_facility = create(:fleet, unit: facility_unit, squad: @squad_b, planet: planet, blocked: false)
+
+      GameLogic.new.space_combat!
+
+      result = Result.find_by(round: @round, fleet: target_facility)
+      result.update!(blocked: true, blasted: 0)
+
+      GameLogic.new.finished!
+
+      expect(old_blocked_fleet.reload.blocked).to be false
+      expect(target_facility.reload.blocked).to be true
     end
 
     it 'persists updated shield and hull on surviving fleets when finishing combat' do

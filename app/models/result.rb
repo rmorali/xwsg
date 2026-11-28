@@ -91,9 +91,15 @@ class Result < ApplicationRecord
   end
 
   def round_must_be_active
-    current_round = Round.current
-    return if round == current_round && current_round&.space_combat?
+    return if allow_ai_resolution
 
-    errors.add(:round, 'is closed and cannot be modified')
+    current_round = Round.current
+    if round == current_round && current_round&.space_combat? && !current_round.combat_simulated?
+      return
+    end
+
+    errors.add(:round, 'is closed or already simulated and cannot be modified')
   end
+
+  attr_accessor :allow_ai_resolution
 end

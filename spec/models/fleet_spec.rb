@@ -66,6 +66,8 @@ RSpec.describe Fleet, type: :model do
       expect(@capital_ship.movable?).to_not be true
       @capital_ship.unit.update(hyperdrive: 1)
       expect(@capital_ship.movable?).to be true
+      @capital_ship.update(blocked: true)
+      expect(@capital_ship.movable?).to be false
       expect(@facility.movable?).to_not be true
       @facility.update(ready_in: 0)
       expect(@facility.movable?).to be true
@@ -78,7 +80,7 @@ RSpec.describe Fleet, type: :model do
       @capital_ship.update(destination: planet)
       expect(@capital_ship.moving?).to be true
     end
-    it 'is builder?' do
+    it 'is builder? and armable?' do
       expect(@capital_ship.builder?).to_not be true
       @setup.update(builder_unit: 'CapitalShip')
       expect(@capital_ship.builder?).to_not be true
@@ -86,6 +88,14 @@ RSpec.describe Fleet, type: :model do
       expect(@capital_ship.builder?).to be true
       @facility.update(ready_in: 0)
       expect(@facility.builder?).to be true
+
+      @facility.update(blocked: true)
+      expect(@facility.builder?).to be false
+
+      @xwing.unit.update(armable: true)
+      expect(@xwing.armable?).to be true
+      @xwing.update(blocked: true)
+      expect(@xwing.armable?).to be false
     end
     it 'is loadable?' do
       expect(@capital_ship.loadable?).to be true

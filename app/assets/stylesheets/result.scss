@@ -13,7 +13,7 @@
 }
 
 /* ==========================================================================
-   DIÁRIO DE BORDO DO COMANDANTE (RELATO INDIVIDUAL POR TURNO)
+   DIÁRIO DE BORDO / ESTRATÉGIA DO COMANDANTE (RELATO INDIVIDUAL POR TURNO)
    ========================================================================== */
 
 .commander-log-card {
@@ -74,6 +74,22 @@
   }
 }
 
+.commander-log-readonly {
+  padding: 8px 10px;
+  background: rgba(5, 9, 18, 0.55);
+  border: 1px solid rgba(71, 85, 105, 0.3);
+  border-radius: 4px;
+  color: #94a3b8;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+
+  p {
+    margin: 0 0 6px 0;
+    &:last-child { margin-bottom: 0; }
+  }
+}
+
 .commander-log-footer {
   display: flex;
   align-items: center;
@@ -88,18 +104,59 @@
   color: #64748b;
 }
 
-.commander-log-readonly {
-  padding: 8px 10px;
-  background: rgba(5, 9, 18, 0.55);
-  border: 1px solid rgba(71, 85, 105, 0.3);
+/* Botões Táticos de Ação do Combate (EXECUTAR COMBATE e AGUARDANDO) */
+.t-btn-execute,
+.t-btn-waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
   border-radius: 4px;
-  color: #94a3b8;
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
 
-  p {
-    margin: 0 0 6px 0;
-    &:last-child { margin-bottom: 0; }
+  .t-btn-icon {
+    width: 14px !important;
+    height: 14px !important;
+    min-width: 14px;
+    max-width: 14px;
+    flex-shrink: 0;
+  }
+}
+
+/* Verde/Esmeralda brilhante igual ao Finalizar Turno */
+.t-btn-execute {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(5, 150, 105, 0.45) 100%);
+  border: 1px solid #10b981;
+  color: #ecfdf5;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.25);
+
+  &:hover {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.45) 0%, rgba(5, 150, 105, 0.7) 100%);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.55);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+}
+
+/* Dourado brilhante igual ao Finalizar Turno quando ativo */
+.t-btn-waiting {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(217, 119, 6, 0.42) 100%);
+  border: 1px solid #f59e0b;
+  color: #fcd34d;
+  text-shadow: 0 0 8px rgba(252, 211, 77, 0.45);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.32), inset 0 0 10px rgba(250, 204, 21, 0.18);
+
+  &:hover {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.42) 0%, rgba(217, 119, 6, 0.65) 100%);
+    border-color: #fbbf24;
+    color: #fef3c7;
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.55), inset 0 0 12px rgba(250, 204, 21, 0.28);
+    transform: translateY(-1px);
   }
 }

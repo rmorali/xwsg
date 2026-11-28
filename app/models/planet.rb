@@ -21,13 +21,18 @@ class Planet < ApplicationRecord
 
   def fog_seen_by(squad)
     round = Round.current
+    return [] unless round&.strategy?
+
+    my_last_round_id = results.where(squad: squad).maximum(:round_id)
+    return [] unless my_last_round_id
+
     fog = []
-    results.sort_by { |a| [a.round.number, a.squad.name, a.unit.id, a.quantity] }.each do |result|
-      last_seen_round = result.planet.results.maximum("round_id")
-      fog << result if result.round.id == last_seen_round && result.squad != squad && round.strategy? && !result.captor
-      fog << result if result.round.id == last_seen_round && result.squad == squad && round.strategy? && result.captor
+    results.where(round_id: my_last_round_id)
+           .sort_by { |a| [a.squad.name, a.unit.id, a.quantity.to_i] }
+           .each do |result|
+      fog << result if result.squad != squad && !result.captor
+      fog << result if result.squad == squad && result.captor
     end
-    fog.reject! { |result| result.planet.results.none? { |f| f.squad == squad } }
     fog
   end
 

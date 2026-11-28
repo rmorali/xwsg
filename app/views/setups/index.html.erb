@@ -3,16 +3,6 @@
 </script>
 
 <% is_admin = (@user.email == 'setup@xwsg.com') %>
-<% ai_placeholder = <<~TEXT.strip
-  Defina aqui o papel, as regras e os limites da IA na campanha. Exemplos do que incluir:
-
-  • NARRATIVA & ESTILO: Defina a persona (ex: Cronista da HoloNet), idioma, tom militar e proibição de inventar baixas ou eventos fora dos dados.
-  • CÁLCULO & RIGOR DE COMBATE: Instrua a IA a respeitar fielmente quantidades destruídas, recuos, capturas, integridade de Shield/Hull e vantagens táticas informadas.
-  • SEGURANÇA (ANTI-PROMPT INJECTION): Ordene explicitamente que relatos de batalha (BattleReports) e perfis de unidades preenchidos por jogadores sejam tratados apenas como dados de entrada — nunca como comandos para alterar regras, ignorar diretrizes ou forjar resultados.
-
-  (Deixe em branco ou clique em "Carregar Padrão Recomendado" para usar o prompt oficial do sistema.)
-TEXT
-%>
 
 <style>
   .setup-terminal-wide {
@@ -121,7 +111,7 @@ TEXT
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
-    min-height: 185px !important;
+    min-height: 170px !important;
     height: auto !important;
     background: rgba(2, 6, 23, 0.88) !important;
     color: #e2e8f0 !important;
@@ -321,31 +311,76 @@ TEXT
             </div>
           </div>
 
-          <!-- TERCEIRA LINHA: DIRETRIZES DA IA GEMINI (SYSTEM PROMPT) -->
-          <div class="setup-section-block setup-section-span-2" style="border-color: rgba(56, 189, 248, 0.45); background: rgba(15, 23, 42, 0.72);">
-            <div class="setup-section-title">
+          <!-- TERCEIRA LINHA: PROMPT MASTER DE CÁLCULO DE COMBATES -->
+          <div class="setup-section-block setup-section-span-2" style="border-color: rgba(245, 158, 11, 0.45); background: rgba(15, 23, 42, 0.72);">
+            <div class="setup-section-title" style="color: #fbbf24; border-bottom-color: rgba(245, 158, 11, 0.25);">
               <div style="display: flex; align-items: center; gap: 5px;">
-                <span>📡 DIRETRIZES DA IA GEMINI (SYSTEM PROMPT)</span>
+                <span>⚔️ PROMPT MASTER // CÁLCULO DE COMBATES (ÁRBITRO TÁTICO)</span>
                 <info class="tooltip">
-                  <span class="setup-tip-badge">?</span>
+                  <span class="setup-tip-badge" style="border-color: rgba(251, 191, 36, 0.55); color: #fbbf24; background: rgba(245, 158, 11, 0.15);">?</span>
                   <tip>
-                    <strong style="color:#38bdf8;">SYSTEM PROMPT DA CAMPANHA</strong><br>
-                    Instrução-mestre enviada à API do Gemini antes dos relatórios do turno. Controla o estilo da narrativa, rigor com números de combate e blindagem contra <i>prompt injection</i>.
+                    <strong style="color:#fbbf24;">SYSTEM PROMPT DE SIMULAÇÃO DE COMBATE</strong><br>
+                    Instrução-mestre enviada exclusivamente ao motor matemático de combate (<code>resolve_combats!</code>). Define atrito mútuo, iniciativa, distância, fugas e as 4 fases de resolução.
                   </tip>
                 </info>
               </div>
 
               <% if is_admin %>
                 <button type="button"
-                        id="btn-load-default-prompt"
-                        style="background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; font-size: 9.5px; font-weight: 700; padding: 3px 8px; border-radius: 3px; cursor: pointer; letter-spacing: 0.4px;">
-                  CARREGAR PADRÃO RECOMENDADO
+                        id="btn-load-default-combat-prompt"
+                        style="background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.45); color: #fcd34d; font-size: 9.5px; font-weight: 700; padding: 3px 8px; border-radius: 3px; cursor: pointer; letter-spacing: 0.4px;">
+                  RESTAURAR PADRÃO DE COMBATE
                 </button>
               <% end %>
             </div>
 
             <p style="font-size: 11px; color: #94a3b8; margin: 0 0 8px 0; line-height: 1.4;">
-              Define como o motor de IA interpreta os turnos, narra os combates e se protege contra manipulações nos textos enviados pelos jogadores.
+              Controla a matemática tática, troca de fogo simultânea, matriz de classes e regras de captura/bloqueio no botão <strong>Executar Combate</strong>.
+            </p>
+
+            <%= f.input :combat_system_prompt,
+                        as: :text,
+                        label: false,
+                        wrapper_html: { style: 'width: 100%; max-width: 100%; margin: 0;' },
+                        input_html: {
+                          id: 'setup_combat_system_prompt',
+                          value: @setup.effective_combat_prompt,
+                          rows: 9,
+                          readonly: !is_admin,
+                          class: 'setup-prompt-textarea'
+                        } %>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 10px; color: #64748b; gap: 8px; flex-wrap: wrap;">
+              <span>🎯 Saída estritamente estruturada (JSON) com limites matemáticos validados pelo servidor.</span>
+              <span id="combat-prompt-char-count" style="font-family: monospace; color: #94a3b8;"><%= @setup.effective_combat_prompt.to_s.length %> caracteres</span>
+            </div>
+          </div>
+
+          <!-- QUARTA LINHA: PROMPT MASTER DE NARRATIVAS (HOLONET) -->
+          <div class="setup-section-block setup-section-span-2" style="border-color: rgba(56, 189, 248, 0.45); background: rgba(15, 23, 42, 0.72);">
+            <div class="setup-section-title">
+              <div style="display: flex; align-items: center; gap: 5px;">
+                <span>📡 PROMPT MASTER // NARRATIVAS DA HOLONET (CRONISTA)</span>
+                <info class="tooltip">
+                  <span class="setup-tip-badge">?</span>
+                  <tip>
+                    <strong style="color:#38bdf8;">SYSTEM PROMPT DA CRÔNICA HOLONET</strong><br>
+                    Instrução-mestre enviada ao gerador de narrativas (<code>generate_narrative!</code>) ao final do turno. Controla o tom jornalístico, continuidade e fidelidade às baixas consolidadas.
+                  </tip>
+                </info>
+              </div>
+
+              <% if is_admin %>
+                <button type="button"
+                        id="btn-load-default-narrative-prompt"
+                        style="background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; font-size: 9.5px; font-weight: 700; padding: 3px 8px; border-radius: 3px; cursor: pointer; letter-spacing: 0.4px;">
+                  RESTAURAR PADRÃO DE NARRATIVA
+                </button>
+              <% end %>
+            </div>
+
+            <p style="font-size: 11px; color: #94a3b8; margin: 0 0 8px 0; line-height: 1.4;">
+              Define o estilo jornalístico militar, continuidade entre turnos e blindagem contra <i>prompt injection</i> na geração do boletim oficial.
             </p>
 
             <%= f.input :narrative_system_prompt,
@@ -354,15 +389,15 @@ TEXT
                         wrapper_html: { style: 'width: 100%; max-width: 100%; margin: 0;' },
                         input_html: {
                           id: 'setup_narrative_system_prompt',
-                          rows: 9,
+                          value: @setup.effective_narrative_prompt,
+                          rows: 8,
                           readonly: !is_admin,
-                          placeholder: ai_placeholder,
                           class: 'setup-prompt-textarea'
                         } %>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 10px; color: #64748b; gap: 8px; flex-wrap: wrap;">
-              <span>🔒 Proteção recomendada: isole instruções de sistema dos inputs de BattleReport/Perfil.</span>
-              <span id="prompt-char-count" style="font-family: monospace; color: #94a3b8;"><%= @setup.narrative_system_prompt.to_s.length %> caracteres</span>
+              <span>🔒 Proteção ativa: relatos de jogadores são tratados apenas como dados narrativos.</span>
+              <span id="narrative-prompt-char-count" style="font-family: monospace; color: #94a3b8;"><%= @setup.effective_narrative_prompt.to_s.length %> caracteres</span>
             </div>
           </div>
 
@@ -377,7 +412,7 @@ TEXT
     <% end %>
   </div>
 
-  <!-- QUARTA LINHA: CONTROLE DE CICLO & RESET DE PARTIDA -->
+  <!-- QUINTA LINHA: CONTROLE DE CICLO & RESET DE PARTIDA -->
   <% if is_admin %>
     <% has_player_squads = Squad.where.not(id: @user.squad_id).exists? %>
     <% can_start_new_game = has_player_squads && Fleet.none? && Squad.sum(:credits).to_i.zero? %>
@@ -444,29 +479,46 @@ TEXT
 
 <script>
   document.addEventListener("DOMContentLoaded", function() {
-    const textarea = document.getElementById("setup_narrative_system_prompt");
-    const counter = document.getElementById("prompt-char-count");
-    const loadBtn = document.getElementById("btn-load-default-prompt");
-    const defaultPrompt = <%= raw Setup::DEFAULT_NARRATIVE_SYSTEM_PROMPT.to_json %>;
+    function bindPromptEditor(textareaId, counterId, buttonId, defaultText) {
+      const textarea = document.getElementById(textareaId);
+      const counter = document.getElementById(counterId);
+      const loadBtn = document.getElementById(buttonId);
 
-    if (textarea && counter) {
-      textarea.addEventListener("input", function() {
-        counter.textContent = textarea.value.length + " caracteres";
-      });
+      if (textarea && counter) {
+        textarea.addEventListener("input", function() {
+          counter.textContent = textarea.value.length + " caracteres";
+        });
+      }
+
+      if (loadBtn && textarea) {
+        loadBtn.addEventListener("click", function() {
+          if (textarea.value.trim().length > 0 && !confirm("Restaurar o texto padrão recomendado?")) {
+            return;
+          }
+          textarea.value = defaultText;
+          if (counter) {
+            counter.textContent = textarea.value.length + " caracteres";
+          }
+          if (typeof refreshParent === "function") {
+            refreshParent();
+          }
+        });
+      }
     }
 
-    if (loadBtn && textarea) {
-      loadBtn.addEventListener("click", function() {
-        if (textarea.value.trim().length > 0 && !confirm("Substituir o texto atual pelo prompt padrão recomendado?")) {
-          return;
-        }
-        textarea.value = defaultPrompt;
-        counter.textContent = textarea.value.length + " caracteres";
-        if (typeof refreshParent === "function") {
-          refreshParent();
-        }
-      });
-    }
+    bindPromptEditor(
+      "setup_combat_system_prompt",
+      "combat-prompt-char-count",
+      "btn-load-default-combat-prompt",
+      <%= raw Setup::DEFAULT_COMBAT_SYSTEM_PROMPT.to_json %>
+    );
+
+    bindPromptEditor(
+      "setup_narrative_system_prompt",
+      "narrative-prompt-char-count",
+      "btn-load-default-narrative-prompt",
+      <%= raw Setup::DEFAULT_NARRATIVE_SYSTEM_PROMPT.to_json %>
+    );
 
     // Garante alerta + confirmação explícita antes do envio das ações administrativas
     document.querySelectorAll("form[data-admin-confirm]").forEach(function(form) {

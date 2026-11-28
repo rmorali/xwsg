@@ -22,11 +22,11 @@ class Fleet < ApplicationRecord
   end
 
   def armable?
-    armable == true && armament.nil?
+    armable == true && armament.nil? && !blocked?
   end
 
   def upgradable?
-   level < 3 && type == 'CapitalShip'
+    level < 3 && type == 'CapitalShip' && !blocked?
   end
 
   def describable?
@@ -34,7 +34,7 @@ class Fleet < ApplicationRecord
   end
 
   def radar?
-    level >= 3 && type == 'CapitalShip'
+    level >= 3 && type == 'CapitalShip' && !blocked?
   end
 
   def visible_by_radar?
@@ -46,13 +46,13 @@ class Fleet < ApplicationRecord
   end
 
   def builder?
+    return false if moving? || in_production? || blocked?
+
     @setup = Setup.current
-    ability = nil
-    ability = true if type == 'Facility'
-    #ability = true if type == @setup.builder_unit && quantity >= @setup.minimum_fleet_for_build && planet.fleets_influence.select { |f| f.first.id == squad.id }[0][1] >= @setup.minimum_fleet_for_dominate
-    ability = true if type == @setup.builder_unit && quantity >= @setup.minimum_fleet_for_build
-    ability = false if moving? || in_production?
-    ability
+    return true if type == 'Facility'
+    return true if type == @setup.builder_unit && quantity >= @setup.minimum_fleet_for_build
+
+    false
   end
 
   def moving?
@@ -60,7 +60,9 @@ class Fleet < ApplicationRecord
   end
 
   def movable?
-    true unless hyperdrive.to_i < 1 || in_production? || Route.in_range_for(self).empty? || !carrier.nil?
+    return false if hyperdrive.to_i < 1 || in_production? || blocked? || Route.in_range_for(self).empty? || !carrier.nil?
+
+    true
   end
 
   def in_production?
@@ -109,5 +111,4 @@ class Fleet < ApplicationRecord
   def destroy_if_empty
     destroy if quantity == 0
   end
-
 end

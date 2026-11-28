@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_162144) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_213000) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -71,6 +71,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_162144) do
     t.datetime "updated_at", precision: nil, null: false
     t.integer "shield"
     t.integer "hull"
+    t.boolean "blocked", default: false, null: false
     t.index ["planet_id"], name: "index_fleets_on_planet_id"
     t.index ["squad_id"], name: "index_fleets_on_squad_id"
     t.index ["unit_id"], name: "index_fleets_on_unit_id"
@@ -119,6 +120,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_162144) do
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.text "narrative"
+    t.boolean "combat_simulated", default: false, null: false
   end
 
   create_table "routes", force: :cascade do |t|
@@ -142,6 +144,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_162144) do
     t.boolean "ai"
     t.integer "ai_level"
     t.text "narrative_system_prompt"
+    t.text "combat_system_prompt"
   end
 
   create_table "squads", force: :cascade do |t|
@@ -158,6 +161,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_162144) do
     t.integer "map_ratio", default: 100
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.boolean "combat_ready", default: false, null: false
   end
 
   create_table "units", force: :cascade do |t|
