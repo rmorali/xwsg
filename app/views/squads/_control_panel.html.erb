@@ -68,7 +68,7 @@
       <!-- Catálogo de Unidades -->
       <info class="tooltip">
         <tip>Banco de Dados de Naves e Tropas</tip>
-        <a href="/units/index" data-turbo="false" class="hud-btn" onclick="return openTacticalModal(event, this.href, 'BANCO DE DADOS // UNIDADES', 920);">
+        <a href="<%= units_path %>" data-turbo="false" class="hud-btn" onclick="return openTacticalModal(event, this.href, 'BANCO DE DADOS // UNIDADES', 980);">
           <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M12 2L4 20l8-4 8 4L12 2z"></path>
             <path d="M12 16v-6"></path>
@@ -110,7 +110,7 @@
       <!-- Setup do Sistema -->
       <info class="tooltip">
         <tip>Parâmetros da Partida</tip>
-        <a href="/setups" data-turbo="false" class="hud-btn" onclick="return openTacticalModal(event, this.href, 'PARÂMETROS // SETUP', 440);">
+        <a href="/setups" data-turbo="false" class="hud-btn" onclick="return openTacticalModal(event, this.href, 'PARÂMETROS // SETUP', 580);">
           <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -122,7 +122,7 @@
       <!-- Botão Principal: Finalizar Turno -->
       <info class="tooltip">
         <tip><%= @squad.ready? ? 'Ordens confirmadas. Aguardando outros esquadrões...' : 'Confirmar ordens e encerrar seu turno' %></tip>
-        <%= button_to squads_ready_path,
+        <%= button_to ready_squads_path,
                       method: :post,
                       form: { class: 'hud-inline-form', data: { turbo_confirm: 'Passar Turno. Tem certeza?' } },
                       class: "hud-btn-turn #{@squad.ready? ? 'is-ready' : ''}" do %>
