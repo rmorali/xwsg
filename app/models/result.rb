@@ -13,9 +13,10 @@ class Result < ApplicationRecord
   delegate :name, :credits, :type, :influence_ratio, :facility?, :image,
            :hyperdrive, :groupable, :groupable?, :carriable, :armable, :armory, :producing_time, to: :unit
 
-  validates_numericality_of :blasted, :fled, :captured, :shield, :hull, allow_nil: true
+  validates_numericality_of :blasted, :fled, :captured, :shield, :hull, allow_blank: true
   validate :captor_if_captured
   validate :posted_results
+  validate :round_must_be_active, on: :update
 
   def armory?
     armory
@@ -87,5 +88,12 @@ class Result < ApplicationRecord
     posted = blasted.to_i + fled.to_i + captured.to_i
     return errors.add :blasted, 'exceed fleet quantity' if posted > quantity.to_i || posted < 0
     true
+  end
+
+  def round_must_be_active
+    current_round = Round.current
+    return if round == current_round && current_round&.space_combat?
+
+    errors.add(:round, 'is closed and cannot be modified')
   end
 end

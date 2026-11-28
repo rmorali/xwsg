@@ -19,19 +19,23 @@
           <span class="round-tag">TURNO #<%= round.number.to_s.rjust(2, '0') %></span>
           <% if current_round %>
             <span class="hud-phase-badge phase-combat">COMBATE ATIVO // AGUARDANDO RELATÓRIO</span>
+          <% else %>
+            <span class="hud-phase-badge phase-locked">ARQUIVO HISTÓRICO // SOMENTE LEITURA</span>
           <% end %>
         </div>
 
-        <% round.results.group_by(&:planet).each do |planet, fleet| %>
-          <div class="combat-planet-card">
-            <div class="combat-planet-sidebar">
-              <%= image_tag(planet.image, class: 'combat-planet-img') %>
-              <div class="combat-planet-name"><%= planet.name.upcase %></div>
-              <div class="combat-planet-desc"><%= raw fleet.first.description %></div>
-            </div>
+        <%= form_tag(results_path, method: :post) do %>
+          <%= hidden_field_tag 'battle_report[round_id]', round.id if current_round %>
 
-            <div class="combat-units-area">
-              <%= form_tag "results" do %>
+          <% round.results.group_by(&:planet).each do |planet, fleet| %>
+            <div class="combat-planet-card">
+              <div class="combat-planet-sidebar">
+                <%= image_tag(planet.image, class: 'combat-planet-img') %>
+                <div class="combat-planet-name"><%= planet.name.upcase %></div>
+                <div class="combat-planet-desc"><%= raw fleet.first.description %></div>
+              </div>
+
+              <div class="combat-units-area">
                 <table class="tactical-table">
                   <thead>
                     <tr>
@@ -47,7 +51,24 @@
                   <tbody>
                     <% fleet.each do |unit| %>
                       <tr>
-                        <%= simple_fields_for "results[]", unit do |f| %>
+                        <% if current_round %>
+                          <%= simple_fields_for "results[#{unit.id}]", unit do |f| %>
+                            <td>
+                              <info class="tooltip">
+                                <tip><%= raw tip(unit) %></tip>
+                                <span style="<%= style(unit) %>">
+                                  <%= raw "<span class='cargo-branch'>└</span> " if unit.carrier %>
+                                  <%= show(unit) %>
+                                </span>
+                                <span class="fleet-result-tag"><%= show_result(unit) %></span>
+                              </info>
+                            </td>
+                            <td class="text-center"><%= f.input :blasted, label: false, input_html: { maxlength: 3, class: 't-input-xs' } %></td>
+                            <td class="text-center"><%= f.input :fled, label: false, input_html: { maxlength: 3, class: 't-input-xs' } %></td>
+                            <td class="text-center"><%= f.input :captured, label: false, input_html: { maxlength: 3, class: 't-input-xs' } %></td>
+                            <td><%= f.association :captor, collection: @enemies.reject { |squad| squad == unit.squad }, label: false, input_html: { class: 't-select-xs', style: 'width: 100%;' } %></td>
+                          <% end %>
+                        <% else %>
                           <td>
                             <info class="tooltip">
                               <tip><%= raw tip(unit) %></tip>
@@ -58,55 +79,45 @@
                               <span class="fleet-result-tag"><%= show_result(unit) %></span>
                             </info>
                           </td>
-
-                          <% if current_round %>
-                            <td class="text-center"><%= f.input :blasted, label: false, input_html: { maxlength: 3, class: 't-input-xs' } %></td>
-                            <td class="text-center"><%= f.input :fled, label: false, input_html: { maxlength: 3, class: 't-input-xs' } %></td>
-                            <td class="text-center"><%= f.input :captured, label: false, input_html: { maxlength: 3, class: 't-input-xs' } %></td>
-                            <td><%= f.association :captor, collection: @enemies.reject { |squad| squad == unit.squad }, label: false, input_html: { class: 't-select-xs', style: 'width: 100%;' } %></td>
-                          <% end %>
                         <% end %>
                       </tr>
                     <% end %>
                   </tbody>
                 </table>
-
-                <% if current_round %>
-                  <div class="combat-submit-row">
-                    <%= submit_tag 'REGISTRAR RESULTADO', class: 't-btn t-btn-primary' %>
-                  </div>
-                <% end %>
-              <% end %>
-            </div>
-          </div>
-        <% end %>
-
-        <!-- RELATO INDIVIDUAL DO COMANDANTE (INPUT PARA NARRATIVA IA) -->
-        <div class="commander-log-card" style="--squad-color: <%= @squad.color.presence || '#38bdf8' %>;">
-          <div class="commander-log-header">
-            <span class="commander-log-title">
-              DIÁRIO DE BORDO // <strong style="color: <%= @squad.color %>;"><%= @squad.name.upcase %></strong>
-            </span>
-            <span class="commander-log-status">
-              <%= my_report&.content.present? ? 'REGISTRADO PARA CRÔNICA IA' : 'PENDENTE' %>
-            </span>
-          </div>
-
-          <%= form_with url: save_report_results_path, method: :post, local: true, class: 'commander-log-form' do %>
-            <%= hidden_field_tag 'battle_report[round_id]', round.id %>
-            <%= text_area_tag 'battle_report[content]',
-                              my_report&.content,
-                              rows: 3,
-                              maxlength: 1500,
-                              placeholder: "Descreva brevemente o que aconteceu neste turno sob a ótica do #{ @squad.name } (emboscadas, viradas, perdas críticas, manobras...) para compor a narrativa...",
-                              class: 'commander-log-textarea' %>
-
-            <div class="commander-log-footer">
-              <span class="commander-log-hint">Visível apenas para você e para o gerador de crônicas da partida.</span>
-              <%= submit_tag(my_report&.content.present? ? 'ATUALIZAR RELATO' : 'SALVAR RELATO', class: 't-btn t-btn-secondary') %>
+              </div>
             </div>
           <% end %>
-        </div>
+
+          <!-- ESTRATÉGIA DO COMANDANTE (INPUT PARA IA OU RELATO DE XWA/RPG) -->
+          <div class="commander-log-card" style="--squad-color: <%= @squad.color.presence || '#38bdf8' %>;">
+            <div class="commander-log-header">
+              <span class="commander-log-title">
+                ESTRATÉGIA // <strong style="color: <%= @squad.color %>;"><%= @squad.name.upcase %></strong>
+              </span>
+              <span class="commander-log-status">
+                <%= my_report&.content.present? ? 'REGISTRADA PARA CRÔNICA IA' : 'PENDENTE' %>
+              </span>
+            </div>
+
+            <% if current_round %>
+              <%= text_area_tag 'battle_report[content]',
+                                my_report&.content,
+                                rows: 3,
+                                maxlength: 1500,
+                                placeholder: "Defina a estratégia tática do #{ @squad.name } para a simulação da IA (prioridade de alvos, recuos, demolição de Facilities) ou registre o relato da batalha caso tenha sido jogada no XWA ou RPG e preenchida na tabela acima...",
+                                class: 'commander-log-textarea' %>
+
+              <div class="commander-log-footer">
+                <span class="commander-log-hint">Visível apenas para você e para o árbitro de combate da partida.</span>
+                <%= submit_tag 'SALVAR COMBATE', class: 't-btn t-btn-primary' %>
+              </div>
+            <% else %>
+              <div class="commander-log-readonly">
+                <%= my_report&.content.present? ? simple_format(h(my_report.content)) : 'Nenhuma estratégia ou relato registrado neste turno.' %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
       </div>
     <% end %>
   </div>

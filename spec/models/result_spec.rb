@@ -20,6 +20,11 @@ RSpec.describe Result, type: :model do
     it { is_expected.to validate_numericality_of(:shield).allow_nil }
     it { is_expected.to validate_numericality_of(:hull).allow_nil }
 
+    it 'allows blank strings from form inputs on numerical fields' do
+      result = build(:result, quantity: 10, blasted: '2', fled: '', captured: '')
+      expect(result).to be_valid
+    end
+
     it 'requires a captor when captured is greater than zero' do
       result = build(:result, quantity: 10, captured: 2, captor: nil)
       expect(result).not_to be_valid
@@ -40,6 +45,35 @@ RSpec.describe Result, type: :model do
 
       exact = build(:result, quantity: 5, blasted: 2, fled: 2, captured: 1, captor: captor)
       expect(exact).to be_valid
+    end
+
+    describe '#round_must_be_active' do
+      let(:past_round) { create(:round, number: 1) }
+      let(:active_round) { create(:round, number: 2) }
+
+      before do
+        allow(Round).to receive(:current).and_return(active_round)
+        allow(active_round).to receive(:space_combat?).and_return(true)
+      end
+
+      it 'allows updates when the result belongs to the active combat round' do
+        result = create(:result, round: active_round, quantity: 5, blasted: 0)
+        expect(result.update(blasted: 2)).to be true
+      end
+
+      it 'prevents updates when the result belongs to a past round' do
+        result = create(:result, round: past_round, quantity: 5, blasted: 0)
+        expect(result.update(blasted: 2)).to be false
+        expect(result.errors[:round]).to include('is closed and cannot be modified')
+      end
+
+      it 'prevents updates when the current round is not in space_combat phase' do
+        allow(active_round).to receive(:space_combat?).and_return(false)
+        result = create(:result, round: active_round, quantity: 5, blasted: 0)
+
+        expect(result.update(blasted: 2)).to be false
+        expect(result.errors[:round]).to include('is closed and cannot be modified')
+      end
     end
   end
 
