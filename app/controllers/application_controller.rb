@@ -4,10 +4,10 @@ class ApplicationController < ActionController::Base
 
   def after_sign_in_path_for(_resource)
     if current_user.squad
-      squads_map_path
+      map_squads_path
     else
       if current_user == User.first
-        squads_map_path
+        map_squads_path
       else
         new_squad_path
       end

@@ -13,7 +13,7 @@ class SquadsController < ApplicationController
     @squad.update(color: resolve_color(squad_params[:color]), credits: 1000)
     current_user.squad = @squad
     current_user.save
-    redirect_to squads_map_path
+    redirect_to map_squads_path
   end
 
   def edit
@@ -30,7 +30,7 @@ class SquadsController < ApplicationController
 
   def ready
     current_squad.ready!
-    redirect_to squads_map_path
+    redirect_to map_squads_path
   end
 
   def map
