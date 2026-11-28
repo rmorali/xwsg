@@ -2,16 +2,13 @@ Rails.application.routes.draw do
   devise_for :admin_users, ActiveAdmin::Devise.config
   ActiveAdmin.routes(self)
   devise_for :users, controllers: { registrations: 'users/registrations' }
+
   root to: 'home#index'
-  get 'units/index'
-  get 'squads/map'
-  post 'squads/ready'
-  get 'setups/new_game'
-  get 'setups/finaliza_turno'
 
   resources :dashboard
-
   resources :planets
+  resources :units, only: [:index]
+  resources :narratives, only: [:index]
 
   resources :results do
     collection do
@@ -19,11 +16,20 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :narratives, only: [:index]
+  resources :setups do
+    collection do
+      patch :new_game
+      patch :finaliza_turno
+      patch :reset_game
+    end
+  end
 
-  resources :setups
-
-  resources :squads
+  resources :squads do
+    collection do
+      get :map
+      post :ready
+    end
+  end
 
   resources :fleets do
     member do
@@ -35,6 +41,4 @@ Rails.application.routes.draw do
       patch :upgrade
     end
   end
-
-  # For details on the DSL available within this file, see http://guides.rubyonrails.org/routing.html
 end
