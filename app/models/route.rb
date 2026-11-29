@@ -20,6 +20,8 @@ class Route < ApplicationRecord
   end
 
   def self.in_range_for(fleet = nil)
+    return [] unless fleet
+
     if fleet.class.name == 'Planet'
       planets = []
       routes = Route.where("vector_a = ? or vector_b = ?", fleet, fleet)
@@ -30,19 +32,9 @@ class Route < ApplicationRecord
       planets.reject! { |planet| planet == fleet }
       return planets.uniq
     end
-=begin    hyperdrive = fleet.unit.hyperdrive
-    origin = fleet.planet
-    edges = Route.edges
-    destinations = []
-    Planet.all.each do |planet|
-      path = Dijkstra.new(origin, planet, edges).shortest_path
-      path.each do |p|
-        destinations << p if Dijkstra.new(origin, p, edges).cost <= hyperdrive
-      end
-    end
-    destinations.reject { |r| r == origin }.uniq
-=end
-    return if fleet.hyperdrive.to_i < 1
+
+    return [] if fleet.hyperdrive.to_i < 1 && fleet.type != 'Warrior'
+
     planets = []
     routes = Route.where("vector_a = ? or vector_b = ?", fleet.planet, fleet.planet)
     routes.each do |route|
@@ -50,7 +42,7 @@ class Route < ApplicationRecord
       planets << route.vector_b
     end
     planets.reject! { |planet| planet == fleet.planet }
-    planets.reject! { |planet| !planet.fleets.any? { |f| f.squad == fleet.squad} } if fleet.type == 'Fighter'
+    planets.reject! { |planet| !planet.fleets.any? { |f| f.squad == fleet.squad } } if fleet.type == 'Fighter'
     planets.uniq
   end
 

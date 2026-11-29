@@ -38,6 +38,18 @@ RSpec.describe Route, type: :model do
     expect(nearby_destinations).to include(@planet_b)
   end
 
+  it 'allows warriors to reach any adjacent planet regardless of allied presence or hyperdrive' do
+    warrior_unit = create(:unit, type: 'Warrior', hyperdrive: 0, groupable: false)
+    warrior_fleet = create(:fleet, unit: warrior_unit, planet: @planet_a)
+
+    expect(Route.in_range_for(warrior_fleet)).to contain_exactly(@planet_b)
+
+    fighter_unit = create(:unit, type: 'Fighter', hyperdrive: 1)
+    fighter_fleet = create(:fleet, unit: fighter_unit, planet: @planet_a)
+
+    expect(Route.in_range_for(fighter_fleet)).to be_empty
+  end
+
   context 'related to paths' do
     it 'finds one' do
       path = Route.path(@planet_a, @planet_d)

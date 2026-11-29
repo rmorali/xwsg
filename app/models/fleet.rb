@@ -62,8 +62,9 @@ class Fleet < ApplicationRecord
   end
 
   def movable?
-    return false if hyperdrive.to_i < 1 || in_production? || blocked? || Route.in_range_for(self).empty? || !carrier.nil?
-
+    return false if in_production? || blocked? || !carrier.nil?
+    return false if hyperdrive.to_i < 1 && type != 'Warrior'
+    return false if Route.in_range_for(self).empty?
     true
   end
 

@@ -48,8 +48,10 @@ RSpec.describe Fleet, type: :model do
       @setup = setup
       @strike_cruiser = create(:unit, capacity: 20, hyperdrive: 0, groupable: false)
       @shipyard = create(:unit, type: 'Facility', carriable: false, groupable: false)
+      @warrior_unit = create(:unit, type: 'Warrior', hyperdrive: 0, groupable: false)
       @capital_ship = create(:fleet, unit: @strike_cruiser, squad: squad, planet: planet)
       @facility = create(:fleet, unit: @shipyard, squad: squad, planet: planet, ready_in: 1)
+      @warrior = create(:fleet, unit: @warrior_unit, squad: squad, planet: planet, quantity: 1)
       @xwing = create(:fleet, quantity: 10, squad: squad, planet: planet)
       @ywing = create(:fleet, quantity: 10, squad: squad, planet: planet)
       @bwing = create(:fleet, quantity: 1, squad: squad, planet: planet)
@@ -71,6 +73,11 @@ RSpec.describe Fleet, type: :model do
       expect(@facility.movable?).to_not be true
       @facility.update(ready_in: 0)
       expect(@facility.movable?).to be true
+    end
+    it 'allows warriors to move independently without hyperdrive or carrier' do
+      expect(@warrior.movable?).to be true
+      @warrior.update(carrier: @capital_ship)
+      expect(@warrior.movable?).to be false
     end
     it 'is in production?' do
       expect(@capital_ship.in_production?).to_not be true
