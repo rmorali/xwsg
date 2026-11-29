@@ -26,7 +26,8 @@ class Fleet < ApplicationRecord
   end
 
   def upgradable?
-    level < 3 && type == 'CapitalShip' && !blocked?
+    return false
+    # level < 3 && type == 'CapitalShip' && !blocked?
   end
 
   def describable?
@@ -34,7 +35,8 @@ class Fleet < ApplicationRecord
   end
 
   def radar?
-    level >= 3 && type == 'CapitalShip' && !blocked?
+    return false
+    # level >= 3 && type == 'CapitalShip' && !blocked?
   end
 
   def visible_by_radar?
