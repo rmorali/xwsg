@@ -1,52 +1,142 @@
-<div class="auth-viewport">
-  <div class="auth-terminal">
-    <div class="auth-header">
-      <%= image_tag('star wars.png', class: 'auth-logo') %>
-      <div class="auth-subtitle">TERMINAL DO COMANDANTE</div>
-      <div class="auth-title">ATUALIZAR CREDENCIAIS</div>
-    </div>
+<style>
+  .auth-modal-mode .auth-viewport {
+    min-height: auto !important;
+    padding: 8px !important;
+    background: transparent !important;
+  }
 
-    <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-      <%= f.error_notification class: 'auth-error-banner' %>
+  .auth-modal-mode .auth-terminal {
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+  }
+</style>
 
-      <div class="auth-form-grid">
-        <div class="auth-field">
-          <label class="auth-label">E-MAIL</label>
-          <%= f.input :email, required: true, autofocus: true, label: false, input_html: { class: 'auth-input' } %>
-        </div>
-
-        <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-          <div class="auth-info-banner">Aguardando confirmação para: <%= resource.unconfirmed_email %></div>
-        <% end %>
-
-        <div class="auth-field">
-          <label class="auth-label">NOVA SENHA <span class="auth-hint">(deixe em branco para manter)</span></label>
-          <%= f.input :password, autocomplete: 'off', required: false, label: false, input_html: { class: 'auth-input' } %>
-        </div>
-
-        <div class="auth-field">
-          <label class="auth-label">CONFIRMAR NOVA SENHA</label>
-          <%= f.input :password_confirmation, required: false, label: false, input_html: { class: 'auth-input' } %>
-        </div>
-
-        <div class="auth-field">
-          <label class="auth-label">SENHA ATUAL <span class="auth-hint">(obrigatória para confirmar)</span></label>
-          <%= f.input :current_password, required: true, label: false, input_html: { class: 'auth-input' } %>
-        </div>
-
-        <div class="auth-actions">
-          <%= f.button :submit, 'SALVAR ALTERAÇÕES', class: 'auth-btn-primary' %>
-        </div>
+<div id="account-modal-wrapper">
+  <div class="auth-viewport">
+    <div class="auth-terminal">
+      <div class="auth-header">
+        <%= image_tag('star wars.png', class: 'auth-logo') %>
+        <div class="auth-subtitle">TERMINAL DO COMANDANTE</div>
+        <div class="auth-title">ATUALIZAR CREDENCIAIS</div>
       </div>
-    <% end %>
 
-    <div class="auth-danger-zone">
-      <div class="auth-danger-title">ENCERRAMENTO DE REGISTRO</div>
-      <%= link_to 'Cancelar minha conta', registration_path(resource_name), data: { confirm: 'Tem certeza que deseja excluir sua conta?' }, method: :delete, class: 'auth-danger-link' %>
-    </div>
+      <% if params[:updated].present? %>
+        <div class="auth-info-banner" style="border-color: rgba(34, 197, 94, 0.5); background: rgba(20, 83, 45, 0.35); color: #86efac; margin-bottom: 12px;">
+          Credenciais atualizadas com sucesso.
+        </div>
+      <% end %>
 
-    <div class="auth-footer-links">
-      <%= link_to '⬅ Voltar ao Mapa', :back %>
+      <% if resource.errors.any? %>
+        <div class="auth-error-banner" style="margin-bottom: 12px; text-align: left;">
+          <ul style="margin: 0; padding-left: 16px;">
+            <% resource.errors.full_messages.each do |msg| %>
+              <li><%= msg %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, data: { turbo: false } }) do |f| %>
+        <div class="auth-form-grid">
+          <div class="auth-field">
+            <label class="auth-label">E-MAIL</label>
+            <%= f.input :email, required: true, autofocus: true, label: false, input_html: { class: 'auth-input' } %>
+          </div>
+
+          <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+            <div class="auth-info-banner">Aguardando confirmação para: <%= resource.unconfirmed_email %></div>
+          <% end %>
+
+          <div class="auth-field">
+            <label class="auth-label">
+              NOVA SENHA
+              <% if @minimum_password_length %>
+                <span class="auth-hint">(mín. <%= @minimum_password_length %> caracteres — deixe em branco para manter)</span>
+              <% else %>
+                <span class="auth-hint">(deixe em branco para manter)</span>
+              <% end %>
+            </label>
+            <%= f.input :password, autocomplete: 'new-password', required: false, label: false, input_html: { class: 'auth-input' } %>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label">CONFIRMAR NOVA SENHA</label>
+            <%= f.input :password_confirmation, autocomplete: 'new-password', required: false, label: false, input_html: { class: 'auth-input' } %>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label">SENHA ATUAL <span class="auth-hint">(obrigatória para confirmar)</span></label>
+            <%= f.input :current_password, autocomplete: 'current-password', required: true, label: false, input_html: { class: 'auth-input' } %>
+          </div>
+
+          <div class="auth-actions">
+            <%= f.button :submit, 'SALVAR ALTERAÇÕES', class: 'auth-btn-primary' %>
+          </div>
+        </div>
+      <% end %>
+
+      <% unless resource.email == 'setup@xwsg.com' %>
+        <div class="auth-danger-zone">
+          <div class="auth-danger-title">ENCERRAMENTO DE REGISTRO</div>
+          <%= button_to 'Cancelar minha conta',
+                        registration_path(resource_name),
+                        method: :delete,
+                        form: {
+                          data: {
+                            turbo: false,
+                            account_delete_confirm: "⚠️ ALERTA CRÍTICO\n\nTem certeza que deseja excluir permanentemente sua conta de comandante?\n\nClique em OK para Confirmar."
+                          }
+                        },
+                        class: 'auth-danger-link',
+                        style: 'background: transparent; border: none; cursor: pointer; padding: 0;' %>
+        </div>
+      <% end %>
+
+      <div class="auth-footer-links" id="account-standalone-back">
+        <%= link_to '⬅ Voltar ao Mapa', root_path %>
+      </div>
     </div>
   </div>
 </div>
+
+<script>
+  (function() {
+    var isInsideModal = window.self !== window.top;
+    var wrapper = document.getElementById("account-modal-wrapper");
+    var backLink = document.getElementById("account-standalone-back");
+
+    if (isInsideModal) {
+      if (wrapper) wrapper.classList.add("auth-modal-mode");
+      if (backLink) backLink.style.display = "none";
+    }
+
+    <% if params[:updated].present? %>
+      if (isInsideModal && window.parent) {
+        setTimeout(function() {
+          if (typeof window.parent.closeTacticalModal === "function") {
+            window.parent.closeTacticalModal();
+          } else {
+            window.parent.location.reload();
+          }
+        }, 900);
+      } else {
+        window.location.href = "<%= root_path %>";
+      }
+    <% end %>
+
+    document.querySelectorAll("form[data-account-delete-confirm]").forEach(function(form) {
+      form.addEventListener("submit", function(event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        var msg = form.getAttribute("data-account-delete-confirm");
+        if (window.confirm(msg)) {
+          if (isInsideModal && window.parent) {
+            form.target = "_top";
+          }
+          HTMLFormElement.prototype.submit.call(form);
+        }
+      }, true);
+    });
+  })();
+</script>

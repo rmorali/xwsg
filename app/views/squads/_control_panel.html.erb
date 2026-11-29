@@ -119,12 +119,36 @@
         </a>
       </info>
 
+      <!-- Conta & Perfil do Comandante (Devise) -->
+      <info class="tooltip">
+        <tip>Perfil, E-mail e Senha da Conta</tip>
+        <a href="<%= edit_user_registration_path %>" data-turbo="false" class="hud-btn" onclick="return openTacticalModal(event, this.href, 'PERFIL // CONTA DO COMANDANTE', 480);">
+          <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>CONTA</span>
+        </a>
+      </info>
+
       <!-- Botão Principal: Finalizar Turno -->
+      <% turn_confirm_msg = if @squad.ready?
+           "🔄 CANCELAR PRONTIDÃO DE TURNO\n\nSeu esquadrão voltará ao status ativo para editar ordens neste turno.\n\nClique em OK para Confirmar."
+         else
+           "⚡ CONFIRMAR FINALIZAÇÃO DE TURNO\n\nSuas ordens atuais serão travadas e o esquadrão será marcado como PRONTO.\n\nClique em OK para Confirmar."
+         end %>
+
       <info class="tooltip">
         <tip><%= @squad.ready? ? 'Ordens confirmadas. Aguardando outros esquadrões...' : 'Confirmar ordens e encerrar seu turno' %></tip>
         <%= button_to ready_squads_path,
                       method: :post,
-                      form: { class: 'hud-inline-form', data: { turbo_confirm: 'Passar Turno. Tem certeza?' } },
+                      form: {
+                        class: 'hud-inline-form',
+                        data: {
+                          turbo: false,
+                          tactical_confirm: turn_confirm_msg
+                        }
+                      },
                       class: "hud-btn-turn #{@squad.ready? ? 'is-ready' : ''}" do %>
           <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <% if @squad.ready? %>
@@ -164,3 +188,35 @@
     </div>
   <% end %>
 </div>
+
+<script>
+  (function() {
+    function bindHudConfirmForms() {
+      document.querySelectorAll("form[data-tactical-confirm]").forEach(function(form) {
+        if (form.dataset.confirmBound === "1") return;
+        form.dataset.confirmBound = "1";
+
+        form.addEventListener("submit", function(event) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+
+          if (window.__xwsgSubmitting) {
+            return false;
+          }
+
+          var message = form.getAttribute("data-tactical-confirm");
+          if (window.confirm(message)) {
+            var submitter = event.submitter || form.querySelector('input[type="submit"], button[type="submit"]');
+            if (typeof window.showGlobalLoader === "function") {
+              window.showGlobalLoader(submitter);
+            }
+            HTMLFormElement.prototype.submit.call(form);
+          }
+        }, true);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", bindHudConfirmForms);
+    document.addEventListener("turbo:load", bindHudConfirmForms);
+  })();
+</script>
