@@ -29,7 +29,14 @@ class SquadsController < ApplicationController
   end
 
   def ready
-    current_squad.ready!
+    squad = current_squad
+    return redirect_to map_squads_path unless squad
+
+    squad.with_lock do
+      squad.reload
+      squad.ready!
+    end
+
     redirect_to map_squads_path
   end
 

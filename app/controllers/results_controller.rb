@@ -39,37 +39,41 @@ class ResultsController < ApplicationController
     @squad = resolve_squad
 
     return redirect_back(fallback_location: results_path, alert: 'Esquadrão não identificado.') unless @squad
+    return redirect_back(fallback_location: results_path, alert: 'Turno inválido.') unless @round
 
-    unless @round&.space_combat? && !@round.combat_simulated?
-      return redirect_back(fallback_location: results_path, alert: 'Os combates deste turno já foram simulados.')
-    end
+    @round.with_lock do
+      @round.reload
+      @squad.reload
 
-    # Se o jogador já estava como "AGUARDANDO", cancela a confirmação para permitir nova edição
-    if @squad.combat_ready?
-      @squad.update!(combat_ready: false)
-      return redirect_back(fallback_location: results_path, notice: 'Confirmação cancelada. Você pode editar sua estratégia novamente.')
-    end
+      unless @round.space_combat? && !@round.combat_simulated?
+        return redirect_back(fallback_location: results_path, alert: 'Os combates deste turno já foram simulados.')
+      end
 
-    # Salva os dados do formulário antes de marcar o jogador como pronto para o combate
-    ActiveRecord::Base.transaction do
+      # Se o jogador já estava como "AGUARDANDO", cancela a confirmação para permitir nova edição
+      if @squad.combat_ready?
+        @squad.update!(combat_ready: false)
+        return redirect_back(fallback_location: results_path, notice: 'Confirmação cancelada. Você pode editar sua estratégia novamente.')
+      end
+
+      # Salva os dados do formulário antes de marcar o jogador como pronto para o combate
       save_combat_results if params[:results].present?
       save_battle_strategy if params[:battle_report].present?
       @squad.update!(combat_ready: true)
-    end
 
-    human_squads = Squad.where(ai: [false, nil])
-    if human_squads.all?(&:combat_ready?)
-      service = GeminiService.new(@round)
-      if service.resolve_combats!
-        Squad.update_all(combat_ready: false)
-        redirect_back(fallback_location: results_path, notice: 'Todos os comandantes confirmaram! Combates calculados pela IA e travados para edição.')
+      human_squads = Squad.where(ai: [false, nil])
+      if human_squads.all?(&:combat_ready?)
+        service = GeminiService.new(@round)
+        if service.resolve_combats!
+          Squad.update_all(combat_ready: false)
+          return redirect_back(fallback_location: results_path, notice: 'Todos os comandantes confirmaram! Combates calculados pela IA e travados para edição.')
+        else
+          @squad.update!(combat_ready: false)
+          return redirect_back(fallback_location: results_path, alert: "Falha ao executar combate com a IA: #{service.last_error}")
+        end
       else
-        @squad.update!(combat_ready: false)
-        redirect_back(fallback_location: results_path, alert: "Falha ao executar combate com a IA: #{service.last_error}")
+        pending_names = human_squads.where(combat_ready: false).pluck(:name).join(', ')
+        return redirect_back(fallback_location: results_path, notice: "Sua ordem de execução foi registrada! Aguardando confirmação de: #{pending_names}.")
       end
-    else
-      pending_names = human_squads.where(combat_ready: false).pluck(:name).join(', ')
-      redirect_back(fallback_location: results_path, notice: "Sua ordem de execução foi registrada! Aguardando confirmação de: #{pending_names}.")
     end
   rescue ActiveRecord::RecordInvalid => e
     redirect_back(fallback_location: results_path, alert: e.record.errors.full_messages.to_sentence)

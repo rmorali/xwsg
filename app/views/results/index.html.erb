@@ -178,16 +178,16 @@
                                      type: 'submit',
                                      name: 'commit_action',
                                      value: 'save',
-                                     class: 't-btn t-btn-secondary' %>
+                                     class: 't-btn t-btn-primary' %>
                       <%= button_tag type: 'submit',
                                      name: 'commit_action',
                                      value: 'execute',
-                                     onclick: "return confirm('Confirmar suas ordens e executar a simulação de combate quando todos os comandantes estiverem prontos? Após executado, não será mais possível alterar.');",
+                                     onclick: "return confirm('Confirmar suas ordens e iniciar a simulação de combate quando todos os comandantes estiverem prontos? Após simulado, não será mais possível alterar.');",
                                      class: 't-btn-execute' do %>
                         <svg class="t-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                           <polygon points="5 3 19 12 5 21 5 3"></polygon>
                         </svg>
-                        <span>EXECUTAR COMBATE</span>
+                        <span>SIMULAR</span>
                       <% end %>
                     <% end %>
                   </div>

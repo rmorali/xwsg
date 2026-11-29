@@ -12,52 +12,69 @@
     <style>
       #global-loading-overlay {
         position: fixed;
-        top: 108px;
-        left: 16px;
-        z-index: 999999;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 2147483647;
         display: none;
         align-items: center;
-        justify-content: flex-start;
-        padding: 12px 18px;
-        border-radius: 7px;
-        background: rgba(2, 6, 23, 0.88);
-        border: 1px solid rgba(56, 189, 248, 0.5);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), inset 0 0 12px rgba(56, 189, 248, 0.16);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
-        pointer-events: none;
+        justify-content: center;
+        background: rgba(2, 6, 23, 0.45);
+        backdrop-filter: blur(0.5px);
+        -webkit-backdrop-filter: blur(0.5px);
+        pointer-events: all;
+        cursor: wait;
       }
 
       #global-loading-overlay.is-visible {
-        display: inline-flex;
+        display: flex;
+      }
+
+      body.xwsg-ui-locked,
+      body.xwsg-ui-locked * {
+        pointer-events: none !important;
+        cursor: wait !important;
+      }
+
+      body.xwsg-ui-locked #global-loading-overlay,
+      body.xwsg-ui-locked #global-loading-overlay * {
+        pointer-events: all !important;
+      }
+
+      [data-xwsg-locked="true"] {
+        opacity: 0.55 !important;
+        filter: grayscale(40%);
+        pointer-events: none !important;
+        cursor: wait !important;
       }
 
       .global-loader-box {
         display: flex;
-        flex-direction: row;
+        flex-direction: column;
         align-items: center;
-        gap: 13px;
+        justify-content: center;
+        gap: 14px;
       }
 
       .global-loader-ring {
-        width: 34px;
-        height: 34px;
+        width: 96px;
+        height: 96px;
         flex-shrink: 0;
         border-radius: 50%;
-        border: 4px solid rgba(56, 189, 248, 0.2);
+        border: 7px solid rgba(56, 189, 248, 0.18);
         border-top-color: #38bdf8;
         border-right-color: #0ea5e9;
-        box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
-        animation: xwsg-spin 0.8s linear infinite;
+        box-shadow: 0 0 32px rgba(56, 189, 248, 0.5);
+        animation: xwsg-spin 0.85s linear infinite;
       }
 
       .global-loader-text {
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        font-size: 14px;
+        font-size: 16px;
         font-weight: 700;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.8px;
         color: #e0f2fe;
-        text-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+        text-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
       }
 
       @keyframes xwsg-spin {
@@ -127,7 +144,7 @@
     <div id="global-loading-overlay" class="<%= 'is-visible' unless request.xhr? %>" aria-hidden="true">
       <div class="global-loader-box">
         <div class="global-loader-ring"></div>
-        <span class="global-loader-text">Atualizando</span>
+        <span class="global-loader-text">Processando...</span>
       </div>
     </div>
 
@@ -139,7 +156,10 @@
 
     <script type="text/javascript">
       (function() {
+        var LOADER_HIDE_DELAY_MS = 700;
         var safetyTimer = null;
+        var hideDelayTimer = null;
+        window.__xwsgSubmitting = false;
 
         function getTargetDocument() {
           try {
@@ -150,19 +170,95 @@
           return document;
         }
 
-        function showGlobalLoader() {
-          var targetDoc = getTargetDocument();
-          var overlay = targetDoc.getElementById("global-loading-overlay") || document.getElementById("global-loading-overlay");
-          if (!overlay) return;
+        function lockDocControls(doc, activeTrigger) {
+          if (!doc) return;
+          if (doc.body) {
+            doc.body.classList.add("xwsg-ui-locked");
+          }
+          if (doc.defaultView) {
+            doc.defaultView.__xwsgSubmitting = true;
+          }
 
-          overlay.classList.add("is-visible");
+          var controls = doc.querySelectorAll('button, input[type="submit"], input[type="button"], a.t-btn, a.btn');
+          controls.forEach(function(el) {
+            el.setAttribute("data-xwsg-locked", "true");
+            el.setAttribute("aria-disabled", "true");
 
-          clearTimeout(safetyTimer);
-          safetyTimer = setTimeout(hideGlobalLoader, 45000);
+            if (el === activeTrigger) {
+              if (el.tagName === "INPUT") {
+                if (!el.dataset.originalValue) el.dataset.originalValue = el.value;
+                el.value = el.dataset.disableWith || "Processando...";
+              } else {
+                if (!el.dataset.originalHtml) el.dataset.originalHtml = el.innerHTML;
+                el.textContent = el.dataset.disableWith || "Processando...";
+              }
+            }
+
+            if (el.tagName === "BUTTON" || el.tagName === "INPUT") {
+              setTimeout(function() {
+                el.disabled = true;
+              }, 0);
+            }
+          });
         }
 
-        function hideGlobalLoader() {
+        function unlockDocControls(doc) {
+          if (!doc) return;
+          if (doc.body) {
+            doc.body.classList.remove("xwsg-ui-locked");
+          }
+          if (doc.defaultView) {
+            doc.defaultView.__xwsgSubmitting = false;
+          }
+
+          var controls = doc.querySelectorAll('[data-xwsg-locked="true"]');
+          controls.forEach(function(el) {
+            el.removeAttribute("data-xwsg-locked");
+            el.removeAttribute("aria-disabled");
+            if (el.tagName === "BUTTON" || el.tagName === "INPUT") {
+              el.disabled = false;
+            }
+            if (el.dataset.originalValue) {
+              el.value = el.dataset.originalValue;
+              delete el.dataset.originalValue;
+            }
+            if (el.dataset.originalHtml) {
+              el.innerHTML = el.dataset.originalHtml;
+              delete el.dataset.originalHtml;
+            }
+          });
+        }
+
+        function lockInteractiveControls(activeTrigger) {
+          window.__xwsgSubmitting = true;
+
+          if (document.activeElement && typeof document.activeElement.blur === "function") {
+            document.activeElement.blur();
+          }
+
+          lockDocControls(document, activeTrigger);
+
+          var targetDoc = getTargetDocument();
+          if (targetDoc && targetDoc !== document) {
+            lockDocControls(targetDoc, activeTrigger);
+          }
+        }
+
+        function unlockInteractiveControls() {
+          window.__xwsgSubmitting = false;
+          unlockDocControls(document);
+
+          var targetDoc = getTargetDocument();
+          if (targetDoc && targetDoc !== document) {
+            unlockDocControls(targetDoc);
+          }
+        }
+
+        function applyHideNow() {
           clearTimeout(safetyTimer);
+          clearTimeout(hideDelayTimer);
+          unlockInteractiveControls();
+
           var localOverlay = document.getElementById("global-loading-overlay");
           if (localOverlay) localOverlay.classList.remove("is-visible");
 
@@ -173,35 +269,98 @@
           }
         }
 
+        function showGlobalLoader(activeTrigger) {
+          clearTimeout(hideDelayTimer);
+          lockInteractiveControls(activeTrigger);
+
+          var targetDoc = getTargetDocument();
+          var overlay = targetDoc.getElementById("global-loading-overlay") || document.getElementById("global-loading-overlay");
+          if (!overlay) return;
+
+          overlay.classList.add("is-visible");
+
+          clearTimeout(safetyTimer);
+          safetyTimer = setTimeout(applyHideNow, 45000);
+        }
+
+        function hideGlobalLoader(delayMs) {
+          var waitTime = (typeof delayMs === "number") ? delayMs : LOADER_HIDE_DELAY_MS;
+          clearTimeout(hideDelayTimer);
+
+          if (waitTime <= 0) {
+            applyHideNow();
+            return;
+          }
+
+          hideDelayTimer = setTimeout(applyHideNow, waitTime);
+        }
+
         window.showGlobalLoader = showGlobalLoader;
         window.hideGlobalLoader = hideGlobalLoader;
+
+        // Bloqueia qualquer clique ou tecla de envio subsequente enquanto uma requisição estiver em andamento
+        document.addEventListener("click", function(event) {
+          if (window.__xwsgSubmitting) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return false;
+          }
+        }, true);
+
+        document.addEventListener("keydown", function(event) {
+          if (window.__xwsgSubmitting && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return false;
+          }
+        }, true);
 
         if (document.readyState === "complete") {
           hideGlobalLoader();
         } else {
-          window.addEventListener("load", hideGlobalLoader);
+          window.addEventListener("load", function() {
+            hideGlobalLoader();
+          });
         }
-        window.addEventListener("pageshow", hideGlobalLoader);
+        window.addEventListener("pageshow", function() {
+          applyHideNow();
+        });
 
-        // Só aciona no beforeunload da janela principal (evita travar ao limpar iframe com about:blank)
         if (window.self === window.top) {
           window.addEventListener("beforeunload", function() {
             showGlobalLoader();
           });
         }
 
-        document.addEventListener("turbo:before-visit", showGlobalLoader);
-        document.addEventListener("turbo:visit", showGlobalLoader);
-        document.addEventListener("turbo:submit-start", showGlobalLoader);
-        document.addEventListener("turbo:load", hideGlobalLoader);
-        document.addEventListener("turbo:render", hideGlobalLoader);
-        document.addEventListener("turbo:submit-end", hideGlobalLoader);
+        document.addEventListener("turbo:before-visit", function() { showGlobalLoader(); });
+        document.addEventListener("turbo:visit", function() { showGlobalLoader(); });
+        document.addEventListener("turbo:submit-start", function(event) {
+          var submitter = event.detail && event.detail.formSubmission && event.detail.formSubmission.submitter;
+          showGlobalLoader(submitter);
+        });
+        document.addEventListener("turbo:load", function() {
+          hideGlobalLoader();
+        });
+        document.addEventListener("turbo:render", function() {
+          hideGlobalLoader();
+        });
+        document.addEventListener("turbo:submit-end", function() {
+          hideGlobalLoader();
+        });
 
         document.addEventListener("submit", function(event) {
-          if (event.defaultPrevented) return;
+          if (event.defaultPrevented) {
+            return;
+          }
+          if (window.__xwsgSubmitting) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+          }
           var form = event.target;
           if (!form || form.target === "_blank") return;
-          showGlobalLoader();
+          var submitter = event.submitter || form.querySelector('input[type="submit"], button[type="submit"]');
+          showGlobalLoader(submitter);
         }, false);
 
         document.addEventListener("click", function(event) {
@@ -218,7 +377,7 @@
           var onclickAttr = link.getAttribute("onclick") || "";
           if (onclickAttr.includes("openTacticalModal") || onclickAttr.includes("closeTacticalModal")) return;
 
-          showGlobalLoader();
+          showGlobalLoader(link);
         }, false);
       })();
 

@@ -19,49 +19,74 @@ class FleetsController < ApplicationController
 
   def move
     @fleet = Fleet.find(params[:id])
-    @destination = Planet.find_by(id: fleet_params[:destination].to_i)
-    @quantity = fleet_params[:quantity].to_i
-    MoveFleet.new(@fleet, @quantity, @destination).order!
-    GroupFleet.new(@fleet.planet).group!
+    @fleet.with_lock do
+      @fleet.reload
+      @destination = Planet.find_by(id: fleet_params[:destination].to_i)
+      @quantity = fleet_params[:quantity].to_i
+      MoveFleet.new(@fleet, @quantity, @destination).order!
+      GroupFleet.new(@fleet.planet).group!
+    end
+    redirect_back(fallback_location: root_path)
+  rescue ActiveRecord::RecordNotFound
     redirect_back(fallback_location: root_path)
   end
 
   def embark
     @carrier = Fleet.find(params[:id])
-    @cargo = Fleet.find(cargo_params[:id])
-    @quantity = cargo_params[:quantity].to_i
-    ShipFleet.new(@quantity, @cargo, @carrier).embark!
-    GroupFleet.new(@carrier.planet).group!
+    @carrier.with_lock do
+      @carrier.reload
+      @cargo = Fleet.find(cargo_params[:id])
+      @quantity = cargo_params[:quantity].to_i
+      ShipFleet.new(@quantity, @cargo, @carrier).embark!
+      GroupFleet.new(@carrier.planet).group!
+    end
+    redirect_back(fallback_location: root_path)
+  rescue ActiveRecord::RecordNotFound
     redirect_back(fallback_location: root_path)
   end
 
   def disembark
     @carrier = Fleet.find(params[:id])
-    @cargo = Fleet.find(cargo_params[:id])
-    @quantity = cargo_params[:quantity].to_i
-    ShipFleet.new(@quantity, @cargo, @carrier).disembark!
-    GroupFleet.new(@carrier.planet).group!
+    @carrier.with_lock do
+      @carrier.reload
+      @cargo = Fleet.find(cargo_params[:id])
+      @quantity = cargo_params[:quantity].to_i
+      ShipFleet.new(@quantity, @cargo, @carrier).disembark!
+      GroupFleet.new(@carrier.planet).group!
+    end
+    redirect_back(fallback_location: root_path)
+  rescue ActiveRecord::RecordNotFound
     redirect_back(fallback_location: root_path)
   end
 
   def build
     @squad = current_squad
     @carrier = Fleet.find(params[:id])
-    @facility = nil
-    @facility = @carrier if @carrier.type == 'Facility'
-    @unit = Unit.find(build_params[:unit])
-    @quantity = build_params[:quantity].to_i
-    BuildFleet.new(@quantity, @unit, @squad, @carrier.planet, @facility).build!
-    GroupFleet.new(@carrier.planet).group!
+    @carrier.with_lock do
+      @carrier.reload
+      @facility = nil
+      @facility = @carrier if @carrier.type == 'Facility'
+      @unit = Unit.find(build_params[:unit])
+      @quantity = build_params[:quantity].to_i
+      BuildFleet.new(@quantity, @unit, @squad, @carrier.planet, @facility).build!
+      GroupFleet.new(@carrier.planet).group!
+    end
+    redirect_back(fallback_location: root_path)
+  rescue ActiveRecord::RecordNotFound
     redirect_back(fallback_location: root_path)
   end
 
   def arm
     @fleet = Fleet.find(arm_params[:id])
-    @quantity = arm_params[:quantity].to_i
-    @armament = Unit.find(arm_params[:armament])
-    ArmFleet.new(@fleet, @quantity, @armament).arm!
-    GroupFleet.new(@fleet.planet).group!
+    @fleet.with_lock do
+      @fleet.reload
+      @quantity = arm_params[:quantity].to_i
+      @armament = Unit.find(arm_params[:armament])
+      ArmFleet.new(@fleet, @quantity, @armament).arm!
+      GroupFleet.new(@fleet.planet).group!
+    end
+    redirect_back(fallback_location: root_path)
+  rescue ActiveRecord::RecordNotFound
     redirect_back(fallback_location: root_path)
   end
 
