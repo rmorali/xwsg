@@ -2,6 +2,7 @@ class Fleet < ApplicationRecord
   default_scope { order(squad_id: :ASC, unit_id: :ASC) }
   scope :terrain, ->(terrain) { joins(:unit).where('terrain = ?', terrain) }
   scope :enemy_of, ->(squad) { where('squad_id != ?', squad) }
+  scope :alive, -> { where('quantity > 0') }
 
   belongs_to :unit
   belongs_to :squad
@@ -14,6 +15,8 @@ class Fleet < ApplicationRecord
 
   delegate :name, :credits, :type, :influence_ratio, :facility?, :image,
            :hyperdrive, :groupable, :carriable, :armable, :armory, :producing_time, to: :unit
+
+  validate :unique_warrior_per_squad, on: :create
 
   after_save :destroy_if_empty
 
@@ -113,5 +116,19 @@ class Fleet < ApplicationRecord
 
   def destroy_if_empty
     destroy if quantity == 0
+  end
+
+  private
+
+  def unique_warrior_per_squad
+    return unless unit&.type == 'Warrior' && squad_id.present?
+
+    if quantity.to_i > 1
+      errors.add(:quantity, 'cannot exceed 1 for Warrior units')
+    end
+
+    if Fleet.alive.exists?(squad_id: squad_id, unit_id: unit_id)
+      errors.add(:unit, 'already active in this squad')
+    end
   end
 end

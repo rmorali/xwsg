@@ -37,6 +37,10 @@ module ApplicationHelper
       styles << 'font-weight: 700; font-size: 11px; letter-spacing: 0.3px;'
     when 'Warrior'
       styles << "font-weight: 700; font-style: italic; font-size: 11px; letter-spacing: 0.4px; text-shadow: 0 0 6px #{squad_color};"
+    when 'Artillery', 'GroundArmy'
+      styles << "font-weight: 600; font-size: 10.5px; border-bottom: 1px dotted #{squad_color}; background: rgba(146, 64, 14, 0.25); padding: 1px 0; border-radius: 2px 2px 0 0;"
+    when 'Infantry', 'Trooper'
+      styles << "font-weight: 500; font-size: 10.5px; border-bottom: 1px dotted #{squad_color}; background: rgba(146, 64, 14, 0.25); padding: 1px 0; border-radius: 2px 2px 0 0;"
     when 'LightTransport', 'HeavyTransport'
       styles << 'font-weight: 600; font-size: 10.5px;'
     else
@@ -171,8 +175,6 @@ module ApplicationHelper
                   '<polygon points="7,4 20,12 7,20" fill="currentColor"/>'
                 when 'Warrior'
                   '<polygon points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6" fill="currentColor"/>'
-                when 'GroundArmy', 'Trooper'
-                  '<path d="M12 2L4 5v6c0 5.5 3.4 10.3 8 11.5 4.6-1.2 8-6 8-11.5V5l-8-3z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2"/>'
                 else
                   nil
                 end
@@ -191,7 +193,7 @@ module ApplicationHelper
     return nil if laser <= 0 && ion <= 0 && ordnance <= 0
 
     parts = []
-    if %w[Warrior Trooper GroundArmy].include?(u_type)
+    if %w[Warrior Infantry Artillery Trooper GroundArmy].include?(u_type)
       parts << "<span style='color:#f87171;'>⚔ <b>Combate:</b> #{laser}</span>" if laser > 0
       parts << "<span style='color:#38bdf8;'>⚡ <b>Íon:</b> #{ion}</span>" if ion > 0
       parts << "<span style='color:#fbbf24;'>💥 <b>Explosivos:</b> #{ordnance}</span>" if ordnance > 0
@@ -249,7 +251,7 @@ module ApplicationHelper
       items << stat_cell('Moral', "#{morale}%")
       items << stat_cell('Cerco', siege, '#fb923c') if siege > 0
       items << stat_cell('Peso', "#{weight} tons")
-    when 'Trooper', 'GroundArmy'
+    when 'Infantry', 'Artillery', 'Trooper', 'GroundArmy'
       items << stat_cell('Moral', "#{morale}%")
       items << stat_cell('Cerco', siege, '#fb923c') if siege > 0
       items << stat_cell('Blindagem', armor)
@@ -318,6 +320,8 @@ module ApplicationHelper
       'LightTransport' => 'TRANSPORTE LEVE',
       'HeavyTransport' => 'TRANSPORTE PESADO',
       'Fighter'        => 'CAÇA',
+      'Infantry'       => 'INFANTARIA',
+      'Artillery'      => 'ARTILHARIA',
       'Trooper'        => 'TROPA',
       'GroundArmy'     => 'TROPA TERRESTRE',
       'Armament'       => 'ARMAMENTO'
