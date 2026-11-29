@@ -1,42 +1,50 @@
 module ApplicationHelper
   def show(fleet)
-    params = format_unit_label(fleet)
-    params << " [#{fleet.production_status}%]" if fleet.respond_to?(:in_production?) && fleet.in_production?
-    params << " +#{fleet.armament.acronym}" if fleet.respond_to?(:armament) && fleet.armament
-    params
+    params = +''
+    params << unit_icon(fleet)
+    params << ERB::Util.html_escape(format_unit_label(fleet))
+    params << " <span style='color:#facc15;'>[#{fleet.production_status}%]</span>" if fleet.respond_to?(:in_production?) && fleet.in_production?
+    params << " <span style='color:#f8fafc;'>+#{ERB::Util.html_escape(fleet.armament.acronym)}</span>" if fleet.respond_to?(:armament) && fleet.armament
+    params.html_safe
   end
 
   def show_fog(fleet)
     in_prod = fleet.respond_to?(:in_production?) && fleet.in_production?
-    params = if in_prod
-               "#{fleet.name} [#{fleet.production_status}%]"
-             elsif non_groupable?(fleet)
-               format_unit_label(fleet)
-             else
-               qty = fleet.respond_to?(:final_quantity) ? fleet.final_quantity : fleet.try(:quantity)
-               "#{qty} #{fleet.name}"
-             end
-    params << " +#{fleet.armament.acronym}" if fleet.respond_to?(:armament) && fleet.armament
-    params
+    label = if in_prod
+              "#{fleet.name} [#{fleet.production_status}%]"
+            elsif non_groupable?(fleet)
+              format_unit_label(fleet)
+            else
+              qty = fleet.respond_to?(:final_quantity) ? fleet.final_quantity : fleet.try(:quantity)
+              "#{qty} #{fleet.name}"
+            end
+
+    params = +''
+    params << unit_icon(fleet)
+    params << ERB::Util.html_escape(label)
+    params << " <span style='color:#f8fafc;'>+#{ERB::Util.html_escape(fleet.armament.acronym)}</span>" if fleet.respond_to?(:armament) && fleet.armament
+    params.html_safe
   end
 
   def style(fleet)
     squad_color = fleet.squad&.color.presence || '#e2e8f0'
-    styles = ["color: #{squad_color};"]
+    styles = ["color: #{squad_color}; display: inline-flex; align-items: center; gap: 4px; line-height: 1.25; vertical-align: middle;"]
 
     case unit_type_for(fleet)
+    when 'Facility'
+      styles << "font-weight: 700; font-size: 11px; border: 1px solid #{squad_color}; border-radius: 3px; padding: 1px 5px; background: rgba(15, 23, 42, 0.92); margin-bottom: 2px;"
     when 'CapitalShip'
       styles << 'font-weight: 700; font-size: 11px; letter-spacing: 0.3px;'
-    when 'Facility'
-      styles << "font-weight: 700; font-size: 11px; border: 1px solid #{squad_color}; border-radius: 3px; padding: 1px 5px; background: rgba(15, 23, 42, 0.9); display: inline-block; margin-bottom: 2px;"
     when 'Warrior'
       styles << "font-weight: 700; font-style: italic; font-size: 11px; letter-spacing: 0.4px; text-shadow: 0 0 6px #{squad_color};"
+    when 'LightTransport', 'HeavyTransport'
+      styles << 'font-weight: 600; font-size: 10.5px;'
     else
-      styles << 'font-weight: 500; font-size: 11px;'
+      styles << 'font-weight: 500; font-size: 10.5px;'
     end
 
     if fleet.respond_to?(:in_production?) && fleet.in_production?
-      styles << 'border: 1px dashed rgba(250, 204, 21, 0.7); padding: 1px 4px; border-radius: 3px; opacity: 0.85;'
+      styles << 'border: 1px dashed rgba(250, 204, 21, 0.75); padding: 1px 4px; border-radius: 3px; opacity: 0.85;'
     end
 
     styles.join(' ')
@@ -155,6 +163,25 @@ module ApplicationHelper
 
   private
 
+  def unit_icon(fleet)
+    svg_inner = case unit_type_for(fleet)
+                when 'Facility'
+                  '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3" fill="currentColor"/>'
+                when 'CapitalShip', 'LightTransport', 'HeavyTransport'
+                  '<polygon points="7,4 20,12 7,20" fill="currentColor"/>'
+                when 'Warrior'
+                  '<polygon points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6" fill="currentColor"/>'
+                when 'GroundArmy', 'Trooper'
+                  '<path d="M12 2L4 5v6c0 5.5 3.4 10.3 8 11.5 4.6-1.2 8-6 8-11.5V5l-8-3z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2"/>'
+                else
+                  nil
+                end
+
+    return '' unless svg_inner
+
+    "<svg viewBox='0 0 24 24' width='11' height='11' style='flex-shrink:0;' aria-hidden='true'>#{svg_inner}</svg>"
+  end
+
   def render_attack_strip(unit, u_type)
     return nil unless unit
 
@@ -164,7 +191,7 @@ module ApplicationHelper
     return nil if laser <= 0 && ion <= 0 && ordnance <= 0
 
     parts = []
-    if %w[Warrior Trooper].include?(u_type)
+    if %w[Warrior Trooper GroundArmy].include?(u_type)
       parts << "<span style='color:#f87171;'>⚔ <b>Combate:</b> #{laser}</span>" if laser > 0
       parts << "<span style='color:#38bdf8;'>⚡ <b>Íon:</b> #{ion}</span>" if ion > 0
       parts << "<span style='color:#fbbf24;'>💥 <b>Explosivos:</b> #{ordnance}</span>" if ordnance > 0
@@ -222,7 +249,7 @@ module ApplicationHelper
       items << stat_cell('Moral', "#{morale}%")
       items << stat_cell('Cerco', siege, '#fb923c') if siege > 0
       items << stat_cell('Peso', "#{weight} tons")
-    when 'Trooper'
+    when 'Trooper', 'GroundArmy'
       items << stat_cell('Moral', "#{morale}%")
       items << stat_cell('Cerco', siege, '#fb923c') if siege > 0
       items << stat_cell('Blindagem', armor)
@@ -292,6 +319,7 @@ module ApplicationHelper
       'HeavyTransport' => 'TRANSPORTE PESADO',
       'Fighter'        => 'CAÇA',
       'Trooper'        => 'TROPA',
+      'GroundArmy'     => 'TROPA TERRESTRE',
       'Armament'       => 'ARMAMENTO'
     }[type] || type.to_s.upcase
   end
