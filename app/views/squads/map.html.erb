@@ -113,6 +113,59 @@
 
 <script>
   var tacticalModalResizeObserver = null;
+  var mapBackgroundSyncInFlight = false;
+  var mapBackgroundSyncQueued = false;
+
+  // Atualiza silenciosamente o painel superior e o mapa atrás do modal sem fechar o iframe
+  function syncMapBackground() {
+    if (mapBackgroundSyncInFlight) {
+      mapBackgroundSyncQueued = true;
+      return Promise.resolve();
+    }
+
+    mapBackgroundSyncInFlight = true;
+
+    return fetch(window.location.href, {
+      credentials: 'same-origin',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'Accept': 'text/html'
+      }
+    })
+      .then(function(response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.text();
+      })
+      .then(function(html) {
+        var parser = new DOMParser();
+        var doc = parser.parseFromString(html, 'text/html');
+
+        var newControlPanel = doc.querySelector('.control_panel');
+        var curControlPanel = document.querySelector('.control_panel');
+        if (newControlPanel && curControlPanel) {
+          curControlPanel.innerHTML = newControlPanel.innerHTML;
+        }
+
+        var newPlanets = doc.querySelector('.planets');
+        var curPlanets = document.querySelector('.planets');
+        if (newPlanets && curPlanets) {
+          curPlanets.innerHTML = newPlanets.innerHTML;
+        }
+
+        var globalTip = document.getElementById('global-tactical-tooltip');
+        if (globalTip) globalTip.style.display = 'none';
+      })
+      .catch(function(err) {
+        console.warn('[XWSG] Falha ao sincronizar mapa em segundo plano:', err);
+      })
+      .finally(function() {
+        mapBackgroundSyncInFlight = false;
+        if (mapBackgroundSyncQueued) {
+          mapBackgroundSyncQueued = false;
+          syncMapBackground();
+        }
+      });
+  }
 
   function resizeTacticalModalFrame() {
     var frame = document.getElementById('tactical-modal-frame');
@@ -167,6 +220,11 @@
         var win = frame.contentWindow;
         var doc = frame.contentDocument || win.document;
 
+        win.refreshParent = function() {
+          resizeTacticalModalFrame();
+          syncMapBackground();
+        };
+
         win.close = function() {
           window.parent.closeTacticalModalAndReload();
         };
@@ -188,6 +246,8 @@
 
           resizeTacticalModalFrame();
           setTimeout(resizeTacticalModalFrame, 120);
+
+          syncMapBackground();
 
           if (tacticalModalResizeObserver) tacticalModalResizeObserver.disconnect();
           if (window.ResizeObserver && doc.body) {
@@ -216,10 +276,23 @@
       tacticalModalResizeObserver = null;
     }
 
+    if (frame) {
+      frame.onload = null;
+      frame.src = 'about:blank';
+    }
     if (backdrop) backdrop.classList.remove('is-open');
-    if (frame) frame.src = 'about:blank';
 
-    window.location.reload();
+    if (typeof hideGlobalLoader === 'function') {
+      hideGlobalLoader();
+    }
+
+    syncMapBackground()
+      .then(function() {
+        if (typeof hideGlobalLoader === 'function') hideGlobalLoader();
+      })
+      .catch(function() {
+        window.location.reload();
+      });
   }
 
   // Arrastar modal pela barra superior
@@ -282,8 +355,13 @@
   });
 
   function refreshParent() {
-    if (window.parent && window.parent !== window && typeof window.parent.resizeTacticalModalFrame === 'function') {
-      window.parent.resizeTacticalModalFrame();
+    if (window.parent && window.parent !== window) {
+      if (typeof window.parent.resizeTacticalModalFrame === 'function') {
+        window.parent.resizeTacticalModalFrame();
+      }
+      if (typeof window.parent.syncMapBackground === 'function') {
+        window.parent.syncMapBackground();
+      }
     }
   }
 </script>
