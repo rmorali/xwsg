@@ -30,12 +30,31 @@ RSpec.describe GameLogic, type: :service do
       @empire.ready!
     end
 
-    it 'starts another phase' do
+    it 'starts another phase (and enters space_combat when there is conflict)' do
+      other_planet = create(:planet)
+      create(:fleet, squad: @empire, planet: other_planet)
+      create(:fleet, squad: @rebel, planet: other_planet)
+
       GameLogic.new.check_state!
       expect(@round.strategy?).to be true
       @rebel.ready!
       GameLogic.new.check_state!
       expect(@round.reload.space_combat?).to be true
+    end
+
+    it 'skips space_combat automatically when no planets are in conflict' do
+      planet_a = create(:planet)
+      planet_b = create(:planet)
+      create(:fleet, squad: @empire, planet: planet_a)
+      create(:fleet, squad: @rebel, planet: planet_b)
+
+      GameLogic.new.check_state!
+      expect(@round.strategy?).to be true
+      @rebel.ready!
+      GameLogic.new.check_state!
+
+      expect(@round.reload.space_combat?).to be false
+      expect(Result.where(round: @round)).to be_empty
     end
 
     it 'turns back their states' do
@@ -119,6 +138,24 @@ RSpec.describe GameLogic, type: :service do
       expect(Result.all.count).to eq(0)
       GameLogic.new.space_combat!
       expect(Result.all.count).to be > 0
+    end
+
+    it 'skips space combat and runs finished! routines when no planets are in conflict' do
+      @fleet_b.update!(planet: create(:planet))
+      cap_unit = create(:unit, type: 'CapitalShip', groupable: false, shield: 500, hull: 800)
+      damaged_cap = create(:fleet, unit: cap_unit, squad: @squad_a, planet: planet, quantity: 1, shield: 200, hull: 800)
+
+      narrative_double = instance_double(GeminiService, resolve_combats!: true, generate_narrative!: 'Crônica sem combates')
+      expect(GeminiService).to receive(:new).with(@round).and_return(narrative_double)
+      expect(narrative_double).to receive(:generate_narrative!)
+
+      @round.update!(phase: 'space_combat')
+      GameLogic.new.space_combat!
+
+      expect(Result.where(round: @round)).to be_empty
+      expect(@round.reload.space_combat?).to be false
+      # Recuperação de 20% aplicada mesmo sem combates no turno
+      expect(damaged_cap.reload.shield).to eq(300)
     end
 
     it 'triggers GeminiService when finishing the combat turn' do

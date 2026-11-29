@@ -39,6 +39,15 @@ class GameLogic
   def space_combat!
     UpdateFleet.new.move!
     CreateResult.new.create!
+
+    # Se nenhum planeta entrou em conflito após os saltos, pula o combate espacial
+    # e encerra o turno automaticamente mantendo narrativas e demais rotinas de fim de turno
+    if Result.where(round: @round).none?
+      @round.next_phase!
+      finished!
+      return
+    end
+
     @round.update(combat_simulated: false)
     Squad.update_all(combat_ready: false)
     ai_squads = Squad.where(ai: true)
