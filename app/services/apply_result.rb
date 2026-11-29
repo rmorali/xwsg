@@ -19,6 +19,8 @@ class ApplyResult
   end
 
   def sync_integrity!
+    return unless non_groupable?
+
     attrs = {}
     attrs[:shield] = @result.shield unless @result.shield.nil?
     attrs[:hull]   = @result.hull unless @result.hull.nil?
@@ -66,5 +68,14 @@ class ApplyResult
   def unload_carrier
     cargo = @fleet.cargo
     cargo.update_all(carrier_id: nil)
+  end
+
+  private
+
+  def non_groupable?
+    unit = @result.unit || @fleet&.unit
+    return false unless unit
+
+    !unit.groupable?
   end
 end

@@ -198,20 +198,22 @@ class GeminiService
 
       attrs[:blocked] = ActiveModel::Type::Boolean.new.cast(item['blocked']) unless item['blocked'].nil?
 
-      if item.key?('shield') && !item['shield'].nil?
-        max_shield = [res.shield.to_i, res.unit&.shield.to_i].max
-        attrs[:shield] = item['shield'].to_i.clamp(0, max_shield)
-      end
+      # Danos em shield e hull aplicam-se EXCLUSIVAMENTE a unidades não agrupáveis (groupable == false)
+      if non_groupable_unit?(res.unit)
+        if item.key?('shield') && !item['shield'].nil?
+          max_shield = [res.shield.to_i, res.unit&.shield.to_i].max
+          attrs[:shield] = item['shield'].to_i.clamp(0, max_shield)
+        end
 
-      if item.key?('hull') && !item['hull'].nil?
-        max_hull = [res.hull.to_i, res.unit&.hull.to_i].max
-        attrs[:hull] = item['hull'].to_i.clamp(0, max_hull)
-      end
+        if item.key?('hull') && !item['hull'].nil?
+          max_hull = [res.hull.to_i, res.unit&.hull.to_i].max
+          attrs[:hull] = item['hull'].to_i.clamp(0, max_hull)
+        end
 
-      # Se todas as unidades do grupo foram destruídas, zera shield e hull
-      if attrs[:blasted].to_i >= res.quantity.to_i && res.quantity.to_i > 0
-        attrs[:shield] = 0
-        attrs[:hull]   = 0
+        if attrs[:blasted].to_i >= res.quantity.to_i && res.quantity.to_i > 0
+          attrs[:shield] = 0
+          attrs[:hull]   = 0
+        end
       end
 
       next if attrs.empty?
@@ -222,6 +224,12 @@ class GeminiService
         res.update_columns(attrs)
       end
     end
+  end
+
+  def non_groupable_unit?(unit)
+    return false unless unit
+
+    !unit.groupable?
   end
 
   def manual_result_filled?(result)
@@ -262,6 +270,7 @@ class GeminiService
           unit: res.unit&.name,
           acronym: res.unit&.acronym,
           type: res.unit&.type,
+          groupable: res.unit&.groupable?,
           armament: res.armament&.name,
           armament_acronym: res.armament&.acronym,
           quantity: res.quantity,
@@ -337,7 +346,7 @@ class GeminiService
           fleet_desc = res.fleet&.description.present? ? " [#{res.fleet.description.strip}]" : ''
           captor_txt = res.captor ? ", captor: #{res.captor.name}" : ''
           blocked_txt = res.blocked ? ', status: BLOQUEADA/DESATIVADA' : ''
-          integrity_txt = if res.unit&.shield.to_i > 0 || res.unit&.hull.to_i > 0
+          integrity_txt = if non_groupable_unit?(res.unit) && (res.unit.shield.to_i > 0 || res.unit.hull.to_i > 0)
                             ", shield: #{res.shield.to_i}/#{res.unit.shield.to_i}, hull: #{res.hull.to_i}/#{res.unit.hull.to_i}"
                           else
                             ''

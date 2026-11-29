@@ -1,4 +1,6 @@
 class GameLogic
+  RECOVERY_RATE = 0.20
+
   def initialize
     @squads = Squad.all
     @round = Round.current
@@ -66,10 +68,9 @@ class GameLogic
       Rails.logger.error("[GameLogic] Erro ao gerar narrativa via IA: #{e.message}")
     end
 
-    # Captura IDs de frotas já bloqueadas/avariadas do turno anterior para liberar após 1 rodada completa
+    # Captura IDs de frotas já bloqueadas do turno anterior para liberar após 1 rodada completa
     previously_blocked_ids = Fleet.where(blocked: true).pluck(:id)
     results = Result.where(round: @round).includes(:unit, :fleet).to_a
-    current_combat_fleet_ids = results.map(&:fleet_id).compact.uniq
 
     # 3. Aplica baixas, fugas, capturas, danos de shield/hull e novos bloqueios deste turno
     results.each do |result|
@@ -81,17 +82,9 @@ class GameLogic
     ids_to_unblock = previously_blocked_ids - newly_blocked_ids
     Fleet.where(id: ids_to_unblock).update_all(blocked: false) if ids_to_unblock.any?
 
-    # 5. Restaura shield e hull apenas das frotas que não estiveram em combate neste turno
-    #    (garantindo que danos sofridos no turno N persistam durante toda a rodada N+1)
-    Fleet.includes(:unit).where.not(id: current_combat_fleet_ids).find_each do |fleet|
-      next unless fleet.unit
-
-      max_shield = fleet.unit.shield
-      max_hull   = fleet.unit.hull
-      needs_repair = (!max_shield.nil? && fleet.shield.to_i < max_shield.to_i) ||
-                     (!max_hull.nil? && fleet.hull.to_i < max_hull.to_i)
-      fleet.update_columns(shield: max_shield, hull: max_hull) if needs_repair
-    end
+    # 5. Recuperação gradual de até 20% por turno (apenas unidades não agrupáveis):
+    #    recupera primeiro o shield até o máximo e, com o shield cheio, recupera até 20% do hull
+    recover_fleets_integrity!
 
     Squad.update_all(combat_ready: false)
 
@@ -143,5 +136,35 @@ class GameLogic
 
   def set_initial(squad)
     squad.update(credits: @setup.initial_credits)
+  end
+
+  private
+
+  def recover_fleets_integrity!
+    Fleet.includes(:unit).find_each do |fleet|
+      unit = fleet.unit
+      next unless unit && !unit.groupable?
+      next if fleet.in_production?
+
+      max_shield = unit.shield.to_i
+      max_hull   = unit.hull.to_i
+      cur_shield = fleet.shield.nil? ? max_shield : fleet.shield.to_i
+      cur_hull   = fleet.hull.nil? ? max_hull : fleet.hull.to_i
+
+      new_shield = cur_shield
+      new_hull   = cur_hull
+
+      if max_shield > 0 && cur_shield < max_shield
+        shield_recovery = [(max_shield * RECOVERY_RATE).ceil, 1].max
+        new_shield = [cur_shield + shield_recovery, max_shield].min
+      elsif max_hull > 0 && cur_hull < max_hull
+        hull_recovery = [(max_hull * RECOVERY_RATE).ceil, 1].max
+        new_hull = [cur_hull + hull_recovery, max_hull].min
+      end
+
+      if new_shield != cur_shield || new_hull != cur_hull
+        fleet.update_columns(shield: new_shield, hull: new_hull)
+      end
+    end
   end
 end

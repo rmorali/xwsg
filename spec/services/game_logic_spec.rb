@@ -16,7 +16,12 @@ RSpec.describe GameLogic, type: :service do
     @rebel = create(:squad, faction: Faction.second)
     @round = Round.current
 
-    narrative_double = instance_double(GeminiService, generate_narrative!: 'Narrativa gerada', generate!: 'Narrativa gerada')
+    narrative_double = instance_double(
+      GeminiService,
+      resolve_combats!: true,
+      generate_narrative!: 'Narrativa gerada',
+      generate!: 'Narrativa gerada'
+    )
     allow(GeminiService).to receive(:new).and_return(narrative_double)
   end
 
@@ -117,8 +122,9 @@ RSpec.describe GameLogic, type: :service do
     end
 
     it 'triggers GeminiService when finishing the combat turn' do
-      narrative_double = instance_double(GeminiService, generate_narrative!: 'Crônica do Turno')
+      narrative_double = instance_double(GeminiService, resolve_combats!: true, generate_narrative!: 'Crônica do Turno')
       expect(GeminiService).to receive(:new).with(@round).and_return(narrative_double)
+      expect(narrative_double).to receive(:resolve_combats!)
       expect(narrative_double).to receive(:generate_narrative!)
 
       GameLogic.new.finished!
@@ -126,7 +132,7 @@ RSpec.describe GameLogic, type: :service do
 
     it 'unlocks fleets blocked in the previous round and applies new blocks from current results' do
       old_blocked_fleet = create(:fleet, squad: @squad_a, planet: planet, blocked: true)
-      facility_unit = create(:unit, type: 'Facility')
+      facility_unit = create(:unit, type: 'Facility', groupable: false)
       target_facility = create(:fleet, unit: facility_unit, squad: @squad_b, planet: planet, blocked: false)
 
       GameLogic.new.space_combat!
@@ -140,8 +146,8 @@ RSpec.describe GameLogic, type: :service do
       expect(target_facility.reload.blocked).to be true
     end
 
-    it 'persists updated shield and hull on surviving fleets when finishing combat' do
-      cap_unit = create(:unit, type: 'CapitalShip', shield: 500, hull: 800)
+    it 'applies shield/hull damage on non-groupable units and recovers 20% of shield first at turn end' do
+      cap_unit = create(:unit, type: 'CapitalShip', groupable: false, shield: 500, hull: 800)
       capital_fleet = create(:fleet, unit: cap_unit, squad: @squad_a, planet: planet, quantity: 1, shield: 500, hull: 800)
 
       GameLogic.new.space_combat!
@@ -151,8 +157,48 @@ RSpec.describe GameLogic, type: :service do
 
       GameLogic.new.finished!
 
-      expect(capital_fleet.reload.shield).to eq(180)
+      # Dano aplicado (180 shield / 620 hull) + recuperação de 20% do shield máximo (+100) = 280 shield; hull permanece 620
+      expect(capital_fleet.reload.shield).to eq(280)
       expect(capital_fleet.hull).to eq(620)
+    end
+
+    it 'recovers 20% of hull once shield is at maximum' do
+      cap_unit = create(:unit, type: 'CapitalShip', groupable: false, shield: 500, hull: 800)
+      capital_fleet = create(:fleet, unit: cap_unit, squad: @squad_a, planet: planet, quantity: 1, shield: 500, hull: 800)
+
+      GameLogic.new.space_combat!
+
+      result = Result.find_by(round: @round, fleet: capital_fleet)
+      result.update!(shield: 450, hull: 600, blasted: 0)
+
+      GameLogic.new.finished!
+
+      # Shield recupera +100 (limitado ao máximo de 500), mas não transborda para o hull neste turno
+      expect(capital_fleet.reload.shield).to eq(500)
+      expect(capital_fleet.hull).to eq(600)
+
+      # Na próxima virada de turno, com shield já cheio em 500, recupera 20% do hull máximo (+160)
+      @round.update!(combat_simulated: true)
+      GameLogic.new.finished!
+
+      expect(capital_fleet.reload.shield).to eq(500)
+      expect(capital_fleet.hull).to eq(760)
+    end
+
+    it 'does not apply shield or hull damage to groupable units' do
+      fighter_unit = create(:unit, type: 'Fighter', groupable: true, shield: 50, hull: 20)
+      fighter_fleet = create(:fleet, unit: fighter_unit, squad: @squad_a, planet: planet, quantity: 10, shield: 50, hull: 20)
+
+      GameLogic.new.space_combat!
+
+      result = Result.find_by(round: @round, fleet: fighter_fleet)
+      result.update!(shield: 10, hull: 5, blasted: 2)
+
+      GameLogic.new.finished!
+
+      expect(fighter_fleet.reload.quantity).to eq(8)
+      expect(fighter_fleet.shield).to eq(50)
+      expect(fighter_fleet.hull).to eq(20)
     end
   end
 end

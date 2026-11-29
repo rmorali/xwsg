@@ -70,6 +70,101 @@ RSpec.describe GeminiService, type: :service do
     end
   end
 
+  describe '#resolve_combats!' do
+    let(:planet) { create(:planet, name: 'Endor') }
+    let(:imperial_squad) { create(:squad, name: 'Esquadrão Tempestade') }
+    let(:rebel_squad) { create(:squad, name: 'Aliança Rebelde') }
+
+    let(:star_destroyer_unit) { create(:unit, name: 'Imperial Star Destroyer', acronym: 'ISD', laser_attack: 80, shield: 150, hull: 400, groupable: false) }
+    let(:xwing_unit) { create(:unit, name: 'X-Wing', acronym: 'X-W', laser_attack: 20, shield: 50, hull: 20, groupable: true) }
+    let(:shipyard_unit) { create(:unit, name: 'Orbital Shipyard', acronym: 'SHP', type: 'Facility', shield: 1000, hull: 500, groupable: false) }
+
+    let!(:isd_fleet) do
+      create(:fleet, unit: star_destroyer_unit, squad: imperial_squad, planet: planet, round: round_2, quantity: 1, shield: 150, hull: 400, description: 'ISD Executor')
+    end
+    let!(:xwing_fleet) do
+      create(:fleet, unit: xwing_unit, squad: rebel_squad, planet: planet, round: round_2, quantity: 12, shield: 50, hull: 20)
+    end
+    let!(:shipyard_fleet) do
+      create(:fleet, unit: shipyard_unit, squad: rebel_squad, planet: planet, round: round_2, quantity: 1, shield: 1000, hull: 500)
+    end
+
+    let!(:isd_result) do
+      create(:result, round: round_2, fleet: isd_fleet, unit: star_destroyer_unit, squad: imperial_squad, planet: planet, quantity: 1, shield: 150, hull: 400, description: 'Distancia de ataque:<br><b>5km</b>')
+    end
+    let!(:manual_xwing_result) do
+      create(:result, round: round_2, fleet: xwing_fleet, unit: xwing_unit, squad: rebel_squad, planet: planet, quantity: 12, shield: 50, hull: 20, blasted: 4, fled: 2, captured: 0)
+    end
+    let!(:shipyard_result) do
+      create(:result, round: round_2, fleet: shipyard_fleet, unit: shipyard_unit, squad: rebel_squad, planet: planet, quantity: 1, shield: 1000, hull: 500)
+    end
+
+    before do
+      create(:battle_report, round: round_2, squad: imperial_squad, content: 'Bloqueio orbital iniciado em Endor.')
+    end
+
+    it 'applies AI outcomes including shield/hull only for non-groupable units and preserves manual results' do
+      models_response = instance_double(Net::HTTPSuccess, body: {
+        models: [
+          { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] }
+        ]
+      }.to_json)
+      allow(models_response).to receive(:is_a?).with(Net::HTTPSuccess).and_return(true)
+
+      structured_payload = {
+        combat_outcomes: [
+          { result_id: isd_result.id, blasted: 0, fled: 0, captured: 0, captor_id: nil, blocked: false, shield: 90, hull: 400 },
+          { result_id: manual_xwing_result.id, blasted: 10, fled: 0, captured: 0, captor_id: nil, blocked: false, shield: 10, hull: 5 },
+          { result_id: shipyard_result.id, blasted: 0, fled: 0, captured: 1, captor_id: imperial_squad.id, blocked: true, shield: 450, hull: 500 }
+        ]
+      }
+
+      generate_response = instance_double(Net::HTTPResponse, code: '200', body: {
+        candidates: [
+          { content: { parts: [{ text: structured_payload.to_json }] } }
+        ]
+      }.to_json)
+
+      captured_payload = nil
+      allow(http_double).to receive(:request) do |req|
+        if req.is_a?(Net::HTTP::Get)
+          models_response
+        else
+          captured_payload = JSON.parse(req.body)
+          generate_response
+        end
+      end
+
+      expect(service.resolve_combats!).to be true
+      expect(round_2.reload.combat_simulated?).to be true
+
+      prompt_text = captured_payload.dig('contents', 0, 'parts', 0, 'text')
+      expect(prompt_text).to include('Bloqueio orbital iniciado em Endor.')
+      expect(prompt_text).to include('Distancia de ataque: | 5km')
+      expect(prompt_text).to include('"manual_override":true')
+
+      # ISD (não agrupável) atualizado pela IA com novos valores de shield/hull
+      isd_result.reload
+      expect(isd_result.shield).to eq(90)
+      expect(isd_result.hull).to eq(400)
+      expect(isd_result.blasted).to eq(0)
+
+      # X-Wings manuais preservados e shield/hull inalterados por ser unidade agrupável
+      manual_xwing_result.reload
+      expect(manual_xwing_result.blasted).to eq(4)
+      expect(manual_xwing_result.fled).to eq(2)
+      expect(manual_xwing_result.shield).to eq(50)
+      expect(manual_xwing_result.hull).to eq(20)
+
+      # Facility (não agrupável) capturada, bloqueada e com shield atualizado
+      shipyard_result.reload
+      expect(shipyard_result.captured).to eq(1)
+      expect(shipyard_result.captor).to eq(imperial_squad)
+      expect(shipyard_result.blocked).to be true
+      expect(shipyard_result.shield).to eq(450)
+    end
+  end
+
   describe '#generate_narrative! (and #generate! alias)' do
     context 'when there are no battle reports or results for the round' do
       it 'saves a default quiet-cycle message without calling the Gemini API' do
@@ -86,37 +181,16 @@ RSpec.describe GeminiService, type: :service do
       let(:planet) { create(:planet, name: 'Endor') }
       let(:imperial_squad) { create(:squad, name: 'Esquadrão Tempestade') }
       let(:rebel_squad) { create(:squad, name: 'Aliança Rebelde') }
-
-      let(:star_destroyer_unit) { create(:unit, name: 'Imperial Star Destroyer', acronym: 'ISD', laser_attack: 80, groupable: false) }
-      let(:xwing_unit) { create(:unit, name: 'X-Wing', acronym: 'X-W', laser_attack: 20, groupable: true) }
-      let(:shipyard_unit) { create(:unit, name: 'Orbital Shipyard', acronym: 'SHP', type: 'Facility', groupable: false) }
-
-      let!(:isd_fleet) do
-        create(:fleet, unit: star_destroyer_unit, squad: imperial_squad, planet: planet, round: round_2, quantity: 1, description: 'ISD Executor')
-      end
-      let!(:xwing_fleet) do
-        create(:fleet, unit: xwing_unit, squad: rebel_squad, planet: planet, round: round_2, quantity: 12)
-      end
-      let!(:shipyard_fleet) do
-        create(:fleet, unit: shipyard_unit, squad: rebel_squad, planet: planet, round: round_2, quantity: 1)
-      end
-
-      let!(:isd_result) do
-        create(:result, round: round_2, fleet: isd_fleet, unit: star_destroyer_unit, squad: imperial_squad, planet: planet, quantity: 1, shield: 150, hull: 400, description: 'Distancia de ataque:<br><b>5km</b>')
-      end
-      let!(:manual_xwing_result) do
-        create(:result, round: round_2, fleet: xwing_fleet, unit: xwing_unit, squad: rebel_squad, planet: planet, quantity: 12, blasted: 4, fled: 2, captured: 0)
-      end
-      let!(:shipyard_result) do
-        create(:result, round: round_2, fleet: shipyard_fleet, unit: shipyard_unit, squad: rebel_squad, planet: planet, quantity: 1)
-      end
+      let(:star_destroyer_unit) { create(:unit, name: 'Imperial Star Destroyer', acronym: 'ISD', shield: 150, hull: 400, groupable: false) }
+      let!(:isd_fleet) { create(:fleet, unit: star_destroyer_unit, squad: imperial_squad, planet: planet, round: round_2, quantity: 1, description: 'ISD Executor') }
+      let!(:isd_result) { create(:result, round: round_2, fleet: isd_fleet, unit: star_destroyer_unit, squad: imperial_squad, planet: planet, quantity: 1, shield: 90, hull: 400) }
 
       before do
         create(:battle_report, round: round_1, squad: imperial_squad, content: 'Frota reunida em Kuat.')
         create(:battle_report, round: round_2, squad: imperial_squad, content: 'Bloqueio orbital iniciado em Endor.')
       end
 
-      it 'applies AI outcomes to non-manual results, preserves manual XWA/RPG results, and saves the narrative' do
+      it 'sends campaign history and combat outcomes and saves the plain-text narrative' do
         models_response = instance_double(Net::HTTPSuccess, body: {
           models: [
             { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] }
@@ -124,18 +198,10 @@ RSpec.describe GeminiService, type: :service do
         }.to_json)
         allow(models_response).to receive(:is_a?).with(Net::HTTPSuccess).and_return(true)
 
-        structured_payload = {
-          combat_outcomes: [
-            { result_id: isd_result.id, blasted: 0, fled: 0, captured: 0, captor_id: nil, blocked: false, shield: 90, hull: 400 },
-            { result_id: manual_xwing_result.id, blasted: 10, fled: 0, captured: 0, captor_id: nil, blocked: false },
-            { result_id: shipyard_result.id, blasted: 0, fled: 0, captured: 1, captor_id: imperial_squad.id, blocked: true }
-          ],
-          narrative: "BOLETIM HOLONET - SETOR ENDOR\n\nO ISD Executor assumiu a órbita e bloqueou o estaleiro."
-        }
-
+        narrative_text = "BOLETIM HOLONET - SETOR ENDOR\n\nO ISD Executor assumiu a órbita com escudos em 90/150."
         generate_response = instance_double(Net::HTTPResponse, code: '200', body: {
           candidates: [
-            { content: { parts: [{ text: structured_payload.to_json }] } }
+            { content: { parts: [{ text: narrative_text }] } }
           ]
         }.to_json)
 
@@ -155,27 +221,10 @@ RSpec.describe GeminiService, type: :service do
         expect(prompt_text).to include('Crônica oficial do Turno 1.')
         expect(prompt_text).to include('Frota reunida em Kuat.')
         expect(prompt_text).to include('Bloqueio orbital iniciado em Endor.')
-        expect(prompt_text).to include('Distancia de ataque: | 5km')
-        expect(prompt_text).to include('"manual_override":true')
+        expect(prompt_text).to include('shield: 90/150, hull: 400/400')
 
-        # ISD atualizado pela IA
-        isd_result.reload
-        expect(isd_result.shield).to eq(90)
-        expect(isd_result.blasted).to eq(0)
-
-        # X-Wings manuais preservados (IA tentou mudar para 10, mas foi ignorado)
-        manual_xwing_result.reload
-        expect(manual_xwing_result.blasted).to eq(4)
-        expect(manual_xwing_result.fled).to eq(2)
-
-        # Facility capturada e marcada como blocked = true pela IA
-        shipyard_result.reload
-        expect(shipyard_result.captured).to eq(1)
-        expect(shipyard_result.captor).to eq(imperial_squad)
-        expect(shipyard_result.blocked).to be true
-
-        expect(narrative).to eq("BOLETIM HOLONET - SETOR ENDOR\n\nO ISD Executor assumiu a órbita e bloqueou o estaleiro.")
-        expect(round_2.reload.narrative).to eq(narrative)
+        expect(narrative).to eq(narrative_text)
+        expect(round_2.reload.narrative).to eq(narrative_text)
       end
     end
   end

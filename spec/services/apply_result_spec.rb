@@ -114,7 +114,11 @@ RSpec.describe ApplyResult, type: :service do
   end
 
   context 'syncing shield, hull and blocked state' do
-    it 'persists partial shield and hull damage back to surviving fleet' do
+    before do
+      @fleet.unit.update!(groupable: false)
+    end
+
+    it 'persists partial shield and hull damage back to surviving non-groupable fleet' do
       @fleet.update!(quantity: 1, shield: 400, hull: 600)
       @result.update!(quantity: 1, shield: 150, hull: 480, blasted: 0)
 
@@ -152,6 +156,18 @@ RSpec.describe ApplyResult, type: :service do
 
       expect(@fleet.reload.shield).to eq(250)
       expect(@fleet.hull).to eq(500)
+    end
+
+    it 'ignores shield and hull changes for groupable units' do
+      @fleet.unit.update!(groupable: true)
+      @fleet.update!(quantity: 5, shield: 50, hull: 20)
+      @result.update!(quantity: 5, shield: 10, hull: 5, blasted: 1)
+
+      ApplyResult.new(@result).apply!
+
+      expect(@fleet.reload.quantity).to eq(4)
+      expect(@fleet.shield).to eq(50)
+      expect(@fleet.hull).to eq(20)
     end
   end
 end
