@@ -48,6 +48,9 @@ class GameLogic
       return
     end
 
+    # Gera automaticamente os BattleReports (estratégias por planeta) para os Squads controlados pela IA
+    AiFleet.generate_combat_strategies!(@round)
+
     @round.update(combat_simulated: false)
     Squad.update_all(combat_ready: false)
     ai_squads = Squad.where(ai: true)
