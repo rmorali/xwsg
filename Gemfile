@@ -25,6 +25,7 @@ gem 'jquery-rails'
 gem 'react-rails'
 gem 'simple_form'
 gem 'jbuilder'
+gem "image_processing", "~> 1.2"
 
 # E-mail & Algoritmos
 gem 'sendgrid-ruby'
