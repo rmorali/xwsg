@@ -922,7 +922,7 @@ end
   },
   {
     name: 'Force Adept', acronym: 'FADP', type: 'Warrior', terrain: 'Ground', factions: merc,
-    credits: 120, producing_time: 0, hyperdrive: 1, shield: , hull: 480,
+    credits: 120, producing_time: 0, hyperdrive: 1, shield: 0, hull: 480,
     laser_attack: 17, ion_attack: 0, ordnance_attack: 2,
     speed: 60, acceleration: 15, maneuverability: 86, armor_class: 1, morale: 88,
     siege_power: 6, force_power: 58, command_bonus: 8, rank: 1,
