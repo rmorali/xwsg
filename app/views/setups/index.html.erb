@@ -301,12 +301,12 @@
                   <info class="tooltip">
                     <span class="setup-tip-badge">?</span>
                     <tip>
-                      <strong style="color:#c084fc;">AGRESSIVIDADE / NÍVEL DA AI (1–6)</strong><br>
-                      Define o grau de iniciativa tática aplicado a todos os esquadrões controlados pela AI ao salvar os parâmetros.
+                      <strong style="color:#c084fc;">AGRESSIVIDADE / NÍVEL DA AI (1–4)</strong><br>
+                      1: Easy | 2: Medium | 3: Hard | 4: Insane. Define o comportamento estratégico aplicado aos esquadrões controlados pela AI ao salvar.
                     </tip>
                   </info>
                 </div>
-                <%= f.input :ai_level, collection: 1..6, label: false, input_html: { class: 't-select', disabled: !is_admin } %>
+                <%= f.input :ai_level, collection: 1..4, label: false, input_html: { class: 't-select', disabled: !is_admin } %>
               </div>
             </div>
           </div>
@@ -320,7 +320,7 @@
                   <span class="setup-tip-badge" style="border-color: rgba(251, 191, 36, 0.55); color: #fbbf24; background: rgba(245, 158, 11, 0.15);">?</span>
                   <tip>
                     <strong style="color:#fbbf24;">SYSTEM PROMPT DE SIMULAÇÃO DE COMBATE</strong><br>
-                    Instrução-mestre enviada exclusivamente ao motor matemático de combate (<code>resolve_combats!</code>). Define atrito mútuo, iniciativa, distância, fugas e as 4 fases de resolução.
+                    Instrução-mestre enviada exclusivamente ao motor matemático de combate (<code>resolve_combats!</code>). Define voleios intercalados, classes espaciais/terrestres e regras de captura/bloqueio.
                   </tip>
                 </info>
               </div>
@@ -335,7 +335,7 @@
             </div>
 
             <p style="font-size: 11px; color: #94a3b8; margin: 0 0 8px 0; line-height: 1.4;">
-              Controla a matemática tática, troca de fogo simultânea, matriz de classes e regras de captura/bloqueio no botão <strong>Executar Combate</strong>.
+              Controla a matemática tática, troca de fogo intercalada, matriz de classes e regras de captura/bloqueio no botão <strong>Executar Combate</strong>.
             </p>
 
             <%= f.input :combat_system_prompt,
@@ -441,7 +441,8 @@
                     form: {
                       style: 'margin: 0; width: 100%;',
                       data: {
-                        admin_confirm: "⚠️ ALERTA DE CICLO\n\nEsta ação marcará todos os esquadrões como prontos e avançará o turno imediatamente.\n\nClique em OK para Confirmar."
+                        turbo: false,
+                        tactical_confirm: "⚠️ ALERTA DE CICLO\n\nEsta ação marcará todos os esquadrões como prontos e avançará o turno imediatamente.\n\nClique em OK para Confirmar."
                       }
                     },
                     class: 't-btn t-btn-warn admin-link-btn',
@@ -453,7 +454,8 @@
                     form: {
                       style: 'margin: 0; width: 100%;',
                       data: {
-                        admin_confirm: "🚨 ALERTA CRÍTICO DE RESET\n\nEsta ação apagará frotas, combates, relatórios e contas de jogadores (mantendo apenas setup@xwsg.com) para preparar um novo jogo.\n\nClique em OK para Confirmar."
+                        turbo: false,
+                        tactical_confirm: "🚨 ALERTA CRÍTICO DE RESET\n\nEsta ação apagará frotas, combates, relatórios e contas de jogadores (mantendo apenas setup@xwsg.com) para preparar um novo jogo.\n\nClique em OK para Confirmar."
                       }
                     },
                     class: 't-btn admin-link-btn',
@@ -466,7 +468,8 @@
                         form: {
                           style: 'margin: 0; width: 100%;',
                           data: {
-                            admin_confirm: "🚀 ALERTA DE INÍCIO DE PARTIDA\n\nEsta ação distribuirá créditos, planetas e frotas iniciais para todos os esquadrões cadastrados.\n\nClique em OK para Confirmar."
+                            turbo: false,
+                            tactical_confirm: "🚀 ALERTA DE INÍCIO DE PARTIDA\n\nEsta ação distribuirá créditos, planetas e frotas iniciais para todos os esquadrões cadastrados.\n\nClique em OK para Confirmar."
                           }
                         },
                         class: 't-btn t-btn-success admin-link-btn',
@@ -519,26 +522,5 @@
       "btn-load-default-narrative-prompt",
       <%= raw Setup::DEFAULT_NARRATIVE_SYSTEM_PROMPT.to_json %>
     );
-
-    // Garante alerta + confirmação explícita antes do envio das ações administrativas
-    document.querySelectorAll("form[data-admin-confirm]").forEach(function(form) {
-      form.addEventListener("submit", function(event) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-
-        if (window.__xwsgSubmitting) {
-          return false;
-        }
-
-        var message = form.getAttribute("data-admin-confirm");
-        if (window.confirm(message)) {
-          var submitter = event.submitter || form.querySelector('input[type="submit"], button[type="submit"]');
-          if (typeof window.showGlobalLoader === "function") {
-            window.showGlobalLoader(submitter);
-          }
-          HTMLFormElement.prototype.submit.call(form);
-        }
-      }, true);
-    });
   });
 </script>

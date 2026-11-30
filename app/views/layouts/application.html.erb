@@ -141,7 +141,7 @@
   </head>
 
   <body>
-    <div id="global-loading-overlay" class="<%= 'is-visible' unless request.xhr? %>" aria-hidden="true">
+    <div id="global-loading-overlay" aria-hidden="true">
       <div class="global-loader-box">
         <div class="global-loader-ring"></div>
         <span class="global-loader-text">Processando...</span>
@@ -156,7 +156,7 @@
 
     <script type="text/javascript">
       (function() {
-        var LOADER_HIDE_DELAY_MS = 700;
+        var LOADER_HIDE_DELAY_MS = 400;
         var safetyTimer = null;
         var hideDelayTimer = null;
         window.__xwsgSubmitting = false;
@@ -168,6 +168,16 @@
             }
           } catch (e) {}
           return document;
+        }
+
+        function isSubmittingAnywhere() {
+          if (window.__xwsgSubmitting) return true;
+          try {
+            if (window.top && window.top !== window.self && window.top.__xwsgSubmitting) {
+              return true;
+            }
+          } catch (e) {}
+          return false;
         }
 
         function lockDocControls(doc, activeTrigger) {
@@ -298,9 +308,9 @@
         window.showGlobalLoader = showGlobalLoader;
         window.hideGlobalLoader = hideGlobalLoader;
 
-        // Bloqueia qualquer clique ou tecla de envio subsequente enquanto uma requisição estiver em andamento
+        // Bloqueia cliques duplicados apenas enquanto há submissão real ativa
         document.addEventListener("click", function(event) {
-          if (window.__xwsgSubmitting) {
+          if (isSubmittingAnywhere()) {
             event.preventDefault();
             event.stopImmediatePropagation();
             return false;
@@ -308,29 +318,17 @@
         }, true);
 
         document.addEventListener("keydown", function(event) {
-          if (window.__xwsgSubmitting && (event.key === "Enter" || event.key === " ")) {
+          if (isSubmittingAnywhere() && (event.key === "Enter" || event.key === " ")) {
             event.preventDefault();
             event.stopImmediatePropagation();
             return false;
           }
         }, true);
 
-        if (document.readyState === "complete") {
-          hideGlobalLoader();
-        } else {
-          window.addEventListener("load", function() {
-            hideGlobalLoader();
-          });
-        }
-        window.addEventListener("pageshow", function() {
-          applyHideNow();
-        });
-
-        if (window.self === window.top) {
-          window.addEventListener("beforeunload", function() {
-            showGlobalLoader();
-          });
-        }
+        // Garante estado destravado ao carregar/exibir a página ou iframe
+        applyHideNow();
+        window.addEventListener("load", applyHideNow);
+        window.addEventListener("pageshow", applyHideNow);
 
         document.addEventListener("turbo:before-visit", function() { showGlobalLoader(); });
         document.addEventListener("turbo:visit", function() { showGlobalLoader(); });
@@ -338,16 +336,13 @@
           var submitter = event.detail && event.detail.formSubmission && event.detail.formSubmission.submitter;
           showGlobalLoader(submitter);
         });
-        document.addEventListener("turbo:load", function() {
-          hideGlobalLoader();
-        });
-        document.addEventListener("turbo:render", function() {
-          hideGlobalLoader();
-        });
+        document.addEventListener("turbo:load", applyHideNow);
+        document.addEventListener("turbo:render", applyHideNow);
         document.addEventListener("turbo:submit-end", function() {
-          hideGlobalLoader();
+          hideGlobalLoader(250);
         });
 
+        // Manipulador único de confirmação e envio para TODOS os formulários (HUD e Modal Setup)
         document.addEventListener("submit", function(event) {
           if (event.defaultPrevented) {
             return;
@@ -356,14 +351,16 @@
           var form = event.target;
           if (!form || form.target === "_blank") return;
 
-          if (window.__xwsgSubmitting) {
+          if (isSubmittingAnywhere()) {
             event.preventDefault();
             event.stopImmediatePropagation();
             return;
           }
 
           var submitter = event.submitter || form.querySelector('input[type="submit"], button[type="submit"]');
-          var confirmMsg = form.getAttribute("data-tactical-confirm") || (submitter && submitter.getAttribute("data-tactical-confirm"));
+          var confirmMsg = form.getAttribute("data-tactical-confirm") ||
+                           form.getAttribute("data-admin-confirm") ||
+                           (submitter && submitter.getAttribute("data-tactical-confirm"));
 
           if (confirmMsg) {
             event.preventDefault();
@@ -375,11 +372,9 @@
 
             showGlobalLoader(submitter);
 
-            requestAnimationFrame(function() {
-              setTimeout(function() {
-                HTMLFormElement.prototype.submit.call(form);
-              }, 30);
-            });
+            setTimeout(function() {
+              HTMLFormElement.prototype.submit.call(form);
+            }, 20);
             return;
           }
 
