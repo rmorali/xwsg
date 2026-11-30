@@ -196,7 +196,7 @@ end
     description: 'Fortaleza orbital pesada Golan III NovaGun (8000 SBD / 3040 RU, baterias pesadas + torpedos)'
   },
   {
-    name: 'Dunari\'s Rest Platform', acronym: 'DUN', type: 'Facility', terrain: 'Space', factions: merc,
+    name: 'Dunaris Rest Platform', acronym: 'DUN', type: 'Facility', terrain: 'Space', factions: merc,
     credits: 1150, producing_time: 1, hyperdrive: 0, shield: 1600, hull: 1360,
     laser_attack: 8, ion_attack: 2, ordnance_attack: 2,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 4, morale: 82,
@@ -872,7 +872,7 @@ end
 [
   {
     name: 'Jedi Master', acronym: 'JEDM', type: 'Warrior', terrain: 'Ground', factions: reb,
-    credits: 195, producing_time: 0, hyperdrive: 1, shield: 225, hull: 315,
+    credits: 195, producing_time: 0, hyperdrive: 1, shield: 0, hull: 630,
     laser_attack: 22, ion_attack: 0, ordnance_attack: 0,
     speed: 62, acceleration: 16, maneuverability: 94, armor_class: 1, morale: 100,
     siege_power: 6, force_power: 92, command_bonus: 25, rank: 2,
@@ -882,7 +882,7 @@ end
   },
   {
     name: 'Jedi Knight', acronym: 'JEDK', type: 'Warrior', terrain: 'Ground', factions: reb,
-    credits: 135, producing_time: 0, hyperdrive: 1, shield: 165, hull: 250,
+    credits: 135, producing_time: 0, hyperdrive: 1, shield: 0, hull: 500,
     laser_attack: 16, ion_attack: 0, ordnance_attack: 0,
     speed: 60, acceleration: 15, maneuverability: 90, armor_class: 1, morale: 92,
     siege_power: 4, force_power: 72, command_bonus: 15, rank: 1,
@@ -892,7 +892,7 @@ end
   },
   {
     name: 'Sith Lord', acronym: 'SITH', type: 'Warrior', terrain: 'Ground', factions: emp,
-    credits: 195, producing_time: 0, hyperdrive: 1, shield: 190, hull: 340,
+    credits: 195, producing_time: 0, hyperdrive: 1, shield: 0, hull: 680,
     laser_attack: 26, ion_attack: 0, ordnance_attack: 0,
     speed: 64, acceleration: 16, maneuverability: 92, armor_class: 1, morale: 100,
     siege_power: 8, force_power: 95, command_bonus: 20, rank: 2,
@@ -902,7 +902,7 @@ end
   },
   {
     name: 'Darth', acronym: 'DRTH', type: 'Warrior', terrain: 'Ground', factions: emp,
-    credits: 135, producing_time: 0, hyperdrive: 1, shield: 140, hull: 265,
+    credits: 135, producing_time: 0, hyperdrive: 1, shield: 0, hull: 530,
     laser_attack: 20, ion_attack: 0, ordnance_attack: 0,
     speed: 62, acceleration: 15, maneuverability: 88, armor_class: 1, morale: 92,
     siege_power: 5, force_power: 75, command_bonus: 12, rank: 1,
@@ -912,7 +912,7 @@ end
   },
   {
     name: 'Force Master', acronym: 'DKMS', type: 'Warrior', terrain: 'Ground', factions: merc,
-    credits: 180, producing_time: 0, hyperdrive: 1, shield: 165, hull: 300,
+    credits: 180, producing_time: 0, hyperdrive: 1, shield: 0, hull: 600,
     laser_attack: 23, ion_attack: 0, ordnance_attack: 2,
     speed: 62, acceleration: 15, maneuverability: 90, armor_class: 1, morale: 96,
     siege_power: 9, force_power: 80, command_bonus: 15, rank: 2,
@@ -922,7 +922,7 @@ end
   },
   {
     name: 'Force Adept', acronym: 'FADP', type: 'Warrior', terrain: 'Ground', factions: merc,
-    credits: 120, producing_time: 0, hyperdrive: 1, shield: 115, hull: 240,
+    credits: 120, producing_time: 0, hyperdrive: 1, shield: , hull: 480,
     laser_attack: 17, ion_attack: 0, ordnance_attack: 2,
     speed: 60, acceleration: 15, maneuverability: 86, armor_class: 1, morale: 88,
     siege_power: 6, force_power: 58, command_bonus: 8, rank: 1,
@@ -932,7 +932,7 @@ end
   },
   {
     name: 'Mandalor Assassin', acronym: 'MDAS', type: 'Warrior', terrain: 'Ground', factions: mand,
-    credits: 180, producing_time: 0, hyperdrive: 1, shield: 250, hull: 350,
+    credits: 180, producing_time: 0, hyperdrive: 1, shield: 50, hull: 600,
     laser_attack: 18, ion_attack: 0, ordnance_attack: 12,
     speed: 68, acceleration: 17, maneuverability: 90, armor_class: 2, morale: 98,
     siege_power: 9, force_power: 0, command_bonus: 15, rank: 2,
@@ -942,7 +942,7 @@ end
   },
   {
     name: 'Bounty Hunter', acronym: 'BNTH', type: 'Warrior', terrain: 'Ground', factions: mand,
-    credits: 120, producing_time: 0, hyperdrive: 1, shield: 190, hull: 275,
+    credits: 120, producing_time: 0, hyperdrive: 1, shield: 100, hull: 480,
     laser_attack: 14, ion_attack: 0, ordnance_attack: 8,
     speed: 64, acceleration: 16, maneuverability: 85, armor_class: 2, morale: 90,
     siege_power: 6, force_power: 0, command_bonus: 8, rank: 1,
