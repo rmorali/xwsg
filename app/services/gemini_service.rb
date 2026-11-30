@@ -33,11 +33,11 @@ class GeminiService
   }.freeze
 
   UNIT_STAT_COLUMNS = %w[
-    name acronym type terrain faction_mask hyperdrive credits producing_time
-    influence_ratio weight capacity groupable carriable armable armory
-    shield hull laser_attack ion_attack ordnance_attack maneuverability
-    speed armor_class acceleration morale siege_power force_power
-    command_bonus rank
+    name acronym type description terrain faction_mask hyperdrive credits
+    producing_time influence_ratio weight capacity groupable carriable
+    armable armory shield hull laser_attack ion_attack ordnance_attack
+    maneuverability speed armor_class acceleration morale siege_power
+    force_power command_bonus rank
   ].freeze
 
   attr_reader :last_error
@@ -67,7 +67,7 @@ class GeminiService
     )
   end
 
-  # MÉTODO 1: Exclusivo para resolver combates e preencher a tabela results
+  # MÉTODO 1: Exclusivo para resolver combates pendentes (Space e/ou Ground não preenchidos manualmente)
   def resolve_combats!
     return false unless @round
 
@@ -77,8 +77,10 @@ class GeminiService
       return true
     end
 
-    # Se todos os planetas em combate já tiveram resultados preenchidos manualmente (XWA/RPG), não precisa chamar a IA
-    if current_results.all? { |r| manual_result_filled?(r) }
+    manual_domains = compute_manual_domains_by_planet(current_results)
+
+    # Se todos os domínios (Space e Ground) de todos os planetas já foram resolvidos manualmente (XWA/JA), não chama a IA
+    if current_results.all? { |r| result_locked_by_manual_domain?(r, manual_domains) }
       @round.update!(combat_simulated: true)
       return true
     end
@@ -88,16 +90,16 @@ class GeminiService
       return false
     end
 
-    briefing = build_combat_calculation_briefing(current_results)
+    briefing = build_combat_calculation_briefing(current_results, manual_domains)
 
     raw_json = ask(
       system_prompt: combat_arbiter_system_prompt,
-      user_prompt: "Calcule o desfecho tático exato dos combates do Turno #{@round.number} com base estrita nos dados abaixo:\n\n#{briefing}",
-      temperature: 0.1,
+      user_prompt: "Simule os 5 a 6 voleios de combate apenas para os domínios pendentes (manual_override: false) do Turno #{@round.number} com base estrita nos dados abaixo:\n\n#{briefing}",
+      temperature: 0.2,
       max_output_tokens: 8192,
       response_mime_type: 'application/json',
       response_schema: COMBAT_ONLY_SCHEMA,
-      disable_thinking: true
+      disable_thinking: false
     )
 
     return false if raw_json.blank?
@@ -105,7 +107,7 @@ class GeminiService
     cleaned_json = extract_json_object(raw_json)
     data = JSON.parse(cleaned_json)
     outcomes = data['combat_outcomes'] || []
-    apply_ai_outcomes!(outcomes, current_results)
+    apply_ai_outcomes!(outcomes, current_results, manual_domains)
     @round.update!(combat_simulated: true)
     true
   rescue JSON::ParserError => e
@@ -170,7 +172,42 @@ class GeminiService
     text[start_idx..end_idx]
   end
 
-  def apply_ai_outcomes!(outcomes, current_results)
+  # Opção A: Se qualquer unidade Space (ou Ground) de um planeta foi preenchida manualmente,
+  # TODO o domínio Space (ou Ground) daquele planeta é considerado resolvido extra-tabuleiro (XWA/JA).
+  def compute_manual_domains_by_planet(current_results)
+    domains = Hash.new { |h, k| h[k] = { space: false, ground: false } }
+
+    current_results.each do |res|
+      next unless manual_result_filled?(res)
+
+      terrain = normalized_terrain(res.unit)
+      domains[res.planet_id][:space]  = true if terrain == 'Space'
+      domains[res.planet_id][:ground] = true if terrain == 'Ground'
+    end
+
+    domains
+  end
+
+  def normalized_terrain(unit)
+    t = unit&.terrain.to_s.strip
+    return 'Space' if t.casecmp('Space').zero?
+    return 'Ground' if t.casecmp('Ground').zero?
+
+    t
+  end
+
+  def result_locked_by_manual_domain?(result, manual_domains)
+    return true if manual_result_filled?(result)
+
+    terrain = normalized_terrain(result.unit)
+    planet_flags = manual_domains[result.planet_id]
+    return planet_flags[:space] if terrain == 'Space'
+    return planet_flags[:ground] if terrain == 'Ground'
+
+    false
+  end
+
+  def apply_ai_outcomes!(outcomes, current_results, manual_domains)
     results_by_id = current_results.index_by(&:id)
     valid_squad_ids = Squad.pluck(:id)
 
@@ -178,41 +215,48 @@ class GeminiService
       res = results_by_id[item['result_id'].to_i]
       next unless res
 
+      # Blindagem total: se o domínio (Space ou Ground) deste planeta já foi jogado manualmente (XWA/JA),
+      # a IA não altera absolutamente nada neste Result.
+      next if result_locked_by_manual_domain?(res, manual_domains)
+
       attrs = {}
+      qty = res.quantity.to_i
 
-      unless manual_result_filled?(res)
-        qty = res.quantity.to_i
-        blasted  = item['blasted'].to_i.clamp(0, qty)
-        fled     = item['fled'].to_i.clamp(0, qty - blasted)
-        captured = item['captured'].to_i.clamp(0, qty - blasted - fled)
+      blasted  = item['blasted'].to_i.clamp(0, qty)
+      fled     = item['fled'].to_i.clamp(0, qty - blasted)
+      captured = item['captured'].to_i.clamp(0, qty - blasted - fled)
 
-        captor_id = item['captor_id'].present? ? item['captor_id'].to_i : nil
-        captor_id = nil unless valid_squad_ids.include?(captor_id) && captor_id != res.squad_id
-        captured = 0 if captor_id.nil?
+      captor_id = item['captor_id'].present? ? item['captor_id'].to_i : nil
+      captor_id = nil unless valid_squad_ids.include?(captor_id) && captor_id != res.squad_id
+      captured = 0 if captor_id.nil?
 
-        attrs[:blasted]   = blasted
-        attrs[:fled]      = fled
-        attrs[:captured]  = captured
-        attrs[:captor_id] = captor_id
-      end
+      attrs[:blasted]   = blasted
+      attrs[:fled]      = fled
+      attrs[:captured]  = captured
+      attrs[:captor_id] = captor_id
+      attrs[:blocked]   = ActiveModel::Type::Boolean.new.cast(item['blocked']) unless item['blocked'].nil?
 
-      attrs[:blocked] = ActiveModel::Type::Boolean.new.cast(item['blocked']) unless item['blocked'].nil?
-
-      # Danos em shield e hull aplicam-se EXCLUSIVAMENTE a unidades não agrupáveis (groupable == false)
       if non_groupable_unit?(res.unit)
-        if item.key?('shield') && !item['shield'].nil?
-          max_shield = [res.shield.to_i, res.unit&.shield.to_i].max
-          attrs[:shield] = item['shield'].to_i.clamp(0, max_shield)
+        max_shield = [res.shield.to_i, res.unit&.shield.to_i].max
+        max_hull   = [res.hull.to_i, res.unit&.hull.to_i].max
+
+        ai_shield = item.key?('shield') && !item['shield'].nil? ? item['shield'].to_i.clamp(0, max_shield) : res.shield.to_i
+        ai_hull   = item.key?('hull') && !item['hull'].nil? ? item['hull'].to_i.clamp(0, max_hull) : res.hull.to_i
+
+        final_blasted = blasted
+
+        # Se shield e hull chegarem a zero (sem fuga ou captura), marca automaticamente como destruída
+        if ai_shield <= 0 && ai_hull <= 0 && (fled + captured) < qty
+          final_blasted = qty - fled - captured
+          attrs[:blasted] = final_blasted
         end
 
-        if item.key?('hull') && !item['hull'].nil?
-          max_hull = [res.hull.to_i, res.unit&.hull.to_i].max
-          attrs[:hull] = item['hull'].to_i.clamp(0, max_hull)
-        end
-
-        if attrs[:blasted].to_i >= res.quantity.to_i && res.quantity.to_i > 0
+        if final_blasted >= qty && qty > 0
           attrs[:shield] = 0
           attrs[:hull]   = 0
+        else
+          attrs[:shield] = ai_shield
+          attrs[:hull]   = ai_hull
         end
       end
 
@@ -236,33 +280,55 @@ class GeminiService
     result.blasted.to_i > 0 || result.fled.to_i > 0 || result.captured.to_i > 0 || result.captor_id.present?
   end
 
-  def build_combat_calculation_briefing(current_results)
+  def sanitize_html_description(html_text)
+    ActionController::Base.helpers.strip_tags(html_text.to_s.gsub(/<br\s*\/?>/i, ' | ')).squish
+  end
+
+  def build_combat_calculation_briefing(current_results, manual_domains)
     lines = []
 
     involved_units = (current_results.map(&:unit) + current_results.map(&:armament)).compact.uniq
-    lines << '=== ATRIBUTOS DAS UNIDADES E ARMAMENTOS (valores 0/false omitidos) ==='
+    lines << '=== ATRIBUTOS BASE DAS UNIDADES E ARMAMENTOS (valores 0/false/vazios omitidos) ==='
     involved_units.each do |u|
       stats = u.attributes.slice(*UNIT_STAT_COLUMNS).reject { |_, v| v.nil? || v == '' || v == 0 || v == false }
-      lines << "#{stats.to_json}"
+      lines << stats.to_json
     end
 
     current_reports = BattleReport.where(round: @round).includes(:squad).to_a
-    if current_reports.any?
-      lines << "\n=== ESTRATÉGIAS DOS SQUADS ==="
-      current_reports.each do |br|
-        next if br.content.blank?
+    reports_by_planet = current_reports.group_by(&:planet_id)
 
+    legacy_reports = (reports_by_planet[nil] || []).reject { |br| br.content.blank? }
+    if legacy_reports.any?
+      lines << "\n=== ESTRATÉGIAS GERAIS DOS SQUADS ==="
+      legacy_reports.each do |br|
         lines << "Squad ID #{br.squad_id} (#{br.squad&.name}): #{br.content}"
       end
     end
 
-    lines << "\n=== FORÇAS EM COMBATE POR PLANETA ==="
+    lines << "\n=== FORÇAS E ESTRATÉGIAS POR PLANETA EM CONFLITO ==="
     current_results.group_by(&:planet).each do |planet, planet_results|
-      clean_desc = ActionController::Base.helpers.strip_tags(planet_results.first&.description.to_s.gsub(/<br\s*\/?>/i, ' | ')).squish
-      lines << "\nPlaneta: #{planet&.name} | #{clean_desc}"
+      clean_desc = sanitize_html_description(planet_results.first&.description)
+      flags = manual_domains[planet&.id]
+      domain_notes = []
+      domain_notes << 'SPACE: RESOLVIDO MANUALMENTE (XWA/JA - NÃO ALTERAR)' if flags[:space]
+      domain_notes << 'GROUND: RESOLVIDO MANUALMENTE (XWA/JA - NÃO ALTERAR)' if flags[:ground]
+      domain_header = domain_notes.any? ? " | [#{domain_notes.join(' ; ')}]" : ''
 
+      lines << "\nPlaneta: #{planet&.name} (ID #{planet&.id}) | #{clean_desc}#{domain_header}"
+
+      planet_reports = (reports_by_planet[planet&.id] || []).reject { |br| br.content.blank? }
+      if planet_reports.any?
+        lines << '  Estratégias neste planeta:'
+        planet_reports.each do |br|
+          lines << "  * Squad ID #{br.squad_id} (#{br.squad&.name}): #{br.content}"
+        end
+      end
+
+      lines << '  Unidades em combate:'
       planet_results.each do |res|
-        manual_flag = manual_result_filled?(res)
+        locked_flag = result_locked_by_manual_domain?(res, manual_domains)
+        fleet_desc  = res.fleet&.description.presence
+
         row = {
           result_id: res.id,
           squad_id: res.squad_id,
@@ -270,7 +336,9 @@ class GeminiService
           unit: res.unit&.name,
           acronym: res.unit&.acronym,
           type: res.unit&.type,
+          terrain: normalized_terrain(res.unit),
           groupable: res.unit&.groupable?,
+          fleet_description: fleet_desc,
           armament: res.armament&.name,
           armament_acronym: res.armament&.acronym,
           quantity: res.quantity,
@@ -280,13 +348,15 @@ class GeminiService
           max_hull: res.unit&.hull,
           level: res.level,
           carrier_result_id: res.carrier_id,
-          manual_override: manual_flag
-        }
-        if manual_flag
+          manual_override: locked_flag
+        }.compact
+
+        if locked_flag
           row[:blasted]   = res.blasted.to_i
           row[:fled]      = res.fled.to_i
           row[:captured]  = res.captured.to_i
           row[:captor_id] = res.captor_id
+          row[:blocked]   = res.blocked unless res.blocked.nil?
         end
         lines << "  - #{row.to_json}"
       end
@@ -298,7 +368,7 @@ class GeminiService
   def build_narrative_briefing
     current_results = Result.where(round: @round).includes(:unit, :squad, :planet, :captor, :fleet, :armament).to_a
     all_rounds = Round.where('id <= ?', @round.id).order(id: :asc).to_a
-    all_reports = BattleReport.where('round_id <= ?', @round.id).includes(:round, :squad).order(round_id: :asc).to_a
+    all_reports = BattleReport.where('round_id <= ?', @round.id).includes(:round, :squad, :planet).order(round_id: :asc).to_a
 
     return '' if current_results.empty? && all_reports.empty?
 
@@ -310,25 +380,27 @@ class GeminiService
     if past_rounds.any?
       lines << '=== HISTÓRICO RECENTE DA CAMPANHA (CONTEXTO DE CONTINUIDADE) ==='
       past_rounds.each do |past_r|
-        r_reports = reports_by_round[past_r.id] || []
+        r_reports = (reports_by_round[past_r.id] || []).reject { |br| br.content.blank? }
         next if past_r.narrative.blank? && r_reports.empty?
 
         lines << "\n[Turno #{past_r.number}]"
         lines << "Crônica Oficial: #{past_r.narrative}" if past_r.narrative.present?
         r_reports.each do |br|
-          lines << "- #{br.squad&.name}: #{br.content}" if br.content.present?
+          planet_tag = br.planet ? " [#{br.planet.name}]" : ''
+          lines << "- #{br.squad&.name}#{planet_tag}: #{br.content}"
         end
       end
     end
 
     lines << "\n=== EVENTOS CONSOLIDADOS DO TURNO #{@round.number} ==="
 
-    current_reports = reports_by_round[@round.id] || []
-    if current_reports.any?
-      lines << "\n--- ESTRATÉGIAS E RELATOS DOS COMANDANTES ---"
-      current_reports.each do |br|
-        next if br.content.blank?
+    current_reports = (reports_by_round[@round.id] || []).reject { |br| br.content.blank? }
+    reports_by_planet = current_reports.group_by(&:planet_id)
 
+    legacy_reports = reports_by_planet[nil] || []
+    if legacy_reports.any?
+      lines << "\n--- RELATOS GERAIS DOS COMANDANTES ---"
+      legacy_reports.each do |br|
         faction_name = br.squad&.faction&.name
         header = faction_name.present? ? "#{br.squad&.name} (#{faction_name})" : br.squad&.name
         lines << "• #{header}: #{br.content}"
@@ -336,12 +408,26 @@ class GeminiService
     end
 
     if current_results.any?
-      lines << "\n--- RESULTADOS FINAIS DOS COMBATES NO TURNO #{@round.number} ---"
+      lines << "\n--- RESULTADOS FINAIS DOS COMBATES POR SETOR NO TURNO #{@round.number} ---"
       current_results.group_by(&:planet).each do |planet, results|
-        lines << "Setor #{planet&.name || 'Desconhecido'}:"
+        clean_desc = sanitize_html_description(results.first&.description)
+        sector_header = "Setor #{planet&.name || 'Desconhecido'}"
+        sector_header += " (#{clean_desc})" if clean_desc.present?
+        lines << sector_header
+
+        planet_reports = reports_by_planet[planet&.id] || []
+        if planet_reports.any?
+          planet_reports.each do |br|
+            faction_name = br.squad&.faction&.name
+            header = faction_name.present? ? "#{br.squad&.name} (#{faction_name})" : br.squad&.name
+            lines << "  * Estratégia/Relato [#{header}]: #{br.content}"
+          end
+        end
+
         results.each do |res|
           squad_name = res.squad&.name || 'Desconhecido'
           unit_name  = res.unit&.name || 'Unidade'
+          unit_desc  = res.unit&.description.present? ? " (#{res.unit.description.strip})" : ''
           arm_txt    = res.armament ? " (+#{res.armament.acronym})" : ''
           fleet_desc = res.fleet&.description.present? ? " [#{res.fleet.description.strip}]" : ''
           captor_txt = res.captor ? ", captor: #{res.captor.name}" : ''
@@ -352,7 +438,7 @@ class GeminiService
                             ''
                           end
 
-          lines << "  - [#{squad_name}] #{res.quantity}x #{unit_name}#{arm_txt}#{fleet_desc} (blasted: #{res.blasted.to_i}, fled: #{res.fled.to_i}, captured: #{res.captured.to_i}#{captor_txt}#{blocked_txt}#{integrity_txt})"
+          lines << "  - [#{squad_name}] #{res.quantity}x #{unit_name}#{unit_desc}#{arm_txt}#{fleet_desc} (blasted: #{res.blasted.to_i}, fled: #{res.fled.to_i}, captured: #{res.captured.to_i}#{captor_txt}#{blocked_txt}#{integrity_txt})"
         end
       end
     end

@@ -352,16 +352,39 @@
           if (event.defaultPrevented) {
             return;
           }
+
+          var form = event.target;
+          if (!form || form.target === "_blank") return;
+
           if (window.__xwsgSubmitting) {
             event.preventDefault();
             event.stopImmediatePropagation();
             return;
           }
-          var form = event.target;
-          if (!form || form.target === "_blank") return;
+
           var submitter = event.submitter || form.querySelector('input[type="submit"], button[type="submit"]');
+          var confirmMsg = form.getAttribute("data-tactical-confirm") || (submitter && submitter.getAttribute("data-tactical-confirm"));
+
+          if (confirmMsg) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            if (!window.confirm(confirmMsg)) {
+              return;
+            }
+
+            showGlobalLoader(submitter);
+
+            requestAnimationFrame(function() {
+              setTimeout(function() {
+                HTMLFormElement.prototype.submit.call(form);
+              }, 30);
+            });
+            return;
+          }
+
           showGlobalLoader(submitter);
-        }, false);
+        }, true);
 
         document.addEventListener("click", function(event) {
           if (event.defaultPrevented || event.button !== 0) return;

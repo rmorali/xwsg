@@ -23,20 +23,19 @@
     <% end %>
 
     <% @rounds.sort_by(&:number).reverse.each do |round| %>
-      <% current_round = (round == @round && @round.space_combat?) %>
-      <% editable_combat = (current_round && !round.combat_simulated?) %>
-      <% inputs_unlocked = (editable_combat && !@squad&.combat_ready?) %>
-      <% my_report = @my_reports[round.id] %>
+      <% is_current_round  = (round == @round && !round.finished?) %>
+      <% inputs_unlocked   = (is_current_round && round.space_combat? && !round.combat_simulated?) %>
+      <% strategy_unlocked = (is_current_round && @squad.present?) %>
+      <% squad_planets     = round.results.group_by(&:planet).select { |_planet, fleet| @squad && fleet.any? { |u| u.squad_id == @squad.id } } %>
+      <% next if squad_planets.empty? %>
 
       <div class="combat-round-block">
         <div class="combat-round-banner">
           <span class="round-tag">TURNO #<%= round.number.to_s.rjust(2, '0') %></span>
           <% if inputs_unlocked %>
-            <span class="hud-phase-badge phase-combat">COMBATE ATIVO // AGUARDANDO ORDENS</span>
-          <% elsif editable_combat && @squad&.combat_ready? %>
-            <span class="hud-phase-badge phase-combat">ORDENS CONFIRMADAS // AGUARDANDO ADVERSÁRIO</span>
-          <% elsif current_round && round.combat_simulated? %>
-            <span class="hud-phase-badge phase-locked">COMBATE SIMULADO // RESULTADOS TRAVADOS</span>
+            <span class="hud-phase-badge phase-combat">COMBATE ATIVO // AGUARDANDO ORDENS OU LANÇAMENTO EXTRA-TABULEIRO</span>
+          <% elsif is_current_round %>
+            <span class="hud-phase-badge phase-locked">COMBATE RESOLVIDO // ESTRATÉGIA EDITÁVEL ATÉ O FIM DO TURNO</span>
           <% else %>
             <span class="hud-phase-badge phase-locked">ARQUIVO HISTÓRICO // SOMENTE LEITURA</span>
           <% end %>
@@ -44,10 +43,12 @@
 
         <%= form_tag(results_path, method: :post, data: { turbo: false }) do %>
           <%= hidden_field_tag 'squad_id', @squad&.id %>
-          <%= hidden_field_tag 'battle_report[round_id]', round.id if inputs_unlocked %>
+          <%= hidden_field_tag 'round_id', round.id if strategy_unlocked %>
 
-          <% round.results.group_by(&:planet).each do |planet, fleet| %>
-            <div class="combat-planet-card">
+          <% squad_planets.each do |planet, fleet| %>
+            <% planet_report = @my_reports[[round.id, planet.id]] || @my_reports[[round.id, nil]] %>
+
+            <div class="combat-planet-card" style="flex-wrap: wrap;">
               <div class="combat-planet-sidebar">
                 <%= image_tag(planet.image, class: 'combat-planet-img') %>
                 <div class="combat-planet-name"><%= planet.name.upcase %></div>
@@ -115,88 +116,54 @@
                     <% end %>
                   </tbody>
                 </table>
+
+                <!-- ESTRATÉGIA ESPECÍFICA DO PLANETA (EDITÁVEL ENQUANTO O TURNO NÃO PASSAR) -->
+                <div class="commander-log-card" style="--squad-color: <%= @squad.color.presence || '#38bdf8' %>; margin-top: 12px; width: 100%;">
+                  <div class="commander-log-header">
+                    <span class="commander-log-title">
+                      ESTRATÉGIA EM <%= planet.name.upcase %> // <strong style="color: <%= @squad.color %>;"><%= @squad.name.upcase %></strong>
+                    </span>
+                    <span class="commander-log-status">
+                      <% if strategy_unlocked %>
+                        <%= planet_report&.content.present? ? 'REGISTRADA (EDITÁVEL)' : 'PENDENTE' %>
+                      <% else %>
+                        <%= planet_report&.content.present? ? 'ENCERRADA' : 'SEM REGISTRO' %>
+                      <% end %>
+                    </span>
+                  </div>
+
+                  <% if strategy_unlocked %>
+                    <%= text_area_tag "battle_reports[#{planet.id}][content]",
+                                      planet_report&.content,
+                                      rows: 3,
+                                      maxlength: 1500,
+                                      placeholder: "Defina a estratégia tática do #{@squad.name} exclusivamente para o setor #{planet.name} (prioridade de alvos, recuos, demolição de Facilities) ou registre o relato da batalha...",
+                                      class: 'commander-log-textarea' %>
+                  <% else %>
+                    <div class="commander-log-readonly">
+                      <%= planet_report&.content.present? ? simple_format(h(planet_report.content)) : "Nenhuma estratégia registrada para #{planet.name}." %>
+                    </div>
+                  <% end %>
+                </div>
               </div>
             </div>
           <% end %>
 
-          <!-- ESTRATÉGIA DO COMANDANTE -->
-          <% if @squad %>
-            <div class="commander-log-card" style="--squad-color: <%= @squad.color.presence || '#38bdf8' %>;">
-              <div class="commander-log-header">
-                <span class="commander-log-title">
-                  ESTRATÉGIA // <strong style="color: <%= @squad.color %>;"><%= @squad.name.upcase %></strong>
+          <!-- RODAPÉ ÚNICO COM BOTÃO SALVAR -->
+          <% if strategy_unlocked %>
+            <div class="commander-log-card" style="--squad-color: <%= @squad.color.presence || '#38bdf8' %>; margin-top: 12px;">
+              <div class="commander-log-footer" style="margin-top: 0;">
+                <span class="commander-log-hint">
+                  Preencha as baixas na tabela apenas caso o combate (Space ou Ground) seja resolvido extra-tabuleiro (XWA/JA). Caso contrário, deixe zerado para a IA resolver automaticamente na passagem de turno.
                 </span>
-                <span class="commander-log-status">
-                  <% if round.combat_simulated? %>
-                    COMBATE SIMULADO
-                  <% elsif @squad.combat_ready? && current_round %>
-                    AGUARDANDO ADVERSÁRIO
-                  <% else %>
-                    <%= my_report&.content.present? ? 'REGISTRADA' : 'PENDENTE' %>
-                  <% end %>
-                </span>
+
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <%= button_tag 'SALVAR',
+                                 type: 'submit',
+                                 title: 'Salva suas estratégias (editáveis até o fim do turno) e eventuais resultados manuais resolvidos extra-tabuleiro (XWA/JA).',
+                                 class: 't-btn t-btn-primary' %>
+                </div>
               </div>
-
-              <% if editable_combat %>
-                <% if @squad.combat_ready? %>
-                  <div class="commander-log-readonly">
-                    <%= my_report&.content.present? ? simple_format(h(my_report.content)) : 'Nenhuma estratégia registrada.' %>
-                  </div>
-                <% else %>
-                  <%= text_area_tag 'battle_report[content]',
-                                    my_report&.content,
-                                    rows: 3,
-                                    maxlength: 1500,
-                                    placeholder: "Defina a estratégia tática do #{ @squad.name } para a simulação da IA (prioridade de alvos, recuos, demolição de Facilities) ou registre o relato da batalha caso tenha sido jogada no XWA ou RPG e preenchida na tabela acima...",
-                                    class: 'commander-log-textarea' %>
-                <% end %>
-
-                <div class="commander-log-footer">
-                  <span class="commander-log-hint">
-                    Confirmações para simular:
-                    <% @human_squads.each do |sq| %>
-                      <strong style="color: <%= sq.color.presence || '#38bdf8' %>; margin-left: 6px; <%= 'opacity: 0.75;' unless sq.combat_ready? %>">
-                        <%= sq.name %> (<%= sq.combat_ready? ? 'OK' : 'Aguardando' %>)
-                      </strong>
-                    <% end %>
-                  </span>
-
-                  <div style="display: flex; gap: 8px; align-items: center;">
-                    <% if @squad.combat_ready? %>
-                      <%= button_tag type: 'submit',
-                                     name: 'commit_action',
-                                     value: 'execute',
-                                     title: 'Clique para cancelar a confirmação e voltar a editar sua estratégia',
-                                     class: 't-btn-waiting' do %>
-                        <svg class="t-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                          <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>
-                        <span>AGUARDANDO</span>
-                      <% end %>
-                    <% else %>
-                      <%= button_tag 'SALVAR ESTRATÉGIA',
-                                     type: 'submit',
-                                     name: 'commit_action',
-                                     value: 'save',
-                                     class: 't-btn t-btn-primary' %>
-                      <%= button_tag type: 'submit',
-                                     name: 'commit_action',
-                                     value: 'execute',
-                                     onclick: "return confirm('Confirmar suas ordens e iniciar a simulação de combate quando todos os comandantes estiverem prontos? Após simulado, não será mais possível alterar.');",
-                                     class: 't-btn-execute' do %>
-                        <svg class="t-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                          <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                        </svg>
-                        <span>SIMULAR</span>
-                      <% end %>
-                    <% end %>
-                  </div>
-                </div>
-              <% else %>
-                <div class="commander-log-readonly">
-                  <%= my_report&.content.present? ? simple_format(h(my_report.content)) : 'Nenhuma estratégia ou relato registrado neste turno.' %>
-                </div>
-              <% end %>
             </div>
           <% end %>
         <% end %>

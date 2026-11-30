@@ -188,35 +188,3 @@
     </div>
   <% end %>
 </div>
-
-<script>
-  (function() {
-    function bindHudConfirmForms() {
-      document.querySelectorAll("form[data-tactical-confirm]").forEach(function(form) {
-        if (form.dataset.confirmBound === "1") return;
-        form.dataset.confirmBound = "1";
-
-        form.addEventListener("submit", function(event) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-
-          if (window.__xwsgSubmitting) {
-            return false;
-          }
-
-          var message = form.getAttribute("data-tactical-confirm");
-          if (window.confirm(message)) {
-            var submitter = event.submitter || form.querySelector('input[type="submit"], button[type="submit"]');
-            if (typeof window.showGlobalLoader === "function") {
-              window.showGlobalLoader(submitter);
-            }
-            HTMLFormElement.prototype.submit.call(form);
-          }
-        }, true);
-      });
-    }
-
-    document.addEventListener("DOMContentLoaded", bindHudConfirmForms);
-    document.addEventListener("turbo:load", bindHudConfirmForms);
-  })();
-</script>
