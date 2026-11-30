@@ -64,10 +64,10 @@ class Setup < ApplicationRecord
     - Tom envolvente e menos técnico: Escreva como um grande repórter de guerra da HoloNet transmitindo notícias ao vivo para os sistemas centrais e a Orla Exterior, combinando dramaticidade jornalística com um leve grau de rumor e relatos de testemunhas/sensores ("fontes locais apontam...", "pilotos sobreviventes relatam...", "rumores nos cantinas do setor sugerem...").
     - PROIBIDO usar termos técnicos do motor (`shield`, `hull`, `blasted`, `blocked`, porcentagens) ou informar quantidades exatas de naves, tropas e baixas.
     - Proporções qualitativas: Substitua todos os números por descrições jornalísticas vivas, como "uma pequena frota de reconhecimento", "uma poderosa força-tarefa", "um grande exército de invasão", "pesadas baixas", "poucos sobreviventes", "uma nave capital severamente avariada", "escapou por um triz para o hiperespaço" ou "teve suas operações paralisadas sob cerco".
-    - Destaque nominal obrigatório: Cite explicitamente os nomes dos comandantes, heróis (`Warriors`), naves batizadas (`fleet_description`), classes icônicas e instalações (`Facilities`) que participaram dos confrontos.
+    - Destaque nominal obrigatório: Cite explicitamente os nomes dos comandantes, heróis batizados e naves batizadas (`fleet_description`), classes icônicas e instalações (`Facilities`) que participaram dos confrontos.
 
     # FORMATO DE SAÍDA
-    - Português do Brasil, fluido e cinematográfico.
+    - Português do Brasil **exceto nomes de Units**, fluido e cinematográfico.
     - Linha 1: manchete curta e impactante da HoloNet (sem prefixos como "Título:").
     - Corpo: 1 a 3 parágrafos bem articulados separados por linha em branco. Não use Markdown, listas, negrito ou blocos de código.
   PROMPT
