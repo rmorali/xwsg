@@ -9,6 +9,7 @@
   z-index: 60;
   width: auto;
   max-width: calc(100vw - 24px);
+  box-sizing: border-box;
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
@@ -16,6 +17,8 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .hud-bar {
@@ -23,6 +26,7 @@
   align-items: center;
   gap: 14px;
   padding: 8px 16px;
+  box-sizing: border-box;
   background: linear-gradient(180deg, rgba(12, 18, 32, 0.92) 0%, rgba(6, 10, 20, 0.88) 100%);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(100, 160, 255, 0.28);
@@ -288,6 +292,8 @@
   align-items: center;
   gap: 8px;
   align-self: flex-start;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 4px 12px;
   background: rgba(6, 10, 20, 0.85);
   border-left: 3px solid var(--squad-color, #38bdf8);
@@ -302,15 +308,166 @@
   color: var(--squad-color, #38bdf8);
   font-weight: 700;
   letter-spacing: 0.5px;
+  flex-shrink: 0;
 }
 
 .hud-ticker-text {
   color: #e2e8f0;
+  word-break: break-word;
 }
 
 @keyframes hud-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.45; }
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE DO HUD (MOBILE & TABLET)
+   ========================================================================== */
+
+@media (max-width: 1180px) {
+  .control_panel {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    width: calc(100vw - 12px);
+    max-width: calc(100vw - 12px);
+  }
+
+  .hud-bar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    width: 100%;
+    clip-path: none;
+    border-radius: 6px;
+  }
+
+  .hud-divider {
+    display: none;
+  }
+
+  .hud-identity {
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .hud-brand-img {
+    width: 58px;
+  }
+
+  .hud-squad-img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .hud-squad-name {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-faction-tag {
+    font-size: 9px;
+    letter-spacing: 0.8px;
+  }
+
+  .hud-telemetry {
+    gap: 6px;
+    flex: 0 1 auto;
+  }
+
+  .hud-stat-box {
+    padding: 3px 7px;
+  }
+
+  .hud-stat-label {
+    font-size: 8px;
+  }
+
+  .hud-turn-number,
+  .hud-credits-value {
+    font-size: 13px;
+  }
+
+  .hud-income-pill {
+    font-size: 9px;
+    padding: 1px 4px;
+  }
+
+  .hud-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 5px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(71, 85, 105, 0.35);
+  }
+
+  .hud-btn {
+    min-width: 54px;
+    padding: 5px 6px;
+    font-size: 8px;
+    gap: 2px;
+  }
+
+  .hud-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .hud-btn-turn {
+    padding: 6px 10px;
+    font-size: 10px;
+    gap: 5px;
+    margin-left: auto;
+  }
+
+  .hud-ticker {
+    width: 100%;
+    font-size: 10px;
+    padding: 4px 8px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hud-brand-img {
+    display: none;
+  }
+
+  .hud-telemetry {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .hud-stat-box {
+    flex: 1 1 0;
+  }
+
+  .hud-actions {
+    justify-content: space-between;
+  }
+
+  .hud-actions > info.tooltip {
+    flex: 1 1 auto;
+  }
+
+  .hud-btn {
+    width: 100%;
+    min-width: 0;
+    padding: 5px 4px;
+  }
+
+  .hud-btn-turn {
+    width: 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
 }
 
 /* ==========================================================================
