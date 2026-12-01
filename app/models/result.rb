@@ -23,7 +23,11 @@ class Result < ApplicationRecord
   end
 
   def movable?
-    true unless hyperdrive.to_i < 1 || in_production? || Route.in_range_for(fleet).empty?
+    return false if in_production?
+    return false if hyperdrive.to_i < 1 && type != 'Warrior'
+    return false if Route.in_range_for(fleet).empty?
+
+    true
   end
 
   def moving?
