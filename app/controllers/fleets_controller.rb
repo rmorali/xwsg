@@ -31,6 +31,7 @@ class FleetsController < ApplicationController
       @quantity = fleet_params[:quantity].to_i
       MoveFleet.new(@fleet, @quantity, @destination).order!
       GroupFleet.new(planet).group!
+      GroupFleet.new(@destination).group! if @destination && @destination != planet
     end
 
     redirect_to_fleet_edit(@fleet, planet: planet, squad: squad, unit_id: unit_id)

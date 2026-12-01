@@ -25,7 +25,7 @@ class Fleet < ApplicationRecord
   end
 
   def armable?
-    armable == true && armament.nil? && !blocked?
+    armable == true && armament.nil? && !blocked? && !in_production?
   end
 
   def upgradable?
@@ -104,7 +104,12 @@ class Fleet < ApplicationRecord
 
   def carriables
     fleets = Fleet.where(planet: planet, squad: squad, destination: nil, carrier: nil)
-    lighter = fleets.select { |fleet| fleet.unit.weight <= available_capacity && fleet.carriable }
+    lighter = fleets.select do |fleet|
+      fleet.carriable &&
+        !fleet.in_production? &&
+        !fleet.blocked? &&
+        fleet.unit.weight <= available_capacity
+    end
     lighter.reject { |fleet| fleet == self }
   end
 
@@ -115,7 +120,7 @@ class Fleet < ApplicationRecord
   end
 
   def destroy_if_empty
-    destroy if quantity == 0
+    destroy if quantity.to_i <= 0
   end
 
   private

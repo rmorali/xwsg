@@ -1,5 +1,6 @@
 class GameLogic
   RECOVERY_RATE = 0.20
+  GROUND_UNIT_TYPES = %w[Trooper Infantry Artillery GroundArmy].freeze
 
   def initialize
     @squads = Squad.all
@@ -15,9 +16,7 @@ class GameLogic
       warp_fleets_for(squad)
       AiFleet.new(squad).act!
     end
-    Planet.all.each do |planet|
-      GroupFleet.new(planet).group!
-    end
+    group_all_planets!
   end
 
   def check_state!
@@ -38,6 +37,8 @@ class GameLogic
 
   def space_combat!
     UpdateFleet.new.move!
+    group_all_planets!
+    disembark_conflicted_planets!
     CreateResult.new.create!
 
     # Se nenhum planeta entrou em conflito após os saltos, pula o combate espacial
@@ -104,12 +105,18 @@ class GameLogic
       squad.credits += SetIncome.new(squad, Planet.first).total
       squad.save
     end
+
     UpdateFleet.new.build!
+    Fleet.where('ready_in < ?', 0).update_all(ready_in: 0)
+    group_all_planets!
+
     ai_squads = Squad.where(ai: true)
     ai_squads.each do |squad|
       AiFleet.new(squad).act!
     end
+
     Fleet.where('ready_in < ?', 0).update_all(ready_in: 0)
+    group_all_planets!
   end
 
   def warp_fleets_for(squad)
@@ -151,6 +158,37 @@ class GameLogic
   end
 
   private
+
+  def disembark_conflicted_planets!
+    Planet.select(&:under_attack?).each do |planet|
+      carrier_ids = planet.fleets.pluck(:id)
+      embarked = Fleet.includes(:unit)
+                      .where(planet_id: planet.id).where.not(carrier_id: nil)
+                      .or(Fleet.includes(:unit).where(carrier_id: carrier_ids))
+
+      to_disembark_ids = embarked.reject { |f| keep_embarked_in_conflict?(f) }.map(&:id)
+      next if to_disembark_ids.empty?
+
+      Fleet.where(id: to_disembark_ids).update_all(planet_id: planet.id, carrier_id: nil)
+      GroupFleet.new(planet).group!
+    end
+  end
+
+  def keep_embarked_in_conflict?(fleet)
+    return true if fleet.in_production?
+
+    unit = fleet.unit
+    return false unless unit
+    return false if unit.type == 'Warrior'
+
+    unit.terrain.to_s.casecmp('ground').zero? || GROUND_UNIT_TYPES.include?(unit.type)
+  end
+
+  def group_all_planets!
+    Planet.find_each do |planet|
+      GroupFleet.new(planet).group!
+    end
+  end
 
   def recover_fleets_integrity!
     Fleet.includes(:unit).find_each do |fleet|

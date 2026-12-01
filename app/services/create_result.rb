@@ -10,8 +10,9 @@ class CreateResult
       description = attack_distance
       description << attack_order
       created_by_fleet_id = {}
+      active_fleets = p.fleets.reload.alive.to_a
 
-      p.fleets.each do |f|
+      active_fleets.each do |f|
         f.update(level: f.level.to_i + 1)
 
         current_shield = f.shield.nil? ? f.unit&.shield : f.shield
@@ -38,7 +39,7 @@ class CreateResult
       end
 
       # Vincula os carriers após todos os Results do planeta terem sido criados
-      p.fleets.each do |f|
+      active_fleets.each do |f|
         next unless f.carrier_id.present?
 
         result = created_by_fleet_id[f.id]
