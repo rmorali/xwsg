@@ -40,29 +40,69 @@ class ApplyResult
 
   def flee!
     unload_carrier
+    fled_qty = [@result.fled.to_i, @fleet.quantity.to_i].min
+    return if fled_qty <= 0
+
     if @result.movable?
       routes = Route.in_range_for(@fleet)
       destination_planet = routes[rand(routes.count)]
-      best_routes = routes.select { |planet| planet.fleets.any? { |fleet| fleet.squad == @fleet.squad } && !planet.under_attack? }
+      best_routes = routes.select do |planet|
+        planet.fleets.any? { |fleet| fleet.squad == @fleet.squad } && !planet.under_attack?
+      end
       destination_planet = best_routes[rand(best_routes.count)] if best_routes.count > 0
     else
       destination_planet = @result.planet
     end
-    fleeing_fleet = @fleet.dup
-    fleeing_fleet.update(quantity: @result.fled, planet: destination_planet)
-    @fleet.update(quantity: [@fleet.quantity.to_i - @result.fled.to_i, 0].max)
+
+    destination_planet ||= @result.planet
+    remaining_qty = [@fleet.quantity.to_i - fled_qty, 0].max
+
+    if remaining_qty.zero?
+      @fleet.update!(
+        planet: destination_planet,
+        carrier_id: nil,
+        destination_id: nil
+      )
+    else
+      @fleet.update!(quantity: remaining_qty)
+      fleeing_fleet = @fleet.dup
+      fleeing_fleet.update!(
+        quantity: fled_qty,
+        planet: destination_planet,
+        carrier_id: nil,
+        destination_id: nil
+      )
+    end
   end
 
   def capture!
     unload_carrier
-    captured_fleet = @fleet.dup
-    captured_fleet.update(
-      quantity: @result.captured,
-      squad: @result.captor,
-      ready_in: 2,
-      blocked: @result.blocked.nil? ? true : @result.blocked
-    )
-    @fleet.update(quantity: [@fleet.quantity.to_i - @result.captured.to_i, 0].max)
+    captured_qty = [@result.captured.to_i, @fleet.quantity.to_i].min
+    return if captured_qty <= 0 || @result.captor.nil?
+
+    remaining_qty = [@fleet.quantity.to_i - captured_qty, 0].max
+    blocked_state = @result.blocked.nil? ? true : @result.blocked
+
+    if remaining_qty.zero?
+      @fleet.update!(
+        squad: @result.captor,
+        ready_in: 2,
+        blocked: blocked_state,
+        carrier_id: nil,
+        destination_id: nil
+      )
+    else
+      @fleet.update!(quantity: remaining_qty)
+      captured_fleet = @fleet.dup
+      captured_fleet.update!(
+        quantity: captured_qty,
+        squad: @result.captor,
+        ready_in: 2,
+        blocked: blocked_state,
+        carrier_id: nil,
+        destination_id: nil
+      )
+    end
   end
 
   def unload_carrier
