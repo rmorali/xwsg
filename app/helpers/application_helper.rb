@@ -134,8 +134,9 @@ module ApplicationHelper
     end
 
     # 6. PERFIL DA UNIDADE E DESCRIÇÃO DA CLASSE
-    if fleet.respond_to?(:description) && fleet.description.present? && !html_combat_log?(fleet)
-      lines << "<div style='margin-top: 6px; padding: 5px 6px; background: rgba(56,189,248,0.08); border-left: 2px solid #38bdf8; border-radius: 2px; color: #f1f5f9; font-size: 10.5px; white-space: normal;'><b>Perfil:</b> #{ERB::Util.html_escape(fleet.description)}</div>"
+    custom_desc = custom_unit_description(fleet)
+    if custom_desc.present?
+      lines << "<div style='margin-top: 6px; padding: 5px 6px; background: rgba(56,189,248,0.08); border-left: 2px solid #38bdf8; border-radius: 2px; color: #f1f5f9; font-size: 10.5px; white-space: normal;'><b>Perfil:</b> #{ERB::Util.html_escape(custom_desc)}</div>"
     end
 
     if unit&.description.present?
@@ -276,8 +277,16 @@ module ApplicationHelper
     end
   end
 
-  def html_combat_log?(fleet)
-    fleet.is_a?(Result) || fleet.description.to_s.include?('<')
+  def custom_unit_description(fleet)
+    raw_desc = if fleet.is_a?(Result)
+                 fleet.try(:fleet)&.description
+               else
+                 fleet.try(:description)
+               end
+
+    return nil if raw_desc.blank? || raw_desc.to_s.include?('<')
+
+    raw_desc.to_s
   end
 
   def unit_type_for(fleet)
@@ -291,8 +300,9 @@ module ApplicationHelper
   def format_unit_label(fleet)
     unit_name = fleet.try(:name) || fleet.try(:unit)&.name || ''
     if non_groupable?(fleet)
-      if fleet.respond_to?(:description) && fleet.description.present? && !html_combat_log?(fleet)
-        unit_title = fleet.description.to_s[/\A\s*([^\s.]+)/, 1]
+      custom_desc = custom_unit_description(fleet)
+      if custom_desc.present?
+        unit_title = custom_desc[/\A\s*([^\s.]+)/, 1]
         return "#{unit_name} '#{unit_title}'" if unit_title.present?
       end
       unit_name.dup
