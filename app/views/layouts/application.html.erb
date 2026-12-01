@@ -144,7 +144,7 @@
     <div id="global-loading-overlay" aria-hidden="true">
       <div class="global-loader-box">
         <div class="global-loader-ring"></div>
-        <span class="global-loader-text">Processando...</span>
+        <span class="global-loader-text">Processando. Aguarde...</span>
       </div>
     </div>
 
@@ -197,10 +197,10 @@
             if (el === activeTrigger) {
               if (el.tagName === "INPUT") {
                 if (!el.dataset.originalValue) el.dataset.originalValue = el.value;
-                el.value = el.dataset.disableWith || "Processando...";
+                el.value = el.dataset.disableWith || "Processando. Aguarde...";
               } else {
                 if (!el.dataset.originalHtml) el.dataset.originalHtml = el.innerHTML;
-                el.textContent = el.dataset.disableWith || "Processando...";
+                el.textContent = el.dataset.disableWith || "Processando. Aguarde...";
               }
             }
 
@@ -290,7 +290,7 @@
           overlay.classList.add("is-visible");
 
           clearTimeout(safetyTimer);
-          safetyTimer = setTimeout(applyHideNow, 45000);
+          safetyTimer = setTimeout(applyHideNow, 120000);
         }
 
         function hideGlobalLoader(delayMs) {
