@@ -5,6 +5,7 @@ module ApplicationHelper
     params << ERB::Util.html_escape(format_unit_label(fleet))
     params << " <span style='color:#facc15;'>[#{fleet.production_status}%]</span>" if fleet.respond_to?(:in_production?) && fleet.in_production?
     params << " <span style='color:#f8fafc;'>+#{ERB::Util.html_escape(fleet.armament.acronym)}</span>" if fleet.respond_to?(:armament) && fleet.armament
+    params << " <span style='color:#f87171; font-weight:700;' title='Unidade bloqueada neste turno'>🔒[BLOQUEADA]</span>" if blocked?(fleet)
     params.html_safe
   end
 
@@ -23,6 +24,7 @@ module ApplicationHelper
     params << unit_icon(fleet)
     params << ERB::Util.html_escape(label)
     params << " <span style='color:#f8fafc;'>+#{ERB::Util.html_escape(fleet.armament.acronym)}</span>" if fleet.respond_to?(:armament) && fleet.armament
+    params << " <span style='color:#f87171; font-weight:700;' title='Unidade bloqueada neste turno'>🔒[BLOQUEADA]</span>" if blocked?(fleet)
     params.html_safe
   end
 
@@ -49,6 +51,10 @@ module ApplicationHelper
 
     if fleet.respond_to?(:in_production?) && fleet.in_production?
       styles << 'border: 1px dashed rgba(250, 204, 21, 0.75); padding: 1px 4px; border-radius: 3px; opacity: 0.85;'
+    end
+
+    if blocked?(fleet)
+      styles << 'border: 1px dashed rgba(248, 113, 113, 0.85); background: rgba(127, 29, 29, 0.28); padding: 1px 4px; border-radius: 3px; opacity: 0.82;'
     end
 
     styles.join(' ')
@@ -119,7 +125,9 @@ module ApplicationHelper
     has_armory = fleet.respond_to?(:armory?) ? fleet.armory? : unit&.armory?
     in_prod = fleet.respond_to?(:in_production?) && fleet.in_production?
     is_builder = fleet.respond_to?(:builder?) && fleet.builder?
+    is_blocked = blocked?(fleet)
 
+    badges << "<div style='color: #f87171;'>🔒 <b>Status:</b> Bloqueada (inativa neste turno)</div>" if is_blocked
     badges << "<div style='color: #facc15;'>⚡ <b>Armamento:</b> #{ERB::Util.html_escape(armament.name)}</div>" if armament
     badges << "<div style='color: #38bdf8;'>📡 <b>Radar:</b> Sensores de Longo Alcance</div>" if has_radar
     badges << "<div style='color: #4ade80;'>✚ <b>Armorial:</b> Reabastece Unidades</div>" if has_armory
@@ -167,6 +175,14 @@ module ApplicationHelper
   end
 
   private
+
+  def blocked?(fleet)
+    if fleet.respond_to?(:blocked?)
+      !!fleet.blocked?
+    else
+      !!fleet.try(:blocked)
+    end
+  end
 
   def unit_icon(fleet)
     svg_inner = case unit_type_for(fleet)

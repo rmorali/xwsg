@@ -1,7 +1,10 @@
 class ApplyResult
+  attr_reader :captured_fleet_ids
+
   def initialize(result)
     @result = result
     @fleet = @result.fleet
+    @captured_fleet_ids = []
   end
 
   def apply!
@@ -34,7 +37,16 @@ class ApplyResult
   end
 
   def blast!
-    unload_carrier if @result.blasted.to_i >= @fleet.quantity.to_i
+    if @result.blasted.to_i >= @fleet.quantity.to_i
+      in_production_cargo, ready_cargo = @fleet.cargo.to_a.partition { |c| fleet_in_production?(c) }
+      in_production_cargo.each do |cargo_fleet|
+        cargo_fleet.update!(quantity: 0, carrier_id: nil)
+      end
+      ready_cargo.each do |cargo_fleet|
+        cargo_fleet.update!(carrier_id: nil)
+      end
+    end
+
     @fleet.update(quantity: [@fleet.quantity.to_i - @result.blasted.to_i, 0].max)
   end
 
@@ -76,32 +88,46 @@ class ApplyResult
   end
 
   def capture!
-    unload_carrier
     captured_qty = [@result.captured.to_i, @fleet.quantity.to_i].min
     return if captured_qty <= 0 || @result.captor.nil?
 
+    in_production_cargo, ready_cargo = @fleet.cargo.to_a.partition { |c| fleet_in_production?(c) }
+    ready_cargo.each { |c| c.update!(carrier_id: nil) }
+
     remaining_qty = [@fleet.quantity.to_i - captured_qty, 0].max
-    blocked_state = @result.blocked.nil? ? true : @result.blocked
 
     if remaining_qty.zero?
       @fleet.update!(
         squad: @result.captor,
-        ready_in: 2,
-        blocked: blocked_state,
+        ready_in: nil,
+        blocked: true,
         carrier_id: nil,
         destination_id: nil
       )
+      target_carrier = @fleet
     else
       @fleet.update!(quantity: remaining_qty)
-      captured_fleet = @fleet.dup
-      captured_fleet.update!(
+      target_carrier = @fleet.dup
+      target_carrier.update!(
         quantity: captured_qty,
         squad: @result.captor,
-        ready_in: 2,
-        blocked: blocked_state,
+        ready_in: nil,
+        blocked: true,
         carrier_id: nil,
         destination_id: nil
       )
+    end
+
+    @captured_fleet_ids << target_carrier.id
+
+    in_production_cargo.each do |cargo_fleet|
+      cargo_fleet.update!(
+        squad: @result.captor,
+        blocked: true,
+        carrier_id: target_carrier.id,
+        destination_id: nil
+      )
+      @captured_fleet_ids << cargo_fleet.id
     end
   end
 
@@ -111,6 +137,14 @@ class ApplyResult
   end
 
   private
+
+  def fleet_in_production?(fleet)
+    if fleet.respond_to?(:in_production?)
+      fleet.in_production?
+    else
+      fleet.ready_in.to_i > 0
+    end
+  end
 
   def non_groupable?
     unit = @result.unit || @fleet&.unit

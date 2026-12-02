@@ -86,13 +86,16 @@ class GameLogic
     results = Result.where(round: @round).includes(:unit, :fleet).to_a
 
     # 3. Aplica baixas, fugas, capturas, danos de shield/hull e novos bloqueios deste turno
+    captured_ids_this_turn = []
     results.each do |result|
-      ApplyResult.new(result).apply!
+      applier = ApplyResult.new(result)
+      applier.apply!
+      captured_ids_this_turn.concat(applier.captured_fleet_ids)
     end
 
-    # 4. Libera bloqueios do turno anterior que não foram renovados neste turno
-    newly_blocked_ids = results.select(&:blocked).map(&:fleet_id).compact
-    ids_to_unblock = previously_blocked_ids - newly_blocked_ids
+    # 4. Libera bloqueios do turno anterior que não foram renovados nem capturados neste turno
+    newly_blocked_ids = results.select(&:blocked).map(&:fleet_id).compact + captured_ids_this_turn
+    ids_to_unblock = previously_blocked_ids - newly_blocked_ids.uniq
     Fleet.where(id: ids_to_unblock).update_all(blocked: false) if ids_to_unblock.any?
 
     # 5. Recuperação gradual de até 20% por turno (apenas unidades não agrupáveis):
