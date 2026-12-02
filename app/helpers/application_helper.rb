@@ -126,8 +126,10 @@ module ApplicationHelper
     in_prod = fleet.respond_to?(:in_production?) && fleet.in_production?
     is_builder = fleet.respond_to?(:builder?) && fleet.builder?
     is_blocked = blocked?(fleet)
+    restricted_jump = restricted_jump?(fleet, unit)
 
     badges << "<div style='color: #f87171;'>🔒 <b>Status:</b> Bloqueada (inativa neste turno)</div>" if is_blocked
+    badges << "<div style='color: #fbbf24;'>🧭 <b>Salto:</b> Apenas sistemas aliados</div>" if restricted_jump
     badges << "<div style='color: #facc15;'>⚡ <b>Armamento:</b> #{ERB::Util.html_escape(armament.name)}</div>" if armament
     badges << "<div style='color: #38bdf8;'>📡 <b>Radar:</b> Sensores de Longo Alcance</div>" if has_radar
     badges << "<div style='color: #4ade80;'>✚ <b>Armorial:</b> Reabastece Unidades</div>" if has_armory
@@ -184,6 +186,16 @@ module ApplicationHelper
     end
   end
 
+  def restricted_jump?(fleet, unit)
+    if fleet.respond_to?(:restricted_to_friendly_planets?)
+      !!fleet.restricted_to_friendly_planets?
+    elsif unit.respond_to?(:restricted_to_friendly_planets?)
+      !!unit.restricted_to_friendly_planets?
+    else
+      false
+    end
+  end
+
   def unit_icon(fleet)
     svg_inner = case unit_type_for(fleet)
                 when 'Facility'
@@ -210,7 +222,7 @@ module ApplicationHelper
     return nil if laser <= 0 && ion <= 0 && ordnance <= 0
 
     parts = []
-    if %w[Warrior Infantry Artillery Trooper GroundArmy].include?(u_type)
+    if %w[Warrior Infantry Artillery Trooper GroundArmy Cavalry Armor].include?(u_type)
       parts << "<span style='color:#f87171;'>⚔ <b>Combate:</b> #{laser}</span>" if laser > 0
       parts << "<span style='color:#38bdf8;'>⚡ <b>Íon:</b> #{ion}</span>" if ion > 0
       parts << "<span style='color:#fbbf24;'>💥 <b>Explosivos:</b> #{ordnance}</span>" if ordnance > 0
@@ -239,7 +251,7 @@ module ApplicationHelper
     command = unit&.try(:command_bonus).to_i
 
     case u_type
-    when 'Fighter'
+    when 'Fighter', 'Interceptor', 'Bomber'
       items << stat_cell('Agilidade', maneuverability)
       items << stat_cell('Velocidade', speed)
       items << stat_cell('Aceleração', acceleration) if acceleration > 0
@@ -267,13 +279,14 @@ module ApplicationHelper
       items << stat_cell('Agilidade', maneuverability)
       items << stat_cell('Moral', "#{morale}%")
       items << stat_cell('Cerco', siege, '#fb923c') if siege > 0
+      items << stat_cell('Hyperdrive', "Classe #{hyperdrive}") if hyperdrive > 0
       items << stat_cell('Peso', "#{weight} tons")
-    when 'Infantry', 'Artillery', 'Trooper', 'GroundArmy'
+    when 'Infantry', 'Artillery', 'Trooper', 'GroundArmy', 'Cavalry', 'Armor'
       items << stat_cell('Moral', "#{morale}%")
       items << stat_cell('Cerco', siege, '#fb923c') if siege > 0
       items << stat_cell('Blindagem', armor)
       items << stat_cell('Peso', "#{weight} tons")
-    when 'Facility'
+    when 'Facility', 'DefenseSystem'
       items << stat_cell('Blindagem', armor) if armor > 0
     end
 
@@ -342,15 +355,21 @@ module ApplicationHelper
     {
       'CapitalShip'    => 'NAVE CAPITAL',
       'Facility'       => 'INSTALAÇÃO',
+      'DefenseSystem'  => 'DEFESA PLANETÁRIA',
       'Warrior'        => 'GUERREIRO',
       'LightTransport' => 'TRANSPORTE LEVE',
       'HeavyTransport' => 'TRANSPORTE PESADO',
+      'Interceptor'    => 'INTERCEPTADOR',
       'Fighter'        => 'CAÇA',
+      'Bomber'         => 'BOMBARDEIRO',
       'Infantry'       => 'INFANTARIA',
+      'Cavalry'        => 'CAVALARIA',
       'Artillery'      => 'ARTILHARIA',
+      'Armor'          => 'BLINDADO',
       'Trooper'        => 'TROPA',
       'GroundArmy'     => 'TROPA TERRESTRE',
-      'Armament'       => 'ARMAMENTO'
+      'Armament'       => 'ARMAMENTO',
+      'Upgrade'        => 'MELHORIA'
     }[type] || type.to_s.upcase
   end
 

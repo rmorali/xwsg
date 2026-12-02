@@ -33,7 +33,7 @@ class GeminiService
   }.freeze
 
   UNIT_STAT_COLUMNS = %w[
-    name acronym type description terrain faction_mask hyperdrive credits
+    name acronym type description terrain faction_mask hyperdrive free_jump credits
     producing_time influence_ratio weight capacity groupable carriable
     armable armory shield hull laser_attack ion_attack ordnance_attack
     maneuverability speed armor_class acceleration morale siege_power

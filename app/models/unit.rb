@@ -33,6 +33,14 @@ class Unit < ApplicationRecord
     type == 'Facility'
   end
 
+  def can_hyperspace?
+    hyperdrive.to_i >= 1
+  end
+
+  def restricted_to_friendly_planets?
+    can_hyperspace? && !free_jump?
+  end
+
   def to_label
     "#{name}: #{credits} - t: #{producing_time}"
   end

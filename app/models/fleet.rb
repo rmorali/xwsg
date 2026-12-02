@@ -14,7 +14,8 @@ class Fleet < ApplicationRecord
   has_many :results
 
   delegate :name, :credits, :type, :influence_ratio, :facility?, :image,
-           :hyperdrive, :groupable, :carriable, :armable, :armory, :producing_time, to: :unit
+           :hyperdrive, :groupable, :carriable, :armable, :armory, :producing_time,
+           :free_jump, :free_jump?, :can_hyperspace?, :restricted_to_friendly_planets?, to: :unit
 
   validate :unique_warrior_per_squad, on: :create
 
@@ -66,9 +67,9 @@ class Fleet < ApplicationRecord
 
   def movable?
     return false if in_production? || blocked? || !carrier.nil?
-    return false if hyperdrive.to_i < 1 && type != 'Warrior'
-    return false if Route.in_range_for(self).empty?
-    true
+    return false unless can_hyperspace?
+
+    Route.in_range_for(self).any?
   end
 
   def in_production?

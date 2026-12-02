@@ -7,11 +7,12 @@ class AiFleet
   PT_ARMED_TYPES  = %w[Bomber LightTransport].freeze
 
   # Proporção alvo da frota espacial (níveis Medium / Hard / Insane)
+  # LightTransport tem peso reduzido por não ser agrupável e atuar como transporte leve de tropas
   BASE_SPACE_RATIOS = {
-    'Fighter'        => 0.35,
-    'Interceptor'    => 0.20,
-    'Bomber'         => 0.15,
-    'LightTransport' => 0.15,
+    'Fighter'        => 0.40,
+    'Interceptor'    => 0.22,
+    'Bomber'         => 0.17,
+    'LightTransport' => 0.06,
     'CapitalShip'    => 0.15
   }.freeze
 
@@ -63,7 +64,7 @@ class AiFleet
     organize_planets!
 
     # 1. PRODUÇÃO NOS ESTALEIROS (FACILITIES PRONTAS)
-    ready_facilities = squad_fleets.select { |f| f.type == 'Facility' && !f.in_production? }
+    ready_facilities = squad_fleets.select { |f| f.type == 'Facility' && !f.in_production? && !f.blocked? }
 
     if ready_facilities.any?
       ordered_facilities = if insane?
@@ -210,9 +211,13 @@ class AiFleet
       budget = buy_unit_type(budget, planet, facility, 'Fighter', max_qty: 2 - local_fighters, intel: intel)
     end
 
-    # Passo B: Garante transporte e guarnição terrestre básica para povoar planetas e apoiar invasões/demolições
+    # Passo B: Garante 1 transporte leve e guarnição terrestre básica para movimentar tropas
     if local_transports.zero? && budget >= 200
-      budget = buy_unit_type(budget, planet, facility, 'LightTransport', max_qty: 1, intel: intel)
+      new_budget = buy_unit_type(budget, planet, facility, 'LightTransport', max_qty: 1, intel: intel)
+      if new_budget < budget
+        budget = new_budget
+        local_transports += 1
+      end
     end
 
     if local_ground < 10 && budget >= 50
@@ -223,16 +228,17 @@ class AiFleet
     4.times do
       break if budget <= 0
 
-      ranked_types = ranked_unit_types_by_deficit(local_capitals, intel)
+      ranked_types = ranked_unit_types_by_deficit(local_capitals, local_transports, intel)
       purchased_in_cycle = false
 
       ranked_types.each do |unit_type|
         next if unit_type == 'CapitalShip' && local_capitals >= 1
+        next if unit_type == 'LightTransport' && local_transports >= 2
 
         max_batch = case unit_type
-                    when 'CapitalShip' then 1
-                    when 'Infantry'    then 10
-                    when 'Artillery'   then 3
+                    when 'CapitalShip', 'LightTransport' then 1
+                    when 'Infantry'                      then 10
+                    when 'Artillery'                     then 3
                     else easy? ? 2 : 3
                     end
 
@@ -240,7 +246,8 @@ class AiFleet
 
         if new_budget < budget
           budget = new_budget
-          local_capitals += 1 if unit_type == 'CapitalShip'
+          local_capitals   += 1 if unit_type == 'CapitalShip'
+          local_transports += 1 if unit_type == 'LightTransport'
           purchased_in_cycle = true
           break
         end
@@ -273,7 +280,7 @@ class AiFleet
     budget
   end
 
-  def ranked_unit_types_by_deficit(local_capitals, intel)
+  def ranked_unit_types_by_deficit(local_capitals, local_transports, intel)
     all_units = squad_fleets.reject { |f| %w[Facility Warrior].include?(f.type) }
     total_qty = all_units.sum(&:quantity).to_f
 
@@ -288,10 +295,10 @@ class AiFleet
       ratios['Fighter']     -= 0.10
     elsif hard? || insane?
       # Hard e Insane focam em poder de fogo ofensivo (Bombers, Fighters, CapitalShips)
-      ratios['Bomber']      += 0.08
-      ratios['Fighter']     += 0.05
-      ratios['Infantry']    -= 0.08
-      ratios['LightTransport'] -= 0.05
+      ratios['Bomber']         += 0.08
+      ratios['Fighter']        += 0.05
+      ratios['Infantry']       -= 0.10
+      ratios['LightTransport'] -= 0.03
     end
 
     if insane? && intel.present?
@@ -315,6 +322,7 @@ class AiFleet
 
     ratios.keys.sort_by do |type|
       next 999 if type == 'CapitalShip' && local_capitals >= 1
+      next 999 if type == 'LightTransport' && local_transports >= 2
 
       current_qty   = all_units.select { |f| f.type == type }.sum(&:quantity)
       current_ratio = current_qty / total_qty
@@ -431,7 +439,7 @@ class AiFleet
     embarked_troops = Fleet.includes(:unit, :carrier)
                            .where(squad: @squad, planet: planet)
                            .where.not(carrier_id: nil)
-                           .select { |f| TROOP_TYPES.include?(f.type) && !f.in_production? }
+                           .select { |f| TROOP_TYPES.include?(f.type) && !f.in_production? && !f.blocked? }
 
     needed = 10 - ground_on_surface
     embarked_troops.each do |cargo|
@@ -455,30 +463,38 @@ class AiFleet
     has_building_facility = has_constructing_facility?(planet)
     garrison, keep_qty = garrison_allocation(planet)
 
-    carriers = Fleet.includes(:unit).where(squad: @squad, planet: planet, carrier_id: nil, destination_id: nil)
-                    .reject { |f| f.type == 'Facility' || f.in_production? }
-                    .select { |f| f.available_capacity > 0 }
-                    .sort_by { |f| TRANSPORT_TYPES.include?(f.type) ? 0 : 1 }
+    all_carriers = Fleet.includes(:unit).where(squad: @squad, planet: planet, carrier_id: nil, destination_id: nil)
+                        .reject { |f| f.type == 'Facility' || f.in_production? || f.blocked? }
+                        .select { |f| f.available_capacity > 0 }
 
-    return if carriers.empty?
+    return if all_carriers.empty?
+
+    light_transports = all_carriers.select { |f| f.type == 'LightTransport' }
+    heavy_carriers   = all_carriers.reject { |f| f.type == 'LightTransport' }
+                                   .sort_by { |f| f.type == 'HeavyTransport' ? 0 : 1 }
 
     local_stationary = Fleet.includes(:unit).where(squad: @squad, planet: planet, carrier_id: nil, destination_id: nil)
-                            .reject { |f| f.in_production? || !f.carriable }
+                            .reject { |f| f.in_production? || f.blocked? || !f.carriable }
 
-    # 1º: Unidades sem hiperdrive
-    no_hd = local_stationary.select { |f| f.hyperdrive.to_i < 1 && !TROOP_TYPES.include?(f.type) }
-    load_cargo_into_carriers(no_hd, carriers, garrison, keep_qty, has_building_facility)
-
-    # 2º: Fighters, Interceptors, Bombers e Warriors
-    mobile_units = local_stationary.select { |f| (FIGHTER_TYPES + ['Warrior']).include?(f.type) }
-    load_cargo_into_carriers(mobile_units, carriers, garrison, keep_qty, has_building_facility)
-
-    # 3º: Tropas terrestres (mantendo guarnição de solo se houver Facility no planeta)
+    # 1º: Tropas terrestres e Warriors vão prioritariamente nos LightTransports (função dedicada de transporte leve)
     has_facility = Fleet.joins(:unit).where(squad: @squad, planet: planet, units: { type: 'Facility' }).exists?
     ground_units = local_stationary.select { |f| TROOP_TYPES.include?(f.type) }
     ground_garrison = has_facility ? ground_units.first : nil
     ground_keep = has_facility ? 10 : 0
-    load_cargo_into_carriers(ground_units, carriers, ground_garrison, ground_keep, false)
+    troop_carriers = light_transports + heavy_carriers
+    load_cargo_into_carriers(ground_units, troop_carriers, ground_garrison, ground_keep, false)
+
+    warriors = local_stationary.select { |f| f.type == 'Warrior' }
+    load_cargo_into_carriers(warriors, troop_carriers, garrison, keep_qty, has_building_facility)
+
+    # 2º: Unidades espaciais sem salto (hyperdrive < 1) vão preferencialmente em CapitalShips/HeavyTransports
+    space_carriers = heavy_carriers + light_transports
+    no_hd = local_stationary.select { |f| !f.can_hyperspace? && !TROOP_TYPES.include?(f.type) && f.type != 'Warrior' }
+    load_cargo_into_carriers(no_hd, space_carriers, garrison, keep_qty, has_building_facility)
+
+    # 3º: Caças (incluindo os sem free_jump) usam os hangares de CapitalShips/HeavyTransports
+    fighters = local_stationary.select { |f| FIGHTER_TYPES.include?(f.type) }
+    load_cargo_into_carriers(fighters, space_carriers, garrison, keep_qty, has_building_facility)
   end
 
   def load_cargo_into_carriers(cargo_list, carriers, garrison, keep_qty, has_building_facility)
@@ -604,6 +620,9 @@ class AiFleet
 
     traveling_orders = []
     movable_fleets.each do |f|
+      # LightTransport sem tropas embarcadas permanece no planeta como transporte de reserva
+      next if f.type == 'LightTransport' && f.cargo.empty?
+
       if garrison && f.id == garrison.id && f.cargo.empty?
         retained = has_building_facility ? [(f.quantity.to_i / 2.0).ceil, keep_qty].max : keep_qty
         send_qty = f.quantity.to_i - retained
@@ -688,8 +707,11 @@ class AiFleet
 
   def choose_destination_for_tf(tf, neighbors, tf_power, intel)
     leader = tf.first[:fleet]
-    valid_neighbors = Route.in_range_for(leader).to_a
-    return nil if valid_neighbors.empty?
+    leader_neighbors = Route.in_range_for(leader).to_a
+    return nil if leader_neighbors.empty?
+
+    shared_neighbors = tf.map { |o| Route.in_range_for(o[:fleet]).to_a }.reduce(:&)
+    valid_neighbors = shared_neighbors.present? ? shared_neighbors : leader_neighbors
 
     options = valid_neighbors.reject { |p| @targeted_planets.include?(p) }
     options = valid_neighbors if options.empty?
@@ -760,7 +782,7 @@ class AiFleet
 
     candidates = Fleet.includes(:unit)
                       .where(squad: @squad, planet: planet, carrier_id: nil, destination_id: nil)
-                      .reject { |f| CRITICAL_ASSETS.include?(f.type) || TROOP_TYPES.include?(f.type) || f.cargo.any? }
+                      .reject { |f| CRITICAL_ASSETS.include?(f.type) || TROOP_TYPES.include?(f.type) || f.cargo.any? || f.blocked? }
 
     return [nil, 0] if candidates.empty?
 

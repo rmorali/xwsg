@@ -11,7 +11,8 @@ class Result < ApplicationRecord
   belongs_to :armament, class_name: 'Unit', foreign_key: 'armament_id', optional: true
 
   delegate :name, :credits, :type, :influence_ratio, :facility?, :image,
-           :hyperdrive, :groupable, :groupable?, :carriable, :armable, :armory, :producing_time, to: :unit
+           :hyperdrive, :groupable, :groupable?, :carriable, :armable, :armory, :producing_time,
+           :free_jump, :free_jump?, :can_hyperspace?, :restricted_to_friendly_planets?, to: :unit
 
   before_validation :sanitize_unmovable_flee
 
@@ -28,10 +29,9 @@ class Result < ApplicationRecord
   def movable?
     return false unless fleet
     return false if in_production?
-    return false if hyperdrive.to_i < 1 && type != 'Warrior'
-    return false if Route.in_range_for(fleet).empty?
+    return false unless can_hyperspace?
 
-    true
+    Route.in_range_for(fleet).any?
   end
 
   def moving?

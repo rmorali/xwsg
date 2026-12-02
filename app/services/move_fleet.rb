@@ -12,6 +12,10 @@ class MoveFleet
       cancel!
       return nil
     end
+
+    return nil unless @fleet.movable?
+    return nil unless Route.in_range_for(@fleet).include?(@destination)
+
     if @quantity < @fleet.quantity
       left_behind = @fleet.dup
       left_behind.quantity = @fleet.quantity - @quantity
@@ -24,12 +28,14 @@ class MoveFleet
   end
 
   def cancel!
+    return nil if @fleet.blocked?
+
     @fleet.update(destination: nil, arrives_in: nil)
     @fleet.cargo.each { |cargo| cargo.update(destination: nil, arrives_in: nil) }
     nil
   end
 
   def arrives_in
-   1
+    1
   end
 end

@@ -21,29 +21,24 @@ class Route < ApplicationRecord
 
   def self.in_range_for(fleet = nil)
     return [] unless fleet
+    return connected_planets(fleet) if fleet.is_a?(Planet)
+    return [] unless fleet.can_hyperspace?
 
-    if fleet.class.name == 'Planet'
-      planets = []
-      routes = Route.where("vector_a = ? or vector_b = ?", fleet, fleet)
-      routes.each do |route|
-        planets << route.vector_a
-        planets << route.vector_b
-      end
-      planets.reject! { |planet| planet == fleet }
-      return planets.uniq
+    planets = connected_planets(fleet.planet)
+    if fleet.restricted_to_friendly_planets?
+      planets.select! { |planet| planet.fleets.any? { |f| f.squad == fleet.squad } }
     end
 
-    return [] if fleet.hyperdrive.to_i < 1 && fleet.type != 'Warrior'
+    planets
+  end
 
-    planets = []
-    routes = Route.where("vector_a = ? or vector_b = ?", fleet.planet, fleet.planet)
-    routes.each do |route|
-      planets << route.vector_a
-      planets << route.vector_b
-    end
-    planets.reject! { |planet| planet == fleet.planet }
-    planets.reject! { |planet| !planet.fleets.any? { |f| f.squad == fleet.squad } } if fleet.type == 'Fighter'
-    planets.uniq
+  def self.connected_planets(origin_planet)
+    return [] unless origin_planet
+
+    Route.where('vector_a = ? OR vector_b = ?', origin_planet, origin_planet)
+         .flat_map { |route| [route.vector_a, route.vector_b] }
+         .uniq
+         .reject { |planet| planet == origin_planet }
   end
 
   def wormhole?
