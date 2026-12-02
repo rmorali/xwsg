@@ -47,14 +47,14 @@ class Setup < ApplicationRecord
     # 5. BALANCEAMENTO TERRESTRE
     - *Infantry & Artillery:* Infantry com "Trooper" (linha) perde em igual escala para Infantry elite (sem "Trooper") e sofre pesadas baixas para Artillery. Artillery devasta aglomerações de Infantry e estruturas, mas é vulnerável em curta distância sem escolta.
     - *Warrior:*
-      - Invasão/Captura: Invade Facilities/CapitalShips *sem transporte* e *captura sozinho* se eliminar todas as defesas Ground internas.
+      - Invasão/Captura Obrigatória: Qualquer Warrior (independentemente de rank ou description) invade Facilities/CapitalShips *sem transporte* e *captura obrigatoriamente* (captured: 1, captor_id, blocked: true) sempre que houver ordem de invasão/captura e todas as defesas Ground internas forem eliminadas/convertidas — mesmo com naves inimigas (Fighters/CapitalShips) intactas em Space.
       - Imunidade: Warriors *NUNCA* são capturados ou convertidos (captured: 0, captor_id: null).
       - Conversão: Warrior com poder de Força/persuasão (force_power > 0, description, armory, ordem) pode converter Infantry/Artillery inimigas (testa force_power/command_bonus/rank vs. morale -> captured > 0, captor_id).
-      - Sabotagem/Combate/Fuga: Sabota/bloqueia (blocked: true ou dano) via force_power, rank, command_bonus, maneuverability, speed, morale, armory. Alta evasão: vence até *~40 Infantry* sofrendo desgaste real. Tenta fugir (fled) automaticamente se shield == 0 e hull crítico, salvo proibição na estratégia.
+      - Sabotagem/Bloqueio/Combate/Fuga: Só aplica apenas blocked: true (sem captura) se a estratégia ordenar expressamente apenas bloquear/sabotar ou se ainda restarem defensores Ground ativos. Em combate (via force_power, rank, command_bonus, maneuverability, speed, morale, armory), alta evasão vence até *~40 Infantry* sofrendo desgaste real. Tenta fugir (fled) automaticamente se shield == 0 e hull crítico, salvo proibição na estratégia.
     - *Sem oposição Ground:* Tropas desembarcadas/ejetadas permanecem livres (captured: 0, captor_id: null), mesmo se perderem o espaço.
 
     # 6. CapitalShip E Facility (CAPTURA, CERCO, DESTRUIÇÃO)
-    - *Captura (captured: 1, captor_id: <id_vencedor>, blocked: true):* Nunca apenas por naves. Exige: (1) LightTransport, HeavyTransport ou CapitalShip sobrevivente abordando com Infantry/Artillery *OU* invasão direta de Warrior; e (2) eliminação/conversão de todas as defesas Ground sem destruir o alvo. Alvo capturado permanece blocked: true no próximo turno.
+    - *Captura (captured: 1, captor_id: <squad_id_vencedor>, blocked: true):* Nunca apenas por naves. Exige: (1) LightTransport, HeavyTransport ou CapitalShip sobrevivente abordando com Infantry/Artillery *OU* invasão direta de qualquer Warrior (sem transporte e independente de rank); e (2) eliminação/conversão de todas as defesas Ground internas sem destruir o alvo. Havendo ordem de captura e zero defensores Ground restantes, a captura é obrigatória (nunca substituir por mero bloqueio), mesmo com frota inimiga intacta em Space. Alvo capturado permanece blocked: true no próximo turno.
     - *Bloqueio por Cerco:* Apenas CapitalShips bloqueiam Facilities/CapitalShips inimigas se ordenado na estratégia -> blocked: true, captured: 0, captor_id: null (mantém dano).
     - *Destruição:* shield + hull == 0 -> blasted: 1, shield: 0, hull: 0.
 
