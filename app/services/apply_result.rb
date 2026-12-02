@@ -9,15 +9,16 @@ class ApplyResult
 
   def apply!
     @result.allow_ai_resolution = true
-    remaining = [@result.quantity.to_i - @result.blasted.to_i - @result.fled.to_i - @result.captured.to_i, 0].max
-    @result.update!(final_quantity: remaining)
+    effective_fled = @result.movable? ? @result.fled.to_i : 0
+    remaining = [@result.quantity.to_i - @result.blasted.to_i - effective_fled - @result.captured.to_i, 0].max
+    @result.update!(fled: effective_fled, final_quantity: remaining)
 
     return unless @fleet
 
     sync_integrity!
     sync_blocked!
     blast! if @result.blasted.to_i > 0
-    flee! if @result.fled.to_i > 0
+    flee! if effective_fled > 0
     capture! if @result.captured.to_i > 0 && @result.captor
   end
 
@@ -51,22 +52,21 @@ class ApplyResult
   end
 
   def flee!
+    return unless @result.movable?
+
     unload_carrier
     fled_qty = [@result.fled.to_i, @fleet.quantity.to_i].min
     return if fled_qty <= 0
 
-    if @result.movable?
-      routes = Route.in_range_for(@fleet)
-      destination_planet = routes[rand(routes.count)]
-      best_routes = routes.select do |planet|
-        planet.fleets.any? { |fleet| fleet.squad == @fleet.squad } && !planet.under_attack?
-      end
-      destination_planet = best_routes[rand(best_routes.count)] if best_routes.count > 0
-    else
-      destination_planet = @result.planet
-    end
+    routes = Route.in_range_for(@fleet)
+    return if routes.empty?
 
-    destination_planet ||= @result.planet
+    destination_planet = routes[rand(routes.count)]
+    best_routes = routes.select do |planet|
+      planet.fleets.any? { |fleet| fleet.squad == @fleet.squad } && !planet.under_attack?
+    end
+    destination_planet = best_routes[rand(best_routes.count)] if best_routes.count > 0
+
     remaining_qty = [@fleet.quantity.to_i - fled_qty, 0].max
 
     if remaining_qty.zero?

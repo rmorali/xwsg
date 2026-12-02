@@ -155,7 +155,9 @@ class GeminiService
   private
 
   def combat_arbiter_system_prompt
-    Setup.current&.effective_combat_prompt || Setup::DEFAULT_COMBAT_SYSTEM_PROMPT
+    base_prompt = Setup.current&.effective_combat_prompt || Setup::DEFAULT_COMBAT_SYSTEM_PROMPT
+    flee_rule = "\n\nREGRA OBRIGATÓRIA DE FUGA: Unidades com `can_flee: false` (sem hyperdrive, em construção ou sem rotas de fuga disponíveis) NÃO PODEM fugir em hipótese alguma. Para essas unidades, defina SEMPRE `fled: 0`; se houver inimigos no setor, elas devem combater até o fim (resultando em destruição `blasted`, captura `captured` ou sobrevivência em combate)."
+    "#{base_prompt}#{flee_rule}"
   end
 
   def narrative_system_prompt
@@ -223,7 +225,7 @@ class GeminiService
       qty = res.quantity.to_i
 
       blasted  = item['blasted'].to_i.clamp(0, qty)
-      fled     = item['fled'].to_i.clamp(0, qty - blasted)
+      fled     = res.movable? ? item['fled'].to_i.clamp(0, qty - blasted) : 0
       captured = item['captured'].to_i.clamp(0, qty - blasted - fled)
 
       captor_id = item['captor_id'].present? ? item['captor_id'].to_i : nil
@@ -338,6 +340,7 @@ class GeminiService
           type: res.unit&.type,
           terrain: normalized_terrain(res.unit),
           groupable: res.unit&.groupable?,
+          can_flee: res.movable?,
           fleet_description: fleet_desc,
           armament: res.armament&.name,
           armament_acronym: res.armament&.acronym,

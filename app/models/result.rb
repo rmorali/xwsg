@@ -13,9 +13,12 @@ class Result < ApplicationRecord
   delegate :name, :credits, :type, :influence_ratio, :facility?, :image,
            :hyperdrive, :groupable, :groupable?, :carriable, :armable, :armory, :producing_time, to: :unit
 
+  before_validation :sanitize_unmovable_flee
+
   validates_numericality_of :blasted, :fled, :captured, :shield, :hull, allow_blank: true
   validate :captor_if_captured
   validate :posted_results
+  validate :movable_if_fled
   validate :round_must_be_active, on: :update
 
   def armory?
@@ -23,6 +26,7 @@ class Result < ApplicationRecord
   end
 
   def movable?
+    return false unless fleet
     return false if in_production?
     return false if hyperdrive.to_i < 1 && type != 'Warrior'
     return false if Route.in_range_for(fleet).empty?
@@ -94,6 +98,11 @@ class Result < ApplicationRecord
     true
   end
 
+  def movable_if_fled
+    return errors.add(:fled, 'unit cannot flee without hyperdrive or valid routes') if fled.to_i > 0 && !movable?
+    true
+  end
+
   def round_must_be_active
     return if allow_ai_resolution
 
@@ -106,4 +115,13 @@ class Result < ApplicationRecord
   end
 
   attr_accessor :allow_ai_resolution
+
+  private
+
+  def sanitize_unmovable_flee
+    return unless allow_ai_resolution
+    return if fled.to_i <= 0 || movable?
+
+    self.fled = 0
+  end
 end
