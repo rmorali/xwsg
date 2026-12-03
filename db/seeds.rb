@@ -600,7 +600,7 @@ end
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Interceptador de alta velocidade (120 MGLT, 50 SBD / 14 RU, 2 lasers + 12 mísseis)'
+    description: 'Interceptador de alta velocidade (120 MGLT, 50 SBD / 14 RU, 2 lasers)'
   },
   {
     name: 'X-Wing', acronym: 'X-W', type: 'Fighter', terrain: 'Space', factions: reb,
@@ -610,17 +610,17 @@ end
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Caça multiuso padrão Rebelde (100 MGLT, 50 SBD / 20 RU, 4 lasers + 6 torpedos)'
+    description: 'Caça multiuso padrão Rebelde (100 MGLT, 50 SBD / 20 RU, 4 lasers)'
   },
   {
     name: 'B-Wing', acronym: 'B-W', type: 'Bomber', terrain: 'Space', factions: reb,
     credits: 125, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 40,
-    laser_attack: 3, ion_attack: 3, ordnance_attack: 4,
+    laser_attack: 3, ion_attack: 3, ordnance_attack: 3,
     speed: 91, acceleration: 14, maneuverability: 65, armor_class: 1, morale: 82,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Caça de assalto pesado (91 MGLT, 100 SBD / 40 RU, lasers + íons + 12 torpedos)'
+    description: 'Caça de assalto pesado (91 MGLT, 100 SBD / 40 RU, lasers + íons + 3 ogivas)'
   },
   {
     name: 'Y-Wing', acronym: 'Y-W', type: 'Bomber', terrain: 'Space', factions: reb,
@@ -630,7 +630,7 @@ end
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Bombardeiro clássico (80 MGLT, 75 SBD / 40 RU, 2 lasers + 2 íons + 8 torpedos)'
+    description: 'Bombardeiro clássico (80 MGLT, 75 SBD / 40 RU, 2 lasers + 2 íons + 2 ogivas)'
   },
   {
     name: 'TIE Fighter', acronym: 'T/F', type: 'Interceptor', terrain: 'Space', factions: emp,
@@ -655,12 +655,12 @@ end
   {
     name: 'TIE Bomber', acronym: 'T/B', type: 'Bomber', terrain: 'Space', factions: emp,
     credits: 45, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 28,
-    laser_attack: 2, ion_attack: 0, ordnance_attack: 2,
+    laser_attack: 2, ion_attack: 0, ordnance_attack: 4,
     speed: 80, acceleration: 14, maneuverability: 62, armor_class: 1, morale: 72,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Bombardeiro padrão Imperial sem escudo/hyperdrive (80 MGLT, 28 RU, 2 lasers + 16 ogivas)'
+    description: 'Bombardeiro padrão Imperial sem escudo/hyperdrive (80 MGLT, 28 RU, 2 lasers + 4 ogivas)'
   },
   {
     name: 'TIE Avenger', acronym: 'T/A', type: 'Interceptor', terrain: 'Space', factions: emp,
@@ -680,7 +680,7 @@ end
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Caça multiuso supremo Imperial (144 MGLT, 100 SBD / 20 RU, lasers + íons + ogivas)'
+    description: 'Caça multiuso supremo Imperial (144 MGLT, 100 SBD / 20 RU, lasers + íons)'
   },
   {
     name: 'Assault Gunboat', acronym: 'GUN', type: 'Bomber', terrain: 'Space', factions: emp,
@@ -690,7 +690,7 @@ end
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Bombardeiro pesado Star Wing (90 MGLT, 100 SBD / 28 RU, lasers + íons + 16 ogivas)'
+    description: 'Bombardeiro pesado Star Wing (90 MGLT, 100 SBD / 28 RU, lasers + íons + 4 ogivas)'
   },
   {
     name: 'Z-95 Headhunter', acronym: 'Z-95', type: 'Interceptor', terrain: 'Space', factions: merc,
@@ -700,7 +700,7 @@ end
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Caça leve ágil com mísseis (100 MGLT, 20 SBD / 14 RU, 2 lasers + 6 mísseis)'
+    description: 'Caça leve ágil (100 MGLT, 20 SBD / 14 RU, 2 lasers)'
   },
   {
     name: 'R-41 Starchaser', acronym: 'R41', type: 'Fighter', terrain: 'Space', factions: merc,
@@ -710,7 +710,7 @@ end
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Caça multiuso corsário (100 MGLT, 30 SBD / 14 RU, 2 lasers + 2 íons + 8 ogivas)'
+    description: 'Caça multiuso corsário (100 MGLT, 30 SBD / 14 RU, 2 lasers + 2 íons)'
   },
   {
     name: 'CloakShape Fighter', acronym: 'CLK', type: 'Fighter', terrain: 'Space', factions: merc,
@@ -720,17 +720,17 @@ end
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Caça resistente da orla exterior (95 MGLT, 40 SBD / 24 RU, 2 lasers + 4 mísseis)'
+    description: 'Caça resistente da orla exterior (95 MGLT, 40 SBD / 24 RU, 2 lasers)'
   },
   {
     name: 'Skipray Blastboat', acronym: 'S/B', type: 'Bomber', terrain: 'Space', factions: merc,
     credits: 125, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 102, hull: 61,
-    laser_attack: 2, ion_attack: 3, ordnance_attack: 4,
+    laser_attack: 2, ion_attack: 3, ordnance_attack: 3,
     speed: 91, acceleration: 16, maneuverability: 64, armor_class: 1, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Canhoneira/bombardeiro pesado (91 MGLT, 102 SBD / 61 RU, lasers + íons + 12 ogivas)'
+    description: 'Canhoneira/bombardeiro pesado (91 MGLT, 102 SBD / 61 RU, lasers + íons + 3 ogivas)'
   },
   {
     name: 'T-Wing', acronym: 'T-W', type: 'Interceptor', terrain: 'Space', factions: mand,
@@ -740,7 +740,7 @@ end
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Interceptador rápido (111 MGLT, 20 SBD / 14 RU, 2 lasers + 8 mísseis)'
+    description: 'Interceptador rápido (111 MGLT, 20 SBD / 14 RU, 2 lasers)'
   },
   {
     name: 'Pursuer', acronym: 'PES', type: 'Fighter', terrain: 'Space', factions: mand,
@@ -750,7 +750,7 @@ end
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Caça pesado MandalMotors Slave II (95 MGLT, 100 SBD / 60 RU, lasers + íon + 8 torpedos)'
+    description: 'Caça pesado MandalMotors Slave II (95 MGLT, 100 SBD / 60 RU, lasers + íon)'
   },
   {
     name: 'Supa Fighter', acronym: 'SUP/F', type: 'Fighter', terrain: 'Space', factions: mand,
@@ -760,7 +760,7 @@ end
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Caça multiuso equilibrado (89 MGLT, 80 SBD / 38 RU, lasers + íon + 8 mísseis)'
+    description: 'Caça multiuso equilibrado (89 MGLT, 80 SBD / 38 RU, lasers + íon)'
   },
   {
     name: 'StarViper', acronym: 'STV', type: 'Fighter', terrain: 'Space', factions: mand,
@@ -770,17 +770,17 @@ end
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Caça de elite MandalMotors (120 MGLT, 100 SBD / 35 RU, 4 lasers duplos + 8 torpedos)'
+    description: 'Caça de elite MandalMotors (120 MGLT, 100 SBD / 35 RU, 4 lasers duplos)'
   },
   {
     name: 'Firespray', acronym: 'FRS', type: 'Bomber', terrain: 'Space', factions: mand,
     credits: 115, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 106, hull: 62,
-    laser_attack: 2, ion_attack: 0, ordnance_attack: 4,
+    laser_attack: 2, ion_attack: 0, ordnance_attack: 3,
     speed: 91, acceleration: 16, maneuverability: 72, armor_class: 1, morale: 85,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Patrulha/bombardeiro pesado (91 MGLT, 106 SBD / 62 RU, lasers + 10 ogivas)'
+    description: 'Patrulha/bombardeiro pesado (91 MGLT, 106 SBD / 62 RU, lasers + 3 ogivas)'
   }
 ].each do |data|
   factions = data.delete(:factions)
