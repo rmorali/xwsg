@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_195300) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -200,6 +200,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
     t.integer "force_power", default: 0, null: false
     t.integer "command_bonus", default: 0, null: false
     t.integer "rank", default: 0, null: false
+    t.boolean "free_jump", default: false, null: false
   end
 
   create_table "users", force: :cascade do |t|

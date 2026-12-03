@@ -6,7 +6,7 @@
 
     <div class="armory-list">
       <% @armables.each do |armable| %>
-        <%= simple_form_for armable, url: url_for(action: 'arm') do |f| %>
+        <%= simple_form_for @fleet, url: url_for(action: 'arm'), namespace: "armable_#{armable.id}" do |f| %>
           <div class="armory-row">
             <span class="armory-unit-name" style="<%= style(armable) %>"><%= show(armable) %></span>
             <%= simple_fields_for :custom do |c| %>

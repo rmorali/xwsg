@@ -20,7 +20,7 @@ class FleetsController < ApplicationController
   end
 
   def move
-    @fleet = Fleet.find(params[:id])
+    @fleet = current_squad.fleets.find(params[:id])
     planet = @fleet.planet
     squad = @fleet.squad
     unit_id = @fleet.unit_id
@@ -40,13 +40,13 @@ class FleetsController < ApplicationController
   end
 
   def embark
-    @carrier = Fleet.find(params[:id])
+    @carrier = current_squad.fleets.find(params[:id])
     planet = @carrier.planet
     squad = @carrier.squad
 
     @carrier.with_lock do
       @carrier.reload
-      @cargo = Fleet.find(cargo_params[:id])
+      @cargo = squad.fleets.where(planet: planet).find(cargo_params[:id])
       @quantity = cargo_params[:quantity].to_i
       ShipFleet.new(@quantity, @cargo, @carrier).embark!
       GroupFleet.new(planet).group!
@@ -58,13 +58,13 @@ class FleetsController < ApplicationController
   end
 
   def disembark
-    @carrier = Fleet.find(params[:id])
+    @carrier = current_squad.fleets.find(params[:id])
     planet = @carrier.planet
     squad = @carrier.squad
 
     @carrier.with_lock do
       @carrier.reload
-      @cargo = Fleet.find(cargo_params[:id])
+      @cargo = @carrier.cargo.find(cargo_params[:id])
       @quantity = cargo_params[:quantity].to_i
       ShipFleet.new(@quantity, @cargo, @carrier).disembark!
       GroupFleet.new(planet).group!
@@ -77,7 +77,7 @@ class FleetsController < ApplicationController
 
   def build
     @squad = current_squad
-    @carrier = Fleet.find(params[:id])
+    @carrier = @squad.fleets.find(params[:id])
     planet = @carrier.planet
 
     @carrier.with_lock do
@@ -98,26 +98,27 @@ class FleetsController < ApplicationController
   end
 
   def arm
-    @fleet = Fleet.find(arm_params[:id])
-    planet = @fleet.planet
-    squad = @fleet.squad
-    unit_id = @fleet.unit_id
+    @armory = current_squad.fleets.find(params[:id])
+    planet = @armory.planet
+    squad = @armory.squad
+    unit_id = @armory.unit_id
 
-    @fleet.with_lock do
-      @fleet.reload
+    @armory.with_lock do
+      @armory.reload
+      @fleet = squad.fleets.where(planet: planet).find(arm_params[:id])
       @quantity = arm_params[:quantity].to_i
       @armament = Unit.find(arm_params[:armament])
       ArmFleet.new(@fleet, @quantity, @armament).arm!
       GroupFleet.new(planet).group!
     end
 
-    redirect_to_fleet_edit(@fleet, planet: planet, squad: squad, unit_id: unit_id)
+    redirect_to_fleet_edit(@armory, planet: planet, squad: squad, unit_id: unit_id)
   rescue ActiveRecord::RecordNotFound
     redirect_to root_path
   end
 
   def upgrade
-    @fleet = Fleet.find(upgrade_params[:id])
+    @fleet = current_squad.fleets.find(upgrade_params[:id])
     SetLevel.new(@fleet).upgrade!
     redirect_to edit_fleet_path(@fleet)
   rescue ActiveRecord::RecordNotFound
@@ -125,7 +126,7 @@ class FleetsController < ApplicationController
   end
 
   def update
-    @fleet = Fleet.find(params[:id])
+    @fleet = current_squad.fleets.find(params[:id])
     @fleet.update(description_params) if @fleet.describable?
     redirect_to edit_fleet_path(@fleet)
   rescue ActiveRecord::RecordNotFound
@@ -165,11 +166,11 @@ class FleetsController < ApplicationController
   end
 
   def arm_params
-    params.require(:custom).permit!
+    params.require(:custom).permit(:id, :quantity, :armament)
   end
 
   def upgrade_params
-    params.require(:custom).permit!
+    params.require(:custom).permit(:id)
   end
 
   def fleet_params
@@ -181,7 +182,7 @@ class FleetsController < ApplicationController
   end
 
   def build_params
-    params.require(:fleet).permit(:id, :quantity, :unit)
+    params.require(:fleet).permit(:quantity, :unit)
   end
 
   def description_params

@@ -56,7 +56,7 @@
           <%= simple_form_for @fleet, url: url_for(action: 'move') do |f| %>
             <div class="terminal-form-row">
               <div class="terminal-field-sm">
-                <%= f.input :quantity, collection: 0..@fleet.quantity, label: false, input_html: { class: 't-select' } %>
+                <%= f.input :quantity, collection: 1..@fleet.quantity, label: false, input_html: { class: 't-select' } %>
               </div>
               <div class="terminal-field-grow">
                 <%= f.input :destination, collection: @destinations, label: false, prompt: 'Selecione o destino...', input_html: { class: 't-select' } %>
@@ -93,7 +93,7 @@
     <%#= render partial: 'upgrade', object: @fleet %>
   <%# end %>
 
-  <% if @fleet.armory? %>
+  <% if @fleet.armory? && @round.strategy? %>
     <%= render partial: 'armory', object: @fleet %>
   <% end %>
 

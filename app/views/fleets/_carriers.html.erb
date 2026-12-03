@@ -1,4 +1,4 @@
-<% used = @fleet.capacity - @fleet.available_capacity %>
+<% used = @fleet.used_capacity %>
 <% pct = @fleet.capacity > 0 ? ((used.to_f / @fleet.capacity) * 100).round : 0 %>
 
 <div class="terminal-card">
@@ -17,7 +17,7 @@
       <div class="hangar-col-title">EMBARCADOS NO HANGAR</div>
       <% if @fleet.cargo.any? %>
         <% @fleet.cargo.each do |cargo_fleet| %>
-          <%= simple_form_for @fleet, url: url_for(action: 'disembark') do |f| %>
+          <%= simple_form_for @fleet, url: url_for(action: 'disembark'), namespace: "disembark_#{cargo_fleet.id}" do |f| %>
             <div class="hangar-item-row">
               <span class="hangar-unit-name" style="<%= style(cargo_fleet) %>"><%= show(cargo_fleet) %></span>
               <% if @round.strategy? %>
@@ -42,7 +42,7 @@
       <div class="hangar-col-title">DISPONÍVEIS EM ÓRBITA</div>
       <% if @carriables.any? && @round.strategy? %>
         <% @carriables.each do |avail_fleet| %>
-          <%= simple_form_for @fleet, url: url_for(action: 'embark') do |f| %>
+          <%= simple_form_for @fleet, url: url_for(action: 'embark'), namespace: "embark_#{avail_fleet.id}" do |f| %>
             <div class="hangar-item-row">
               <span class="hangar-unit-name" style="<%= style(avail_fleet) %>"><%= show(avail_fleet) %></span>
               <div class="hangar-item-controls">
