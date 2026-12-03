@@ -1,2 +1,11 @@
-// Place all the behaviors and hooks related to the matching controller here.
-// All this logic will automatically be available in application.js.
+function initPlanetCombatsView() {
+  const planetTerminal = document.querySelector(".planet-combats-terminal");
+  if (!planetTerminal) return;
+
+  if (planetTerminal.dataset.pageTitle) {
+    document.title = planetTerminal.dataset.pageTitle;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", initPlanetCombatsView);
+document.addEventListener("turbo:load", initPlanetCombatsView);

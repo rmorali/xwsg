@@ -19,3 +19,5 @@
 //= require squad
 //= require unit
 //= require fleet
+//= require result
+//= require setup

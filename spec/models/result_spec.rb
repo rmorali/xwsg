@@ -96,6 +96,17 @@ RSpec.describe Result, type: :model do
         expect(result.update(blasted: 2)).to be true
       end
 
+      it 'prevents manual updates when manual_combats_enabled is false in setup unless allow_ai_resolution is true' do
+        create(:setup, manual_combats_enabled: false)
+        result = create(:result, round: active_round, quantity: 5, blasted: 0)
+
+        expect(result.update(blasted: 2)).to be false
+        expect(result.errors[:round]).to include('is closed or already simulated and cannot be modified')
+
+        result.allow_ai_resolution = true
+        expect(result.update(blasted: 2)).to be true
+      end
+
       it 'prevents updates when the result belongs to a past round' do
         result = create(:result, round: past_round, quantity: 5, blasted: 0)
         expect(result.update(blasted: 2)).to be false

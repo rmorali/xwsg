@@ -144,6 +144,9 @@ module ApplicationHelper
   end
 
   def show_result(fleet)
+    setup = Setup.current
+    return '' unless setup.nil? || setup.manual_combats_enabled?
+
     info = +''
     if fleet.class.name == 'Result'
       if fleet.round != @round

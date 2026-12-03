@@ -107,7 +107,9 @@ class Result < ApplicationRecord
     return if allow_ai_resolution
 
     current_round = Round.current
-    if round == current_round && current_round&.space_combat? && !current_round.combat_simulated?
+    manual_allowed = Setup.current.nil? || Setup.current.manual_combats_enabled?
+
+    if round == current_round && current_round&.space_combat? && !current_round.combat_simulated? && manual_allowed
       return
     end
 

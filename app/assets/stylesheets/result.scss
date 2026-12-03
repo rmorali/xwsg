@@ -13,6 +13,213 @@
 }
 
 /* ==========================================================================
+   HEADER, BADGES DE MODO E FLASH MESSAGES
+   ========================================================================== */
+
+.combat-header-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.combat-mode-pill {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  text-transform: uppercase;
+
+  &--external {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.5);
+    color: #34d399;
+  }
+
+  &--auto {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+  }
+}
+
+.combat-flash {
+  margin-bottom: 12px;
+
+  &--alert {
+    --squad-color: #ef4444;
+    color: #fca5a5;
+  }
+
+  &--notice {
+    --squad-color: #22c55e;
+    color: #86efac;
+  }
+}
+
+.combat-empty-state {
+  --squad-color: #64748b;
+  color: #94a3b8;
+}
+
+/* ==========================================================================
+   CARTÃO DE PLANETA E TABELA TÁTICA DE COMBATE
+   ========================================================================== */
+
+.combat-planet-card--wrap {
+  flex-wrap: wrap;
+}
+
+.combat-planet-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+
+  span {
+    font-family: 'Consolas', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #94a3b8;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(71, 85, 105, 0.45);
+    border-radius: 3px;
+    padding: 2px 6px;
+  }
+}
+
+.tactical-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.combat-unit-row {
+  transition: background-color 0.15s ease;
+
+  &--blocked {
+    background: rgba(245, 158, 11, 0.06);
+  }
+
+  &--invalid {
+    background: rgba(239, 68, 68, 0.16) !important;
+  }
+}
+
+.combat-unit-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.combat-squad-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px currentColor;
+}
+
+.combat-qty-input {
+  width: 48px !important;
+  text-align: center;
+  -moz-appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+.combat-input--locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: rgba(15, 23, 42, 0.4) !important;
+}
+
+.combat-captor-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.combat-captor-select {
+  width: 100%;
+  min-width: 115px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+
+  &--inactive {
+    opacity: 0.55;
+  }
+
+  &--missing {
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    opacity: 1;
+  }
+}
+
+.combat-row-survivors {
+  flex-shrink: 0;
+  font-family: 'Consolas', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  border-radius: 3px;
+  padding: 2px 5px;
+
+  &--zero {
+    color: #94a3b8;
+    background: rgba(71, 85, 105, 0.2);
+    border-color: rgba(71, 85, 105, 0.4);
+  }
+
+  &--invalid {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.55);
+  }
+}
+
+.combat-status-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.combat-status-badge {
+  font-family: 'Consolas', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.4px;
+
+  &--captured {
+    background: rgba(168, 85, 247, 0.18);
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    color: #e9d5ff;
+  }
+
+  &--blocked {
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    color: #fde68a;
+  }
+}
+
+.combat-status-muted {
+  font-size: 11px;
+  color: #64748b;
+}
+
+/* ==========================================================================
    DIÁRIO DE BORDO / ESTRATÉGIA DO COMANDANTE (RELATO INDIVIDUAL POR TURNO)
    ========================================================================== */
 
@@ -24,15 +231,37 @@
   border-left: 3px solid var(--squad-color, #38bdf8);
   border-radius: 4px;
   box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.08);
+
+  &--planet {
+    margin-top: 12px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  &--footer {
+    margin-top: 12px;
+  }
 }
 
 .commander-log-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 8px;
   font-family: 'Consolas', 'Courier New', monospace;
   font-size: 11px;
+}
+
+.commander-log-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.commander-char-counter {
+  font-size: 10px;
+  color: #64748b;
 }
 
 .commander-log-title {
@@ -96,12 +325,36 @@
   justify-content: space-between;
   gap: 10px;
   margin-top: 8px;
+
+  &--flush {
+    margin-top: 0;
+    flex-wrap: wrap;
+  }
 }
 
 .commander-log-hint {
   font-family: 'Consolas', monospace;
   font-size: 10px;
   color: #64748b;
+  flex: 1 1 320px;
+}
+
+.commander-log-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-left: auto;
+}
+
+.combat-validation-alert {
+  font-family: 'Consolas', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fca5a5;
+  background: rgba(220, 38, 38, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  border-radius: 3px;
+  padding: 4px 8px;
 }
 
 /* Botões Táticos de Ação do Combate (EXECUTAR COMBATE e AGUARDANDO) */

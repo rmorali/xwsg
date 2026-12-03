@@ -4,6 +4,7 @@ class ResultsController < ApplicationController
     @enemies = Squad.all
     @round = Round.current
     @rounds = Round.results_for(@squad)
+    @manual_combats_enabled = manual_combats_enabled?
     @my_reports = BattleReport.where(squad: @squad, round: @rounds)
                               .index_by { |r| [r.round_id, r.planet_id] }
   end
@@ -11,6 +12,7 @@ class ResultsController < ApplicationController
   def create
     @round = Round.current
     @squad = resolve_squad
+    @manual_combats_enabled = manual_combats_enabled?
 
     return redirect_back(fallback_location: results_path, alert: 'Esquadrão não identificado.') unless @squad
 
@@ -19,19 +21,25 @@ class ResultsController < ApplicationController
     end
 
     ActiveRecord::Base.transaction do
-      if params[:results].present? && @round.space_combat? && !@round.combat_simulated?
+      if @manual_combats_enabled && params[:results].present? && @round.space_combat? && !@round.combat_simulated?
         save_combat_results
       end
 
       save_battle_strategy if params[:battle_reports].present?
     end
 
-    redirect_back(fallback_location: results_path, notice: 'Estratégias e resultados salvos com sucesso.')
+    notice_msg = @manual_combats_enabled ? 'Estratégias e resultados salvos com sucesso.' : 'Estratégia tática salva com sucesso.'
+    redirect_back(fallback_location: results_path, notice: notice_msg)
   rescue ActiveRecord::RecordInvalid => e
     redirect_back(fallback_location: results_path, alert: e.record.errors.full_messages.to_sentence)
   end
 
   private
+
+  def manual_combats_enabled?
+    setup = Setup.current
+    setup.nil? ? true : setup.manual_combats_enabled?
+  end
 
   def resolve_squad
     current_squad || Squad.find_by(id: params[:squad_id]) || current_user&.squad
