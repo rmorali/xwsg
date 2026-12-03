@@ -1,3 +1,0 @@
-class SimulateCombat
-
-end

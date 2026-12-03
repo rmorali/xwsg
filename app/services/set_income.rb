@@ -6,29 +6,27 @@ class SetIncome
   end
 
   def current
-    return unless @planet.fleets.any? { |f| f.squad == @squad }
-    influence_for_domination = @setup.minimum_fleet_for_dominate
-    total_influence = 0
+    return 0 if @squad.nil? || @planet.nil?
+    return 0 unless @planet.fleets.any? { |f| f.squad == @squad }
+
+    influence_for_domination = @setup&.minimum_fleet_for_dominate.to_i
+    return 0 if influence_for_domination <= 0
+
     squad_influence = 0
-    enemies_influence = 0
-    @planet.fleets_influence.each do |f|
-      total_influence += f[1]
-      squad_influence += f[1] if f[0] == @squad
-      enemies_influence += f[1] if f[0] != @squad
-    end  
-    squad_influence = influence_for_domination if squad_influence > influence_for_domination
-    enemies_influence = influence_for_domination if enemies_influence > influence_for_domination
+    @planet.fleets_influence.each do |fleet_squad, influence|
+      squad_influence += influence if fleet_squad == @squad
+    end
+
+    squad_influence = [squad_influence, influence_for_domination].min
     squad_ratio = squad_influence.to_f / influence_for_domination
-    income = 0
-    income = squad_ratio.to_f * @planet.income 
-    income.to_i
+    (squad_ratio * @planet.income.to_i).to_i
   end
 
   def total
-    income = 0
-    Planet.seen_by(@squad).each do |p|
-      income += SetIncome.new(@squad, p).current
+    return 0 if @squad.nil?
+
+    Planet.seen_by(@squad).sum do |planet|
+      SetIncome.new(@squad, planet).current
     end
-    income
   end
 end

@@ -1,15 +1,25 @@
 class ShipFleet
   def initialize(quantity, cargo, carrier)
-    @quantity = quantity
+    @quantity = quantity.to_i
     @cargo = cargo
     @carrier = carrier
   end
 
   def embark!
-    if @cargo.weight > @carrier.available_capacity
-      @quantity = (@carrier.available_capacity / @cargo.unit.weight).round
+    return nil if @cargo.nil? || @carrier.nil? || @quantity < 1
+
+    unit_weight = @cargo.unit&.weight.to_i
+    @quantity = [@quantity, @cargo.quantity.to_i].min
+
+    if unit_weight > 0
+      requested_weight = unit_weight * @quantity
+      if requested_weight > @carrier.available_capacity
+        @quantity = (@carrier.available_capacity / unit_weight).floor
+      end
     end
-    return nil if @quantity < 1 || @cargo.nil? || @carrier.nil?
+
+    return nil if @quantity < 1
+
     if @cargo.quantity == @quantity
       @cargo.update(carrier: @carrier, destination: @carrier.destination, arrives_in: @carrier.arrives_in)
     else
@@ -21,7 +31,11 @@ class ShipFleet
   end
 
   def disembark!
-    return nil if @quantity < 1 || @cargo.nil? || @carrier.nil?
+    return nil if @cargo.nil? || @carrier.nil? || @quantity < 1
+    return nil unless @cargo.carrier_id == @carrier.id
+
+    @quantity = [@quantity, @cargo.quantity.to_i].min
+
     if @cargo.quantity == @quantity
       @cargo.update(carrier: nil, destination: nil, arrives_in: nil)
     else
