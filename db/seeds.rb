@@ -613,7 +613,7 @@ end
     description: 'Caça multiuso padrão Rebelde (100 MGLT, 50 SBD / 20 RU, 4 lasers + 6 torpedos)'
   },
   {
-    name: 'B-Wing', acronym: 'B-W', type: 'Fighter', terrain: 'Space', factions: reb,
+    name: 'B-Wing', acronym: 'B-W', type: 'Bomber', terrain: 'Space', factions: reb,
     credits: 125, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 40,
     laser_attack: 3, ion_attack: 3, ordnance_attack: 4,
     speed: 91, acceleration: 14, maneuverability: 65, armor_class: 1, morale: 82,
