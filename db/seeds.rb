@@ -495,7 +495,7 @@ end
 [
   {
     name: 'Escort Transport', acronym: 'ETR', type: 'LightTransport', terrain: 'Space', factions: reb,
-    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 250, hull: 114,
+    credits: 300, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 250, hull: 114,
     laser_attack: 6, ion_attack: 2, ordnance_attack: 0,
     speed: 60, acceleration: 8, maneuverability: 42, armor_class: 2, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -505,7 +505,7 @@ end
   },
   {
     name: 'YT-1300', acronym: 'CORT', type: 'LightTransport', terrain: 'Space', factions: reb,
-    credits: 130, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 120, hull: 76,
+    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 120, hull: 76,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 0,
     speed: 88, acceleration: 7, maneuverability: 64, armor_class: 2, morale: 70,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -515,7 +515,7 @@ end
   },
   {
     name: 'Stormtrooper Transp', acronym: 'TRN', type: 'LightTransport', terrain: 'Space', factions: emp,
-    credits: 145, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 160, hull: 114,
+    credits: 220, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 160, hull: 114,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 56, acceleration: 7, maneuverability: 40, armor_class: 2, morale: 74,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -525,7 +525,7 @@ end
   },
   {
     name: 'Assault Transport', acronym: 'ATR', type: 'LightTransport', terrain: 'Space', factions: emp,
-    credits: 185, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 142,
+    credits: 280, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 142,
     laser_attack: 4, ion_attack: 2, ordnance_attack: 0,
     speed: 67, acceleration: 7, maneuverability: 52, armor_class: 2, morale: 76,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -535,7 +535,7 @@ end
   },
   {
     name: 'System Patrol Craft', acronym: 'SPC', type: 'LightTransport', terrain: 'Space', factions: emp,
-    credits: 250, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 400, hull: 285,
+    credits: 375, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 400, hull: 285,
     laser_attack: 7, ion_attack: 0, ordnance_attack: 0,
     speed: 78, acceleration: 13, maneuverability: 52, armor_class: 2, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -545,7 +545,7 @@ end
   },
   {
     name: 'YT-2000', acronym: 'OTANA', type: 'LightTransport', terrain: 'Space', factions: merc,
-    credits: 215, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 320, hull: 114,
+    credits: 320, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 320, hull: 114,
     laser_attack: 4, ion_attack: 2, ordnance_attack: 0,
     speed: 96, acceleration: 11, maneuverability: 69, armor_class: 2, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -555,7 +555,7 @@ end
   },
   {
     name: 'Muurian Transport', acronym: 'MUTR', type: 'LightTransport', terrain: 'Space', factions: merc,
-    credits: 150, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 114,
+    credits: 220, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 114,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 56, acceleration: 7, maneuverability: 40, armor_class: 2, morale: 68,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -565,7 +565,7 @@ end
   },
   {
     name: 'Escort Shuttle', acronym: 'E/S', type: 'LightTransport', terrain: 'Space', factions: mand,
-    credits: 135, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 120, hull: 85,
+    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 120, hull: 85,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 72, acceleration: 9, maneuverability: 52, armor_class: 2, morale: 74,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -575,7 +575,7 @@ end
   },
   {
     name: 'YT-2400', acronym: 'OUT', type: 'LightTransport', terrain: 'Space', factions: mand,
-    credits: 185, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 250, hull: 100,
+    credits: 280, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 250, hull: 100,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 102, acceleration: 13, maneuverability: 73, armor_class: 2, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
