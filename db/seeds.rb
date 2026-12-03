@@ -911,7 +911,7 @@ end
     description: 'Aprendiz (Rank 1): Executor Sith (-12 moral aos inimigos); caçador de tropas em solo'
   },
   {
-    name: 'Force Master', acronym: 'DKMS', type: 'Warrior', terrain: 'Ground', factions: merc,
+    name: 'Dark Master', acronym: 'DKMS', type: 'Warrior', terrain: 'Ground', factions: merc,
     credits: 270, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 600,
     laser_attack: 23, ion_attack: 0, ordnance_attack: 2,
     speed: 62, acceleration: 15, maneuverability: 90, armor_class: 1, morale: 96,
@@ -921,14 +921,14 @@ end
     description: 'Mestre (Rank 2): Mestre Sombrio; especialista em sabotagem de naves/instalações e Força'
   },
   {
-    name: 'Force Adept', acronym: 'FADP', type: 'Warrior', terrain: 'Ground', factions: merc,
+    name: 'Dark Knight', acronym: 'DKKN', type: 'Warrior', terrain: 'Ground', factions: merc,
     credits: 180, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 480,
     laser_attack: 17, ion_attack: 0, ordnance_attack: 2,
     speed: 60, acceleration: 15, maneuverability: 86, armor_class: 1, morale: 88,
     siege_power: 6, force_power: 58, command_bonus: 8, rank: 1,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
-    description: 'Aprendiz (Rank 1): Adepto da Força; infiltração furtiva e bloqueio de instalações'
+    description: 'Aprendiz (Rank 1): Cavaleiro Sombrio; infiltração furtiva e bloqueio de instalações'
   },
   {
     name: 'Mandalor Assassin', acronym: 'MDAS', type: 'Warrior', terrain: 'Ground', factions: mand,
