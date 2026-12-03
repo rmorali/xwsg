@@ -496,7 +496,7 @@ end
   {
     name: 'Escort Transport', acronym: 'ETR', type: 'LightTransport', terrain: 'Space', factions: reb,
     credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 250, hull: 114,
-    laser_attack: 6, ion_attack: 2, ordnance_attack: 12,
+    laser_attack: 6, ion_attack: 2, ordnance_attack: 0,
     speed: 60, acceleration: 8, maneuverability: 42, armor_class: 2, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 20, capacity: 60, influence_ratio: 1,
@@ -506,7 +506,7 @@ end
   {
     name: 'YT-1300', acronym: 'CORT', type: 'LightTransport', terrain: 'Space', factions: reb,
     credits: 130, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 120, hull: 76,
-    laser_attack: 2, ion_attack: 0, ordnance_attack: 8,
+    laser_attack: 2, ion_attack: 0, ordnance_attack: 0,
     speed: 88, acceleration: 7, maneuverability: 64, armor_class: 2, morale: 70,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
@@ -516,7 +516,7 @@ end
   {
     name: 'Stormtrooper Transp', acronym: 'TRN', type: 'LightTransport', terrain: 'Space', factions: emp,
     credits: 145, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 160, hull: 114,
-    laser_attack: 4, ion_attack: 0, ordnance_attack: 8,
+    laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 56, acceleration: 7, maneuverability: 40, armor_class: 2, morale: 74,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 15, capacity: 50, influence_ratio: 1,
@@ -526,7 +526,7 @@ end
   {
     name: 'Assault Transport', acronym: 'ATR', type: 'LightTransport', terrain: 'Space', factions: emp,
     credits: 185, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 142,
-    laser_attack: 4, ion_attack: 2, ordnance_attack: 10,
+    laser_attack: 4, ion_attack: 2, ordnance_attack: 0,
     speed: 67, acceleration: 7, maneuverability: 52, armor_class: 2, morale: 76,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
@@ -536,7 +536,7 @@ end
   {
     name: 'System Patrol Craft', acronym: 'SPC', type: 'LightTransport', terrain: 'Space', factions: emp,
     credits: 250, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 400, hull: 285,
-    laser_attack: 7, ion_attack: 0, ordnance_attack: 8,
+    laser_attack: 7, ion_attack: 0, ordnance_attack: 0,
     speed: 78, acceleration: 13, maneuverability: 52, armor_class: 2, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
@@ -546,7 +546,7 @@ end
   {
     name: 'YT-2000', acronym: 'OTANA', type: 'LightTransport', terrain: 'Space', factions: merc,
     credits: 215, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 320, hull: 114,
-    laser_attack: 4, ion_attack: 2, ordnance_attack: 16,
+    laser_attack: 4, ion_attack: 2, ordnance_attack: 0,
     speed: 96, acceleration: 11, maneuverability: 69, armor_class: 2, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
@@ -556,7 +556,7 @@ end
   {
     name: 'Muurian Transport', acronym: 'MUTR', type: 'LightTransport', terrain: 'Space', factions: merc,
     credits: 150, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 114,
-    laser_attack: 4, ion_attack: 0, ordnance_attack: 8,
+    laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 56, acceleration: 7, maneuverability: 40, armor_class: 2, morale: 68,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 15, capacity: 50, influence_ratio: 1,
@@ -566,7 +566,7 @@ end
   {
     name: 'Escort Shuttle', acronym: 'E/S', type: 'LightTransport', terrain: 'Space', factions: mand,
     credits: 135, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 120, hull: 85,
-    laser_attack: 4, ion_attack: 0, ordnance_attack: 8,
+    laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 72, acceleration: 9, maneuverability: 52, armor_class: 2, morale: 74,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
@@ -576,7 +576,7 @@ end
   {
     name: 'YT-2400', acronym: 'OUT', type: 'LightTransport', terrain: 'Space', factions: mand,
     credits: 185, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 250, hull: 100,
-    laser_attack: 4, ion_attack: 0, ordnance_attack: 12,
+    laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 102, acceleration: 13, maneuverability: 73, armor_class: 2, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
@@ -595,7 +595,7 @@ end
   {
     name: 'A-Wing', acronym: 'A-W', type: 'Interceptor', terrain: 'Space', factions: reb,
     credits: 90, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 50, hull: 14,
-    laser_attack: 2, ion_attack: 0, ordnance_attack: 12,
+    laser_attack: 2, ion_attack: 0, ordnance_attack: 0,
     speed: 120, acceleration: 21, maneuverability: 96, armor_class: 1, morale: 80,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -605,7 +605,7 @@ end
   {
     name: 'X-Wing', acronym: 'X-W', type: 'Fighter', terrain: 'Space', factions: reb,
     credits: 85, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 50, hull: 20,
-    laser_attack: 4, ion_attack: 0, ordnance_attack: 6,
+    laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 100, acceleration: 16, maneuverability: 75, armor_class: 1, morale: 80,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -615,7 +615,7 @@ end
   {
     name: 'B-Wing', acronym: 'B-W', type: 'Fighter', terrain: 'Space', factions: reb,
     credits: 125, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 40,
-    laser_attack: 3, ion_attack: 3, ordnance_attack: 12,
+    laser_attack: 3, ion_attack: 3, ordnance_attack: 4,
     speed: 91, acceleration: 14, maneuverability: 65, armor_class: 1, morale: 82,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -625,7 +625,7 @@ end
   {
     name: 'Y-Wing', acronym: 'Y-W', type: 'Bomber', terrain: 'Space', factions: reb,
     credits: 90, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 75, hull: 40,
-    laser_attack: 2, ion_attack: 2, ordnance_attack: 8,
+    laser_attack: 2, ion_attack: 2, ordnance_attack: 2,
     speed: 80, acceleration: 11, maneuverability: 59, armor_class: 1, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -655,7 +655,7 @@ end
   {
     name: 'TIE Bomber', acronym: 'T/B', type: 'Bomber', terrain: 'Space', factions: emp,
     credits: 45, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 28,
-    laser_attack: 2, ion_attack: 0, ordnance_attack: 16,
+    laser_attack: 2, ion_attack: 0, ordnance_attack: 2,
     speed: 80, acceleration: 14, maneuverability: 62, armor_class: 1, morale: 72,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -665,7 +665,7 @@ end
   {
     name: 'TIE Avenger', acronym: 'T/A', type: 'Interceptor', terrain: 'Space', factions: emp,
     credits: 100, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 40, hull: 14,
-    laser_attack: 4, ion_attack: 0, ordnance_attack: 8,
+    laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 133, acceleration: 16, maneuverability: 104, armor_class: 1, morale: 85,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -675,7 +675,7 @@ end
   {
     name: 'TIE Defender', acronym: 'T/D', type: 'Fighter', terrain: 'Space', factions: emp,
     credits: 140, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 20,
-    laser_attack: 4, ion_attack: 2, ordnance_attack: 8,
+    laser_attack: 4, ion_attack: 2, ordnance_attack: 0,
     speed: 144, acceleration: 21, maneuverability: 112, armor_class: 1, morale: 90,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -685,7 +685,7 @@ end
   {
     name: 'Assault Gunboat', acronym: 'GUN', type: 'Bomber', terrain: 'Space', factions: emp,
     credits: 115, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 28,
-    laser_attack: 2, ion_attack: 2, ordnance_attack: 16,
+    laser_attack: 2, ion_attack: 2, ordnance_attack: 4,
     speed: 90, acceleration: 20, maneuverability: 78, armor_class: 1, morale: 80,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -695,7 +695,7 @@ end
   {
     name: 'Z-95 Headhunter', acronym: 'Z-95', type: 'Interceptor', terrain: 'Space', factions: merc,
     credits: 60, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 20, hull: 14,
-    laser_attack: 2, ion_attack: 0, ordnance_attack: 6,
+    laser_attack: 2, ion_attack: 0, ordnance_attack: 0,
     speed: 100, acceleration: 16, maneuverability: 86, armor_class: 1, morale: 65,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -705,7 +705,7 @@ end
   {
     name: 'R-41 Starchaser', acronym: 'R41', type: 'Fighter', terrain: 'Space', factions: merc,
     credits: 75, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 30, hull: 14,
-    laser_attack: 2, ion_attack: 2, ordnance_attack: 8,
+    laser_attack: 2, ion_attack: 2, ordnance_attack: 0,
     speed: 100, acceleration: 16, maneuverability: 75, armor_class: 1, morale: 70,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -715,7 +715,7 @@ end
   {
     name: 'CloakShape Fighter', acronym: 'CLK', type: 'Fighter', terrain: 'Space', factions: merc,
     credits: 65, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 40, hull: 24,
-    laser_attack: 2, ion_attack: 0, ordnance_attack: 4,
+    laser_attack: 2, ion_attack: 0, ordnance_attack: 0,
     speed: 95, acceleration: 15, maneuverability: 72, armor_class: 1, morale: 68,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -725,7 +725,7 @@ end
   {
     name: 'Skipray Blastboat', acronym: 'S/B', type: 'Bomber', terrain: 'Space', factions: merc,
     credits: 125, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 102, hull: 61,
-    laser_attack: 2, ion_attack: 3, ordnance_attack: 12,
+    laser_attack: 2, ion_attack: 3, ordnance_attack: 4,
     speed: 91, acceleration: 16, maneuverability: 64, armor_class: 1, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -735,7 +735,7 @@ end
   {
     name: 'T-Wing', acronym: 'T-W', type: 'Interceptor', terrain: 'Space', factions: mand,
     credits: 70, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 20, hull: 14,
-    laser_attack: 2, ion_attack: 0, ordnance_attack: 8,
+    laser_attack: 2, ion_attack: 0, ordnance_attack: 0,
     speed: 111, acceleration: 21, maneuverability: 78, armor_class: 1, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -745,7 +745,7 @@ end
   {
     name: 'Pursuer', acronym: 'PES', type: 'Fighter', terrain: 'Space', factions: mand,
     credits: 130, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 60,
-    laser_attack: 4, ion_attack: 2, ordnance_attack: 8,
+    laser_attack: 4, ion_attack: 2, ordnance_attack: 0,
     speed: 95, acceleration: 14, maneuverability: 70, armor_class: 1, morale: 80,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -755,7 +755,7 @@ end
   {
     name: 'Supa Fighter', acronym: 'SUP/F', type: 'Fighter', terrain: 'Space', factions: mand,
     credits: 100, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 80, hull: 38,
-    laser_attack: 2, ion_attack: 1, ordnance_attack: 8,
+    laser_attack: 2, ion_attack: 1, ordnance_attack: 0,
     speed: 89, acceleration: 16, maneuverability: 88, armor_class: 1, morale: 80,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -765,7 +765,7 @@ end
   {
     name: 'StarViper', acronym: 'STV', type: 'Fighter', terrain: 'Space', factions: mand,
     credits: 125, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 35,
-    laser_attack: 4, ion_attack: 0, ordnance_attack: 8,
+    laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 120, acceleration: 20, maneuverability: 102, armor_class: 1, morale: 88,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
@@ -775,7 +775,7 @@ end
   {
     name: 'Firespray', acronym: 'FRS', type: 'Bomber', terrain: 'Space', factions: mand,
     credits: 115, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 106, hull: 62,
-    laser_attack: 2, ion_attack: 0, ordnance_attack: 10,
+    laser_attack: 2, ion_attack: 0, ordnance_attack: 4,
     speed: 91, acceleration: 16, maneuverability: 72, armor_class: 1, morale: 85,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
