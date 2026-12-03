@@ -5,8 +5,9 @@ require 'openssl'
 require 'resolv'
 
 class GeminiService
-  BASE_URL        = 'https://generativelanguage.googleapis.com/v1beta/models'.freeze
-  FALLBACK_MODELS = %w[gemini-2.5-flash gemini-2.5-flash-lite gemini-3.5-flash].freeze
+  BASE_URL         = 'https://generativelanguage.googleapis.com/v1beta/models'.freeze
+  COMBAT_MODELS    = %w[gemini-3.5-flash gemini-3.5-flash-lite].freeze
+  NARRATIVE_MODELS = %w[gemini-3.5-flash-lite gemini-3.5-flash].freeze
 
   COMBAT_ONLY_SCHEMA = {
     type: 'OBJECT',
@@ -47,7 +48,7 @@ class GeminiService
     @last_error = nil
   end
 
-  def ask(system_prompt:, user_prompt:, temperature: 0.7, max_output_tokens: 4096, response_mime_type: nil, response_schema: nil, disable_thinking: false)
+  def ask(system_prompt:, user_prompt:, temperature: 0.7, max_output_tokens: 8192, response_mime_type: nil, response_schema: nil, disable_thinking: false, thinking_budget: nil, preferred_models: NARRATIVE_MODELS)
     @last_error = nil
     api_key = fetch_api_key
     if api_key.blank?
@@ -63,7 +64,9 @@ class GeminiService
       max_output_tokens: max_output_tokens,
       response_mime_type: response_mime_type,
       response_schema: response_schema,
-      disable_thinking: disable_thinking
+      disable_thinking: disable_thinking,
+      thinking_budget: thinking_budget,
+      preferred_models: preferred_models
     )
   end
 
@@ -94,12 +97,14 @@ class GeminiService
 
     raw_json = ask(
       system_prompt: combat_arbiter_system_prompt,
-      user_prompt: "Simule os 5 a 6 voleios de combate apenas para os domínios pendentes (manual_override: false) do Turno #{@round.number} com base estrita nos dados abaixo:\n\n#{briefing}",
+      user_prompt: "Simule os voleios completos de combate apenas para os domínios pendentes (manual_override: false) do Turno #{@round.number} até a resolução final de cada domínio, com base estrita nos dados abaixo:\n\n#{briefing}",
       temperature: 0.2,
-      max_output_tokens: 8192,
+      max_output_tokens: 16_384,
       response_mime_type: 'application/json',
       response_schema: COMBAT_ONLY_SCHEMA,
-      disable_thinking: false
+      disable_thinking: false,
+      thinking_budget: 1536,
+      preferred_models: COMBAT_MODELS
     )
 
     return false if raw_json.blank?
@@ -136,7 +141,8 @@ class GeminiService
       user_prompt: "Escreva a narrativa oficial da HoloNet para o Turno #{@round.number} considerando os fatos consolidados abaixo:\n\n#{briefing}",
       temperature: 0.75,
       max_output_tokens: 4096,
-      disable_thinking: false
+      disable_thinking: true,
+      preferred_models: NARRATIVE_MODELS
     )
 
     if narrative_text.blank?
@@ -453,11 +459,15 @@ class GeminiService
     Rails.application.credentials.dig(:gemini, :api_key) || ENV['GEMINI_API_KEY']
   end
 
-  def request_with_resilience(api_key:, system_prompt:, user_prompt:, temperature:, max_output_tokens:, response_mime_type:, response_schema:, disable_thinking:)
+  def request_with_resilience(api_key:, system_prompt:, user_prompt:, temperature:, max_output_tokens:, response_mime_type:, response_schema:, disable_thinking:, thinking_budget: nil, preferred_models: NARRATIVE_MODELS)
     discovered = discover_flash_models(api_key)
-    models_to_try = (FALLBACK_MODELS + discovered).uniq
+    models_to_try = (Array(preferred_models) + discovered).uniq
 
     models_to_try.each do |model|
+      # Modelos lite priorizam baixa latência e economia sem gastar tokens de raciocínio
+      model_disable_thinking = model.include?('lite') ? true : disable_thinking
+      model_thinking_budget  = model.include?('lite') ? nil : thinking_budget
+
       text = try_model(
         model: model,
         api_key: api_key,
@@ -467,7 +477,8 @@ class GeminiService
         max_output_tokens: max_output_tokens,
         response_mime_type: response_mime_type,
         response_schema: response_schema,
-        disable_thinking: disable_thinking
+        disable_thinking: model_disable_thinking,
+        thinking_budget: model_thinking_budget
       )
       return text if text.present?
     end
@@ -475,8 +486,9 @@ class GeminiService
     nil
   end
 
-  def try_model(model:, api_key:, system_prompt:, user_prompt:, temperature:, max_output_tokens:, response_mime_type:, response_schema:, disable_thinking:)
+  def try_model(model:, api_key:, system_prompt:, user_prompt:, temperature:, max_output_tokens:, response_mime_type:, response_schema:, disable_thinking:, thinking_budget: nil)
     use_thinking_flag = disable_thinking
+    current_budget    = thinking_budget
 
     2.times do |attempt|
       status, body = post_to_gemini(
@@ -488,7 +500,8 @@ class GeminiService
         max_output_tokens: max_output_tokens,
         response_mime_type: response_mime_type,
         response_schema: response_schema,
-        disable_thinking: use_thinking_flag
+        disable_thinking: use_thinking_flag,
+        thinking_budget: current_budget
       )
 
       if status == 200
@@ -497,17 +510,28 @@ class GeminiService
         finish_reason = candidate['finishReason']
         parts = candidate.dig('content', 'parts') || []
         text = parts.map { |p| p['text'] }.compact.join
+        usage = parsed['usageMetadata'] || {}
 
         if text.present? && finish_reason != 'MAX_TOKENS'
-          Rails.logger.info("[GeminiService] Resposta gerada com sucesso usando #{model}")
+          Rails.logger.info(
+            "[GeminiService] #{model} OK (prompt: #{usage['promptTokenCount']}, thoughts: #{usage['thoughtsTokenCount'].to_i}, output: #{usage['candidatesTokenCount']})"
+          )
           return text
         end
 
         @last_error = "#{model}: HTTP 200 incompleto (#{finish_reason || 'sem texto'})"
         Rails.logger.warn("[GeminiService] #{@last_error}")
+
+        # Se estourou MAX_TOKENS enquanto usava thinking, repete no mesmo modelo desligando thinking
+        if finish_reason == 'MAX_TOKENS' && !use_thinking_flag && attempt.zero?
+          use_thinking_flag = true
+          current_budget = nil
+          next
+        end
         break
-      elsif status == 400 && use_thinking_flag && body.to_s.include?('thinking')
+      elsif status == 400 && (use_thinking_flag || current_budget.present?) && body.to_s.include?('thinking')
         use_thinking_flag = false
+        current_budget = nil
         redo
       elsif [429, 503, 504].include?(status)
         @last_error = "#{model}: HTTP #{status}"
@@ -523,7 +547,7 @@ class GeminiService
     nil
   end
 
-  def post_to_gemini(model:, api_key:, system_prompt:, user_prompt:, temperature:, max_output_tokens:, response_mime_type:, response_schema:, disable_thinking:)
+  def post_to_gemini(model:, api_key:, system_prompt:, user_prompt:, temperature:, max_output_tokens:, response_mime_type:, response_schema:, disable_thinking:, thinking_budget: nil)
     uri = URI("#{BASE_URL}/#{model}:generateContent?key=#{api_key}")
     http = build_http(uri, read_timeout: 55)
 
@@ -533,7 +557,12 @@ class GeminiService
     }
     gen_config[:responseMimeType] = response_mime_type if response_mime_type.present?
     gen_config[:responseSchema]   = response_schema if response_schema.present?
-    gen_config[:thinkingConfig]   = { thinkingBudget: 0 } if disable_thinking
+
+    if disable_thinking
+      gen_config[:thinkingConfig] = { thinkingBudget: 0 }
+    elsif thinking_budget.present?
+      gen_config[:thinkingConfig] = { thinkingBudget: thinking_budget.to_i }
+    end
 
     payload = {
       systemInstruction: {
@@ -560,30 +589,34 @@ class GeminiService
   end
 
   def discover_flash_models(api_key)
-    Rails.cache.fetch('gemini_discovered_flash_models', expires_in: 1.hour) do
-      uri = URI("#{BASE_URL}?key=#{api_key}")
-      http = build_http(uri, read_timeout: 15)
-      response = http.request(Net::HTTP::Get.new(uri.request_uri))
-      next [] unless response.is_a?(Net::HTTPSuccess)
+    cached = Rails.cache.read('gemini_discovered_flash_models_v2')
+    return cached if cached.is_a?(Array) && cached.any?
 
-      models = JSON.parse(response.body)['models'] || []
-      flash_names = models.select do |m|
-        name = m['name'].to_s.downcase
-        methods = m['supportedGenerationMethods'] || []
-        name.include?('flash') &&
-          %w[image audio tts robotics computer 2.0 1.5].none? { |excluded| name.include?(excluded) } &&
-          methods.include?('generateContent')
-      end.map { |m| m['name'].sub('models/', '') }
+    uri = URI("#{BASE_URL}?key=#{api_key}")
+    http = build_http(uri, read_timeout: 15)
+    response = http.request(Net::HTTP::Get.new(uri.request_uri))
+    return [] unless response.is_a?(Net::HTTPSuccess)
 
-      flash_names.sort_by do |name|
-        score = 10
-        score -= 3 if name.include?('2.5')
-        score -= 2 if name.include?('3.')
-        score += 2 if name.include?('lite')
-        score += 2 if name.include?('preview') || name.include?('exp')
-        score
-      end
+    models = JSON.parse(response.body)['models'] || []
+    flash_names = models.select do |m|
+      name = m['name'].to_s.downcase
+      methods = m['supportedGenerationMethods'] || []
+      name.include?('flash') &&
+        %w[image audio tts robotics computer 2.5 2.0 1.5].none? { |excluded| name.include?(excluded) } &&
+        methods.include?('generateContent')
+    end.map { |m| m['name'].sub('models/', '') }
+
+    sorted = flash_names.sort_by do |name|
+      score = 10
+      score -= 4 if name.include?('3.5')
+      score -= 2 if name.include?('3.')
+      score += 1 if name.include?('lite')
+      score += 2 if name.include?('preview') || name.include?('exp')
+      score
     end
+
+    Rails.cache.write('gemini_discovered_flash_models_v2', sorted, expires_in: 6.hours) if sorted.any?
+    sorted
   rescue StandardError
     []
   end

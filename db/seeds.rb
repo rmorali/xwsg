@@ -977,7 +977,7 @@ end
     siege_power: 4, force_power: 0, command_bonus: 0, rank: 0,
     weight: 1, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
-    description: 'HeavyTrooper: Infantaria pesada antiveículo com lança-foguetes'
+    description: 'Heavy Unit: Infantaria pesada antiveículo com lança-foguetes'
   },
   {
     name: 'Repulsor Artillery', acronym: 'T2-B', type: 'Artillery', terrain: 'Ground', factions: reb,
@@ -990,7 +990,7 @@ end
     description: 'Artillery: Blindado leve de apoio de fogo com escudo repulsor'
   },
   {
-    name: 'Stormtrooper', acronym: 'STRP', type: 'Infantry', terrain: 'Ground', factions: emp,
+    name: 'Storm Trooper', acronym: 'STRP', type: 'Infantry', terrain: 'Ground', factions: emp,
     credits: 3, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 11,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 0,
     speed: 20, acceleration: 5, maneuverability: 45, armor_class: 1, morale: 68,
@@ -1000,14 +1000,14 @@ end
     description: 'Infantry: Tropa de assalto padrão do Império com armadura plastoide'
   },
   {
-    name: 'Shock Trooper', acronym: 'SHCK', type: 'Infantry', terrain: 'Ground', factions: emp,
+    name: 'Storm Commando', acronym: 'SCMD', type: 'Infantry', terrain: 'Ground', factions: emp,
     credits: 8, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 18,
     laser_attack: 3, ion_attack: 0, ordnance_attack: 3,
     speed: 17, acceleration: 4, maneuverability: 40, armor_class: 2, morale: 75,
     siege_power: 5, force_power: 0, command_bonus: 0, rank: 0,
     weight: 1, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
-    description: 'HeavyTrooper: Infantaria pesada Imperial com repetidor e mísseis'
+    description: 'Heavy Unit: Infantaria pesada Imperial com repetidor e mísseis'
   },
   {
     name: 'AT-ST Walker', acronym: 'AT-ST', type: 'Artillery', terrain: 'Ground', factions: emp,
@@ -1037,7 +1037,7 @@ end
     siege_power: 5, force_power: 0, command_bonus: 0, rank: 0,
     weight: 1, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
-    description: 'HeavyTrooper: Mercenário blindado com canhão blaster pesado e detonadores'
+    description: 'Heavy Unit: Mercenário blindado com canhão blaster pesado e detonadores'
   },
   {
     name: 'Hailfire Artillery', acronym: 'HLFR', type: 'Artillery', terrain: 'Ground', factions: merc,
@@ -1067,7 +1067,7 @@ end
     siege_power: 6, force_power: 0, command_bonus: 0, rank: 0,
     weight: 1, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
-    description: 'HeavyTrooper: Especialista em beskar com lança-mísseis e blaster rotativo'
+    description: 'Heavy Unit: Especialista em beskar com lança-mísseis e blaster rotativo'
   },
   {
     name: 'Basilisk Artillery', acronym: 'BSLK', type: 'Artillery', terrain: 'Ground', factions: mand,
