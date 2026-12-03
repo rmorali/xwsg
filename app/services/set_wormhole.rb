@@ -5,11 +5,29 @@ class SetWormhole
 
   def create!
     Route.where(wormhole: true).destroy_all
-  	@setup.initial_wormholes.times do
-  	  vector_a = Planet.random
-  	  vector_b = Planet.random
-  	  Route.create(vector_a: vector_a, vector_b: vector_b, distance: 2, wormhole: true)
-  	end
-  end
 
+    planets = Planet.all.to_a
+    existing_pairs = Route.all.each_with_object(Set.new) do |route, pairs|
+      next unless route.vector_a_id && route.vector_b_id
+
+      pairs.add([route.vector_a_id, route.vector_b_id].sort)
+    end
+
+    used_planet_ids = Set.new
+    created = 0
+    target = @setup.initial_wormholes.to_i
+
+    planets.combination(2).to_a.shuffle.each do |planet_a, planet_b|
+      break if created >= target
+      next if used_planet_ids.include?(planet_a.id) || used_planet_ids.include?(planet_b.id)
+      next if existing_pairs.include?([planet_a.id, planet_b.id].sort)
+
+      route = Route.create(vector_a: planet_a, vector_b: planet_b, distance: 2, wormhole: true)
+      next unless route.persisted?
+
+      used_planet_ids.add(planet_a.id)
+      used_planet_ids.add(planet_b.id)
+      created += 1
+    end
+  end
 end
