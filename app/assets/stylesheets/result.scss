@@ -13,8 +13,22 @@
 }
 
 /* ==========================================================================
-   HEADER, BADGES DE MODO E FLASH MESSAGES
+   CONTAINER PRINCIPAL, HEADER E MENSAGENS
    ========================================================================== */
+
+.combat-terminal-container,
+.planet-combats-terminal {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  box-sizing: border-box;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+}
 
 .combat-header-badges {
   display: flex;
@@ -65,30 +79,102 @@
 }
 
 /* ==========================================================================
-   CARTÃO DE PLANETA E TABELA TÁTICA DE COMBATE
+   CENÁRIO DE BATALHA: PLANETA À ESQUERDA + FROTAS E ESTRATÉGIA À DIREITA
    ========================================================================== */
 
-.combat-planet-card--wrap {
-  flex-wrap: wrap;
+.combat-planet-card {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 16px;
+  padding: 14px 16px;
+  background: rgba(9, 14, 26, 0.85);
+  border: 1px solid rgba(71, 85, 105, 0.4);
+  border-radius: 6px;
+  margin-bottom: 12px;
+
+  @media (max-width: 680px) {
+    flex-direction: column;
+  }
+}
+
+.combat-planet-sidebar {
+  flex: 0 0 156px;
+  width: 156px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-right: 14px;
+  border-right: 1px solid rgba(71, 85, 105, 0.35);
+
+  @media (max-width: 680px) {
+    flex: 1 1 auto;
+    width: 100%;
+    padding-right: 0;
+    padding-bottom: 12px;
+    border-right: none;
+    border-bottom: 1px solid rgba(71, 85, 105, 0.35);
+  }
+}
+
+.combat-planet-img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin-bottom: 6px;
+}
+
+.combat-planet-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #f8fafc;
+  margin-bottom: 6px;
+}
+
+.combat-planet-desc {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #cbd5e1;
+
+  b,
+  strong {
+    color: #f8fafc;
+  }
 }
 
 .combat-planet-meta {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 8px;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  margin-top: 10px;
 
   span {
+    display: inline-block;
+    width: 100%;
+    max-width: 112px;
     font-family: 'Consolas', monospace;
     font-size: 9.5px;
     font-weight: 700;
+    letter-spacing: 0.5px;
     color: #94a3b8;
-    background: rgba(15, 23, 42, 0.8);
-    border: 1px solid rgba(71, 85, 105, 0.45);
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(71, 85, 105, 0.5);
     border-radius: 3px;
-    padding: 2px 6px;
+    padding: 3px 6px;
   }
+}
+
+.combat-units-area {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .tactical-table-wrap {
@@ -96,11 +182,43 @@
   overflow-x: auto;
 }
 
+.combat-tactical-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    padding: 6px 6px 8px 6px;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 7px 6px;
+    vertical-align: middle;
+  }
+}
+
+.combat-col-unit {
+  width: auto;
+  text-align: left;
+}
+
+.combat-col-num {
+  width: 50px;
+  text-align: center;
+}
+
+.combat-col-status {
+  width: 155px;
+  text-align: left;
+}
+
 .combat-unit-row {
   transition: background-color 0.15s ease;
 
   &--blocked {
-    background: rgba(245, 158, 11, 0.06);
+    background: rgba(245, 158, 11, 0.08);
   }
 
   &--invalid {
@@ -111,7 +229,16 @@
 .combat-unit-cell {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  min-width: 0;
+
+  info.tooltip {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+  }
 }
 
 .combat-squad-dot {
@@ -123,8 +250,9 @@
 }
 
 .combat-qty-input {
-  width: 48px !important;
+  width: 44px !important;
   text-align: center;
+  padding: 2px 3px !important;
   -moz-appearance: textfield;
 
   &::-webkit-outer-spin-button,
@@ -143,12 +271,13 @@
 .combat-captor-cell {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .combat-captor-select {
-  width: 100%;
-  min-width: 115px;
+  flex: 1 1 auto;
+  min-width: 96px;
+  max-width: 120px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
 
   &--inactive {
@@ -165,13 +294,13 @@
 .combat-row-survivors {
   flex-shrink: 0;
   font-family: 'Consolas', monospace;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   color: #34d399;
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid rgba(52, 211, 153, 0.3);
   border-radius: 3px;
-  padding: 2px 5px;
+  padding: 2px 4px;
 
   &--zero {
     color: #94a3b8;
@@ -200,6 +329,7 @@
   padding: 2px 6px;
   border-radius: 3px;
   letter-spacing: 0.4px;
+  white-space: nowrap;
 
   &--captured {
     background: rgba(168, 85, 247, 0.18);
@@ -217,15 +347,16 @@
 .combat-status-muted {
   font-size: 11px;
   color: #64748b;
+  white-space: nowrap;
 }
 
 /* ==========================================================================
-   DIÁRIO DE BORDO / ESTRATÉGIA DO COMANDANTE (RELATO INDIVIDUAL POR TURNO)
+   DIÁRIO DE BORDO / ESTRATÉGIA DO COMANDANTE (DENTRO DA ÁREA DIREITA)
    ========================================================================== */
 
 .commander-log-card {
   margin-top: 10px;
-  padding: 12px 14px;
+  padding: 11px 13px;
   background: linear-gradient(180deg, rgba(12, 18, 32, 0.92) 0%, rgba(6, 10, 20, 0.9) 100%);
   border: 1px solid rgba(100, 160, 255, 0.25);
   border-left: 3px solid var(--squad-color, #38bdf8);
@@ -239,7 +370,7 @@
   }
 
   &--footer {
-    margin-top: 12px;
+    margin-top: 10px;
   }
 }
 
@@ -283,7 +414,7 @@
 
 .commander-log-textarea {
   width: 100%;
-  min-height: 68px;
+  min-height: 64px;
   padding: 8px 10px;
   box-sizing: border-box;
   background: rgba(5, 9, 18, 0.88);
@@ -308,7 +439,7 @@
   background: rgba(5, 9, 18, 0.55);
   border: 1px solid rgba(71, 85, 105, 0.3);
   border-radius: 4px;
-  color: #94a3b8;
+  color: #cbd5e1;
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   font-size: 12px;
   line-height: 1.45;
@@ -382,7 +513,6 @@
   }
 }
 
-/* Verde/Esmeralda brilhante igual ao Finalizar Turno */
 .t-btn-execute {
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(5, 150, 105, 0.45) 100%);
   border: 1px solid #10b981;
@@ -397,7 +527,6 @@
   }
 }
 
-/* Dourado brilhante igual ao Finalizar Turno quando ativo */
 .t-btn-waiting {
   background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(217, 119, 6, 0.42) 100%);
   border: 1px solid #f59e0b;

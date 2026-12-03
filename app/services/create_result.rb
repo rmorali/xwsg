@@ -50,16 +50,17 @@ class CreateResult
   end
 
   def attack_order
-    params = "Iniciativa de ataque:<br>"
-    order = Squad.all.sample(Squad.count)
-    i = 1
-    order.each do |o|
-      params << "<span style='color: #{o.color}; font-weight: bold'>"
-      params << "#{i}.º #{o.name}<br>"
-      params << "</span>"
-      i += 1
-    end
-    params
+    ""
+    # params = "Iniciativa de ataque:<br>"
+    # order = Squad.all.sample(Squad.count)
+    # i = 1
+    # order.each do |o|
+    #   params << "<span style='color: #{o.color}; font-weight: bold'>"
+    #   params << "#{i}.º #{o.name}<br>"
+    #   params << "</span>"
+    #   i += 1
+    # end
+    # params
   end
 
   def attack_distance

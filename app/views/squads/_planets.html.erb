@@ -50,7 +50,7 @@
 
       <info class="tooltip">
         <tip><span style="color:#38bdf8; font-weight:bold;">ARQUIVO DO SETOR //</span> Clique para ver o histórico de combates em <%= planet.name %></tip>
-        <a href="<%= planet_path(planet, squad_id: @squad&.id) %>" data-turbo="false" class="planet-orb-link" onclick="return openTacticalModal(event, this.href, 'COMBATES // <%= j planet.name.upcase %>');">
+        <a href="<%= planet_path(planet, squad_id: @squad&.id) %>" data-turbo="false" class="planet-orb-link" onclick="return openTacticalModal(event, this.href, 'COMBATES // <%= j planet.name.upcase %>', 880);">
           <%= image_tag(planet.image, class: 'planet-img') %>
           <% if can_produce %>
             <span class="planet-build-ring"></span>

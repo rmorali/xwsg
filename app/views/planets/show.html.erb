@@ -59,7 +59,8 @@
           <%= hidden_field_tag 'squad_id', @squad&.id %>
           <%= hidden_field_tag 'round_id', round.id if strategy_unlocked %>
 
-          <div class="combat-planet-card combat-planet-card--wrap">
+          <div class="combat-planet-card">
+            <!-- COLUNA ESQUERDA: PLANETA E PARÂMETROS DO CONFRONTO -->
             <div class="combat-planet-sidebar">
               <%= image_tag(@planet.image, class: 'combat-planet-img') %>
               <div class="combat-planet-name"><%= @planet.name.upcase %></div>
@@ -70,16 +71,17 @@
               </div>
             </div>
 
+            <!-- COLUNA DIREITA: FROTAS + ESTRATÉGIA DO COMANDANTE -->
             <div class="combat-units-area">
               <div class="tactical-table-wrap">
-                <table class="tactical-table">
+                <table class="tactical-table combat-tactical-table">
                   <thead>
                     <tr>
-                      <th>UNIDADE / ESQUADRÃO</th>
-                      <th class="text-center">DEST.</th>
-                      <th class="text-center">FUGIU</th>
-                      <th class="text-center">CAPT.</th>
-                      <th><%= inputs_unlocked ? 'CAPTURADOR / ATIVOS' : 'STATUS / CAPTURADOR' %></th>
+                      <th class="combat-col-unit">UNIDADE / ESQUADRÃO</th>
+                      <th class="combat-col-num">DEST.</th>
+                      <th class="combat-col-num">FUGIU</th>
+                      <th class="combat-col-num">CAPT.</th>
+                      <th class="combat-col-status"><%= inputs_unlocked ? 'CAPTURADOR / ATIVOS' : 'STATUS / CAPTURADOR' %></th>
                     </tr>
                   </thead>
                   <tbody>

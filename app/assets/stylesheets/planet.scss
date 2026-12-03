@@ -1,6 +1,8 @@
-// Estilos específicos da visualização de combates por planeta
+// Estilos específicos da visualização de combates por planeta (Modal)
 .planet-combats-terminal {
   width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
   box-sizing: border-box;
 
   .combat-round-block + .combat-round-block {

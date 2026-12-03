@@ -97,7 +97,7 @@ class GeminiService
 
     raw_json = ask(
       system_prompt: combat_arbiter_system_prompt,
-      user_prompt: "Simule os voleios completos de combate apenas para os domínios pendentes (manual_override: false) do Turno #{@round.number} até a resolução final de cada domínio, com base estrita nos dados abaixo:\n\n#{briefing}",
+      user_prompt: "Simule os voleios completos de combate apenas para os domínios pendentes (manual_override: false) do Turno #{@round.number} até a resolução final de cada domínio (restando apenas um esquadrão vencedor por domínio, sem deixar Facilities inimigas ativas sem resolução), com base estrita nos dados abaixo:\n\n#{briefing}",
       temperature: 0.2,
       max_output_tokens: 16_384,
       response_mime_type: 'application/json',
@@ -162,8 +162,12 @@ class GeminiService
 
   def combat_arbiter_system_prompt
     base_prompt = Setup.current&.effective_combat_prompt || Setup::DEFAULT_COMBAT_SYSTEM_PROMPT
-    flee_rule = "\n\nREGRA OBRIGATÓRIA DE FUGA: Unidades com `can_flee: false` (sem hyperdrive, em construção ou sem rotas de fuga disponíveis) NÃO PODEM fugir em hipótese alguma. Para essas unidades, defina SEMPRE `fled: 0`; se houver inimigos no setor, elas devem combater até o fim (resultando em destruição `blasted`, captura `captured` ou sobrevivência em combate)."
-    "#{base_prompt}#{flee_rule}"
+    engine_invariants = <<~RULES.strip
+      INVARIANTES OBRIGATÓRIOS DO MOTOR:
+      1. `can_flee: false` -> defina SEMPRE `fled: 0` (nunca foge).
+      2. Domínio `Space` só encerra quando restar apenas 1 esquadrão com unidades Space ativas (`blocked: false`): Facilities inimigas (armadas ou desarmadas) nunca podem ficar sem resolução — devem ser destruídas (`blasted: 1, shield: 0, hull: 0`), capturadas (`captured: 1, captor_id, blocked: true`) ou bloqueadas (`blocked: true`).
+    RULES
+    "#{base_prompt}\n\n#{engine_invariants}"
   end
 
   def narrative_system_prompt
@@ -366,6 +370,8 @@ class GeminiService
           row[:captured]  = res.captured.to_i
           row[:captor_id] = res.captor_id
           row[:blocked]   = res.blocked unless res.blocked.nil?
+        elsif res.blocked?
+          row[:blocked]   = true
         end
         lines << "  - #{row.to_json}"
       end
