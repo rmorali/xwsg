@@ -1,10 +1,24 @@
 class Planet < ApplicationRecord
-  scope :seen_by, ->(squad) { joins(:fleets).where(fleets: {squad: squad}).group("planets.id") }
-  scope :fog_seen_by, ->(squad) { joins(:results).where(results: {squad: squad}).group("planets.id") }
+  scope :seen_by, ->(squad) { joins(:fleets).where(fleets: { squad: squad }).group("planets.id") }
+  scope :fog_seen_by, ->(squad) {
+    recent_ids = recent_fog_round_ids
+    return none if recent_ids.empty?
+
+    joins(:results)
+      .where(results: { squad: squad, round_id: recent_ids })
+      .group("planets.id")
+  }
 
   serialize :domination, type: Hash, coder: YAML
   has_many :fleets
   has_many :results
+
+  def self.recent_fog_round_ids
+    current_round = Round.current
+    return [] unless current_round
+
+    Round.where('id < ?', current_round.id).order(id: :desc).limit(3).pluck(:id)
+  end
 
   def income
     @setup = Setup.current
@@ -23,11 +37,15 @@ class Planet < ApplicationRecord
     round = Round.current
     return [] unless round&.strategy?
 
-    my_last_round_id = results.where(squad: squad).maximum(:round_id)
+    recent_ids = self.class.recent_fog_round_ids
+    return [] if recent_ids.empty?
+
+    my_last_round_id = results.where(squad: squad, round_id: recent_ids).maximum(:round_id)
     return [] unless my_last_round_id
 
     fog = []
     results.where(round_id: my_last_round_id)
+           .includes(:squad, :unit)
            .sort_by { |a| [a.squad.name, a.unit.id, a.quantity.to_i] }
            .each do |result|
       fog << result if result.squad != squad && !result.captor

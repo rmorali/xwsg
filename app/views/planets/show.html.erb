@@ -1,0 +1,174 @@
+<script>
+  document.title = "COMBATES // <%= j @planet.name.upcase %>";
+</script>
+
+<div class="fleet-terminal">
+  <div class="terminal-card">
+    <div class="terminal-card-header terminal-header-split">
+      <span>ARQUIVO DE COMBATES // SETOR <%= @planet.name.upcase %></span>
+      <span class="level-pill">CICLO ATUAL: #<%= @round.number.to_s.rjust(2, '0') %></span>
+    </div>
+
+    <% if flash[:alert] %>
+      <div class="commander-log-card" style="--squad-color: #ef4444; color: #fca5a5; margin-bottom: 12px;">
+        <%= flash[:alert] %>
+      </div>
+    <% end %>
+
+    <% if flash[:notice] %>
+      <div class="commander-log-card" style="--squad-color: #22c55e; color: #86efac; margin-bottom: 12px;">
+        <%= flash[:notice] %>
+      </div>
+    <% end %>
+
+    <% if @rounds.empty? %>
+      <div class="commander-log-card" style="--squad-color: #64748b; color: #94a3b8;">
+        Nenhum registro de combate ou reconhecimento do seu esquadrão encontrado no setor <strong><%= @planet.name %></strong>.
+      </div>
+    <% end %>
+
+    <% @rounds.sort_by(&:number).reverse.each do |round| %>
+      <% fleet = round.results.select { |r| r.planet_id == @planet.id } %>
+      <% next if fleet.empty? %>
+
+      <% is_current_round  = (round == @round && !round.finished?) %>
+      <% inputs_unlocked   = (is_current_round && round.space_combat? && !round.combat_simulated?) %>
+      <% strategy_unlocked = (is_current_round && @squad.present?) %>
+      <% planet_report     = @my_reports[[round.id, @planet.id]] || @my_reports[[round.id, nil]] %>
+
+      <div class="combat-round-block">
+        <div class="combat-round-banner">
+          <span class="round-tag">TURNO #<%= round.number.to_s.rjust(2, '0') %></span>
+          <% if inputs_unlocked %>
+            <span class="hud-phase-badge phase-combat">COMBATE ATIVO // AGUARDANDO ORDENS OU LANÇAMENTO EXTRA-TABULEIRO</span>
+          <% elsif is_current_round %>
+            <span class="hud-phase-badge phase-locked">COMBATE RESOLVIDO // ESTRATÉGIA EDITÁVEL ATÉ O FIM DO TURNO</span>
+          <% else %>
+            <span class="hud-phase-badge phase-locked">ARQUIVO HISTÓRICO // SOMENTE LEITURA</span>
+          <% end %>
+        </div>
+
+        <%= form_tag(results_path, method: :post, data: { turbo: false }) do %>
+          <%= hidden_field_tag 'squad_id', @squad&.id %>
+          <%= hidden_field_tag 'round_id', round.id if strategy_unlocked %>
+
+          <div class="combat-planet-card" style="flex-wrap: wrap;">
+            <div class="combat-planet-sidebar">
+              <%= image_tag(@planet.image, class: 'combat-planet-img') %>
+              <div class="combat-planet-name"><%= @planet.name.upcase %></div>
+              <div class="combat-planet-desc"><%= raw fleet.first.description %></div>
+            </div>
+
+            <div class="combat-units-area">
+              <table class="tactical-table">
+                <thead>
+                  <tr>
+                    <th>UNIDADE / ESQUADRÃO</th>
+                    <% if inputs_unlocked %>
+                      <th class="text-center">DEST.</th>
+                      <th class="text-center">FUGIU</th>
+                      <th class="text-center">CAPT.</th>
+                      <th>CAPTURADOR</th>
+                    <% else %>
+                      <th class="text-center">DEST.</th>
+                      <th class="text-center">FUGIU</th>
+                      <th class="text-center">CAPT.</th>
+                      <th>STATUS / CAPTURADOR</th>
+                    <% end %>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% fleet.each do |unit| %>
+                    <tr>
+                      <% if inputs_unlocked %>
+                        <%= simple_fields_for "results[#{unit.id}]", unit do |f| %>
+                          <td>
+                            <info class="tooltip">
+                              <tip><%= raw tip(unit) %></tip>
+                              <span style="<%= style(unit) %>">
+                                <%= raw "<span class='cargo-branch'>└</span> " if unit.carrier %>
+                                <%= show(unit) %>
+                              </span>
+                              <span class="fleet-result-tag"><%= show_result(unit) %></span>
+                            </info>
+                          </td>
+                          <td class="text-center"><%= f.input :blasted, label: false, input_html: { maxlength: 3, class: 't-input-xs' } %></td>
+                          <td class="text-center"><%= f.input :fled, label: false, input_html: { maxlength: 3, class: 't-input-xs' } %></td>
+                          <td class="text-center"><%= f.input :captured, label: false, input_html: { maxlength: 3, class: 't-input-xs' } %></td>
+                          <td><%= f.association :captor, collection: @enemies.reject { |squad| squad == unit.squad }, label: false, input_html: { class: 't-select-xs', style: 'width: 100%;' } %></td>
+                        <% end %>
+                      <% else %>
+                        <td>
+                          <info class="tooltip">
+                            <tip><%= raw tip(unit) %></tip>
+                            <span style="<%= style(unit) %>">
+                              <%= raw "<span class='cargo-branch'>└</span> " if unit.carrier %>
+                              <%= show(unit) %>
+                            </span>
+                            <span class="fleet-result-tag"><%= show_result(unit) %></span>
+                          </info>
+                        </td>
+                        <td class="text-center"><%= unit.blasted.to_i %></td>
+                        <td class="text-center"><%= unit.fled.to_i %></td>
+                        <td class="text-center"><%= unit.captured.to_i %></td>
+                        <td>
+                          <%= unit.captor ? "Capturado por #{unit.captor.name}" : '-' %>
+                          <%= ' [BLOQUEADA]' if unit.blocked? %>
+                        </td>
+                      <% end %>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+
+              <!-- ESTRATÉGIA ESPECÍFICA DO PLANETA -->
+              <div class="commander-log-card" style="--squad-color: <%= @squad&.color.presence || '#38bdf8' %>; margin-top: 12px; width: 100%;">
+                <div class="commander-log-header">
+                  <span class="commander-log-title">
+                    ESTRATÉGIA EM <%= @planet.name.upcase %> // <strong style="color: <%= @squad&.color %>;"><%= @squad&.name&.upcase %></strong>
+                  </span>
+                  <span class="commander-log-status">
+                    <% if strategy_unlocked %>
+                      <%= planet_report&.content.present? ? 'REGISTRADA (EDITÁVEL)' : 'PENDENTE' %>
+                    <% else %>
+                      <%= planet_report&.content.present? ? 'ENCERRADA' : 'SEM REGISTRO' %>
+                    <% end %>
+                  </span>
+                </div>
+
+                <% if strategy_unlocked %>
+                  <%= text_area_tag "battle_reports[#{@planet.id}][content]",
+                                    planet_report&.content,
+                                    rows: 3,
+                                    maxlength: 1500,
+                                    placeholder: "Defina a estratégia tática do #{@squad.name} exclusivamente para o setor #{@planet.name}...",
+                                    class: 'commander-log-textarea' %>
+                <% else %>
+                  <div class="commander-log-readonly">
+                    <%= planet_report&.content.present? ? simple_format(h(planet_report.content)) : "Nenhuma estratégia registrada para #{@planet.name}." %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+
+          <% if strategy_unlocked %>
+            <div class="commander-log-card" style="--squad-color: <%= @squad&.color.presence || '#38bdf8' %>; margin-top: 12px;">
+              <div class="commander-log-footer" style="margin-top: 0;">
+                <span class="commander-log-hint">
+                  Preencha as baixas na tabela apenas caso o combate (Space ou Ground) seja resolvido extra-tabuleiro (XWA/JA). Caso contrário, deixe zerado para a IA resolver automaticamente na passagem de turno.
+                </span>
+
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <%= button_tag 'SALVAR',
+                                 type: 'submit',
+                                 class: 't-btn t-btn-primary' %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

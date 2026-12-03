@@ -6,7 +6,7 @@ Rails.application.routes.draw do
   root to: 'home#index'
 
   resources :dashboard
-  resources :planets
+  resources :planets, only: [:index, :show]
   resources :units, only: [:index]
   resources :narratives, only: [:index]
 
