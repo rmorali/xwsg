@@ -8,13 +8,20 @@
     <span>ESTALEIRO & PRODUÇÃO DE UNIDADES</span>
   </div>
 
+  <% already_building_facility = @fleet.cargo.any? { |c| c.unit&.type == 'Facility' } %>
+  <% available_units = already_building_facility ? @units.reject { |u| u.type == 'Facility' } : @units %>
+  <% unit_options = available_units.map do |u|
+       label = u.respond_to?(:to_label) ? u.to_label : "#{u.name} (#{u.credits} cr | #{u.producing_time}t)"
+       [label, u.id, { 'data-unit-type': u.type }]
+     end %>
+
   <%= simple_form_for @fleet, url: url_for(action: 'build') do |f| %>
     <div class="terminal-form-row">
       <div class="terminal-field-xs">
-        <%= f.input :quantity, label: false, placeholder: 'Qtd', input_html: { maxlength: 3, class: 't-input', min: 1 } %>
+        <%= f.input :quantity, label: false, placeholder: 'Qtd', input_html: { maxlength: 3, class: 't-input', min: 1, id: 'fleet_build_quantity' } %>
       </div>
       <div class="terminal-field-grow">
-        <%= f.input :unit, collection: @units, label: false, prompt: 'Selecione a unidade...', input_html: { class: 't-select' } %>
+        <%= f.input :unit, collection: unit_options, label: false, prompt: 'Selecione a unidade...', input_html: { class: 't-select', id: 'fleet_build_unit' } %>
       </div>
       <%= f.submit 'PRODUZIR', class: 't-btn t-btn-success' %>
     </div>

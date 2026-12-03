@@ -150,7 +150,7 @@ module ApplicationHelper
         info << " [#{fleet.blasted}d]" if fleet.blasted.to_i > 0
         info << " [#{fleet.fled}f]" if fleet.fled.to_i > 0
         info << " [#{fleet.captured}c]" if fleet.captured.to_i > 0
-        info << " (Capturado: #{fleet.captor.name})" if fleet.captor
+        info << " (Capturador: #{fleet.captor.name})" if fleet.captor
       end
     elsif fleet.results.any?
       result = fleet.results.last

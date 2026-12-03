@@ -18,3 +18,4 @@
 //= require planet
 //= require squad
 //= require unit
+//= require fleet
