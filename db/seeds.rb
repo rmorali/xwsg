@@ -147,7 +147,7 @@ end
 [
   {
     name: 'Platforms', acronym: 'PLT/1', type: 'Facility', terrain: 'Space', factions: all,
-    credits: 1400, producing_time: 1, hyperdrive: 0, shield: 2560, hull: 1216,
+    credits: 1400, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 2560, hull: 1216,
     laser_attack: 8, ion_attack: 6, ordnance_attack: 0,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 4, morale: 90,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -157,7 +157,7 @@ end
   },
   {
     name: 'Rebel Platform', acronym: 'R/PLT', type: 'Facility', terrain: 'Space', factions: reb,
-    credits: 2000, producing_time: 2, hyperdrive: 0, shield: 3200, hull: 1824,
+    credits: 2000, producing_time: 2, hyperdrive: 0, free_jump: false, shield: 3200, hull: 1824,
     laser_attack: 10, ion_attack: 6, ordnance_attack: 4,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 92,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -167,7 +167,7 @@ end
   },
   {
     name: 'Golan I Station', acronym: 'G/1', type: 'Facility', terrain: 'Space', factions: reb,
-    credits: 2400, producing_time: 2, hyperdrive: 0, shield: 3200, hull: 1520,
+    credits: 2400, producing_time: 2, hyperdrive: 0, free_jump: false, shield: 3200, hull: 1520,
     laser_attack: 14, ion_attack: 12, ordnance_attack: 8,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 96,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -177,7 +177,7 @@ end
   },
   {
     name: 'Golan II Station', acronym: 'G/2', type: 'Facility', terrain: 'Space', factions: emp,
-    credits: 3200, producing_time: 3, hyperdrive: 0, shield: 6400, hull: 2272,
+    credits: 3200, producing_time: 3, hyperdrive: 0, free_jump: false, shield: 6400, hull: 2272,
     laser_attack: 18, ion_attack: 18, ordnance_attack: 8,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 96,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -187,7 +187,7 @@ end
   },
   {
     name: 'Golan III Station', acronym: 'G/3', type: 'Facility', terrain: 'Space', factions: emp,
-    credits: 3950, producing_time: 4, hyperdrive: 0, shield: 8000, hull: 3040,
+    credits: 3950, producing_time: 4, hyperdrive: 0, free_jump: false, shield: 8000, hull: 3040,
     laser_attack: 22, ion_attack: 24, ordnance_attack: 12,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -196,8 +196,8 @@ end
     description: 'Fortaleza orbital pesada Golan III NovaGun (8000 SBD / 3040 RU, baterias pesadas + torpedos)'
   },
   {
-    name: 'Dunaris Rest Platform', acronym: 'DUN', type: 'Facility', terrain: 'Space', factions: merc,
-    credits: 1150, producing_time: 1, hyperdrive: 0, shield: 1600, hull: 1360,
+    name: 'Dunari\'s Rest Platform', acronym: 'DUN', type: 'Facility', terrain: 'Space', factions: merc,
+    credits: 1150, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 1600, hull: 1360,
     laser_attack: 8, ion_attack: 2, ordnance_attack: 2,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 4, morale: 82,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -207,7 +207,7 @@ end
   },
   {
     name: 'Family Repair Yard', acronym: 'FRYD', type: 'Facility', terrain: 'Space', factions: merc,
-    credits: 1600, producing_time: 1, hyperdrive: 0, shield: 1600, hull: 1904,
+    credits: 1600, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 1600, hull: 1904,
     laser_attack: 10, ion_attack: 4, ordnance_attack: 4,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 88,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -217,7 +217,7 @@ end
   },
   {
     name: 'Asteroid Hangar', acronym: 'ASTHAN', type: 'Facility', terrain: 'Space', factions: mand,
-    credits: 2000, producing_time: 2, hyperdrive: 0, shield: 2560, hull: 2272,
+    credits: 2000, producing_time: 2, hyperdrive: 0, free_jump: false, shield: 2560, hull: 2272,
     laser_attack: 12, ion_attack: 4, ordnance_attack: 8,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 92,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -227,7 +227,7 @@ end
   },
   {
     name: 'Azzameen Fortress Base', acronym: 'AZZ', type: 'Facility', terrain: 'Space', factions: mand,
-    credits: 1850, producing_time: 3, hyperdrive: 0, shield: 1920, hull: 1664,
+    credits: 1850, producing_time: 3, hyperdrive: 0, free_jump: false, shield: 1920, hull: 1664,
     laser_attack: 16, ion_attack: 6, ordnance_attack: 8,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 95,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -246,7 +246,7 @@ end
 [
   {
     name: 'Corellian Corvette', acronym: 'CRV', type: 'CapitalShip', terrain: 'Space', factions: emp_reb,
-    credits: 500, producing_time: 1, hyperdrive: 1, shield: 640, hull: 400,
+    credits: 500, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 640, hull: 400,
     laser_attack: 6, ion_attack: 0, ordnance_attack: 0,
     speed: 50, acceleration: 8, maneuverability: 32, armor_class: 3, morale: 65,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -256,7 +256,7 @@ end
   },
   {
     name: 'Modified Corvette', acronym: 'M/CRV', type: 'CapitalShip', terrain: 'Space', factions: mand_merc,
-    credits: 625, producing_time: 1, hyperdrive: 1, shield: 800, hull: 456,
+    credits: 625, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 800, hull: 456,
     laser_attack: 8, ion_attack: 0, ordnance_attack: 4,
     speed: 52, acceleration: 8, maneuverability: 34, armor_class: 3, morale: 68,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -266,7 +266,7 @@ end
   },
   {
     name: 'Nebulon B Frigate', acronym: 'FRG', type: 'CapitalShip', terrain: 'Space', factions: emp_reb,
-    credits: 825, producing_time: 1, hyperdrive: 1, shield: 960, hull: 600,
+    credits: 825, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 960, hull: 600,
     laser_attack: 12, ion_attack: 4, ordnance_attack: 0,
     speed: 35, acceleration: 6, maneuverability: 22, armor_class: 3, morale: 72,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -276,7 +276,7 @@ end
   },
   {
     name: 'Nebulon B2 Frigate', acronym: 'FRG2', type: 'CapitalShip', terrain: 'Space', factions: emp_reb,
-    credits: 1125, producing_time: 1, hyperdrive: 1, shield: 1280, hull: 760,
+    credits: 1125, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 1280, hull: 760,
     laser_attack: 16, ion_attack: 6, ordnance_attack: 4,
     speed: 38, acceleration: 6, maneuverability: 24, armor_class: 3, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -286,7 +286,7 @@ end
   },
   {
     name: 'Dreadnaught', acronym: 'DRD', type: 'CapitalShip', terrain: 'Space', factions: mand_merc,
-    credits: 1775, producing_time: 1, hyperdrive: 1, shield: 2200, hull: 1500,
+    credits: 1775, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 2200, hull: 1500,
     laser_attack: 22, ion_attack: 4, ordnance_attack: 0,
     speed: 20, acceleration: 4, maneuverability: 12, armor_class: 4, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -296,7 +296,7 @@ end
   },
   {
     name: 'Corellian Gunship', acronym: 'GSP', type: 'CapitalShip', terrain: 'Space', factions: reb,
-    credits: 575, producing_time: 1, hyperdrive: 1, shield: 400, hull: 228,
+    credits: 575, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 400, hull: 228,
     laser_attack: 6, ion_attack: 0, ordnance_attack: 16,
     speed: 72, acceleration: 10, maneuverability: 45, armor_class: 3, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -306,7 +306,7 @@ end
   },
   {
     name: 'MC40A Light Cruiser', acronym: 'MC40A', type: 'CapitalShip', terrain: 'Space', factions: reb,
-    credits: 1475, producing_time: 1, hyperdrive: 1, shield: 1600, hull: 950,
+    credits: 1475, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 1600, hull: 950,
     laser_attack: 16, ion_attack: 6, ordnance_attack: 8,
     speed: 32, acceleration: 5, maneuverability: 20, armor_class: 4, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -316,7 +316,7 @@ end
   },
   {
     name: 'MC80 Liberty Cruiser', acronym: 'MC80L', type: 'CapitalShip', terrain: 'Space', factions: reb,
-    credits: 2950, producing_time: 2, hyperdrive: 1, shield: 3800, hull: 2200,
+    credits: 2950, producing_time: 2, hyperdrive: 1, free_jump: true, shield: 3800, hull: 2200,
     laser_attack: 36, ion_attack: 12, ordnance_attack: 6,
     speed: 22, acceleration: 4, maneuverability: 13, armor_class: 4, morale: 85,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -326,7 +326,7 @@ end
   },
   {
     name: 'MC80 Reef Home Cruiser', acronym: 'MC80R', type: 'CapitalShip', terrain: 'Space', factions: reb,
-    credits: 3175, producing_time: 3, hyperdrive: 1, shield: 4160, hull: 2280,
+    credits: 3175, producing_time: 3, hyperdrive: 1, free_jump: true, shield: 4160, hull: 2280,
     laser_attack: 40, ion_attack: 14, ordnance_attack: 8,
     speed: 22, acceleration: 4, maneuverability: 12, armor_class: 4, morale: 86,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -336,7 +336,7 @@ end
   },
   {
     name: 'MC80 HomeOne Cruiser', acronym: 'MC80A', type: 'CapitalShip', terrain: 'Space', factions: reb,
-    credits: 6625, producing_time: 5, hyperdrive: 1, shield: 9600, hull: 5400,
+    credits: 6625, producing_time: 5, hyperdrive: 1, free_jump: true, shield: 9600, hull: 5400,
     laser_attack: 75, ion_attack: 25, ordnance_attack: 16,
     speed: 15, acceleration: 3, maneuverability: 8, armor_class: 5, morale: 95,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -346,7 +346,7 @@ end
   },
   {
     name: 'Escort Carrier', acronym: 'ESC', type: 'CapitalShip', terrain: 'Space', factions: emp,
-    credits: 400, producing_time: 1, hyperdrive: 1, shield: 360, hull: 228,
+    credits: 400, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 360, hull: 228,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 15, acceleration: 3, maneuverability: 12, armor_class: 3, morale: 72,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -356,7 +356,7 @@ end
   },
   {
     name: 'Lancer Frigate', acronym: 'LNC', type: 'CapitalShip', terrain: 'Space', factions: emp,
-    credits: 825, producing_time: 1, hyperdrive: 1, shield: 800, hull: 520,
+    credits: 825, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 800, hull: 520,
     laser_attack: 20, ion_attack: 0, ordnance_attack: 0,
     speed: 40, acceleration: 7, maneuverability: 25, armor_class: 3, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -366,7 +366,7 @@ end
   },
   {
     name: 'Carrack Cruiser', acronym: 'CRK', type: 'CapitalShip', terrain: 'Space', factions: emp,
-    credits: 1125, producing_time: 1, hyperdrive: 1, shield: 1280, hull: 760,
+    credits: 1125, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 1280, hull: 760,
     laser_attack: 18, ion_attack: 4, ordnance_attack: 4,
     speed: 45, acceleration: 7, maneuverability: 26, armor_class: 3, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -376,7 +376,7 @@ end
   },
   {
     name: 'Strike Cruiser', acronym: 'STRKC', type: 'CapitalShip', terrain: 'Space', factions: emp_reb,
-    credits: 1725, producing_time: 1, hyperdrive: 1, shield: 1920, hull: 1140,
+    credits: 1725, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 1920, hull: 1140,
     laser_attack: 24, ion_attack: 6, ordnance_attack: 4,
     speed: 28, acceleration: 5, maneuverability: 18, armor_class: 4, morale: 80,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -386,7 +386,7 @@ end
   },
   {
     name: 'Victory Star Destroyer', acronym: 'VSD1', type: 'CapitalShip', terrain: 'Space', factions: emp,
-    credits: 2425, producing_time: 2, hyperdrive: 1, shield: 2880, hull: 1824,
+    credits: 2425, producing_time: 2, hyperdrive: 1, free_jump: true, shield: 2880, hull: 1824,
     laser_attack: 30, ion_attack: 8, ordnance_attack: 16,
     speed: 20, acceleration: 4, maneuverability: 12, armor_class: 4, morale: 84,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -396,7 +396,7 @@ end
   },
   {
     name: 'Imperial Star Destroyer', acronym: 'ISD1', type: 'CapitalShip', terrain: 'Space', factions: emp,
-    credits: 3475, producing_time: 3, hyperdrive: 1, shield: 4400, hull: 2800,
+    credits: 3475, producing_time: 3, hyperdrive: 1, free_jump: true, shield: 4400, hull: 2800,
     laser_attack: 44, ion_attack: 14, ordnance_attack: 8,
     speed: 18, acceleration: 3, maneuverability: 10, armor_class: 4, morale: 88,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -406,7 +406,7 @@ end
   },
   {
     name: 'Interdictor', acronym: 'INT', type: 'CapitalShip', terrain: 'Space', factions: emp,
-    credits: 2600, producing_time: 2, hyperdrive: 1, shield: 3400, hull: 2200,
+    credits: 2600, producing_time: 2, hyperdrive: 1, free_jump: true, shield: 3400, hull: 2200,
     laser_attack: 24, ion_attack: 12, ordnance_attack: 0,
     speed: 20, acceleration: 4, maneuverability: 12, armor_class: 4, morale: 80,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -416,7 +416,7 @@ end
   },
   {
     name: 'Super Star Destroyer', acronym: 'SSD', type: 'CapitalShip', terrain: 'Space', factions: emp,
-    credits: 8450, producing_time: 5, hyperdrive: 1, shield: 12000, hull: 7500,
+    credits: 8450, producing_time: 5, hyperdrive: 1, free_jump: true, shield: 12000, hull: 7500,
     laser_attack: 95, ion_attack: 30, ordnance_attack: 24,
     speed: 12, acceleration: 2, maneuverability: 5, armor_class: 5, morale: 98,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -426,7 +426,7 @@ end
   },
   {
     name: 'Mod Strike Cruiser', acronym: 'M/SC', type: 'CapitalShip', terrain: 'Space', factions: merc,
-    credits: 575, producing_time: 1, hyperdrive: 1, shield: 800, hull: 420,
+    credits: 575, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 800, hull: 420,
     laser_attack: 8, ion_attack: 2, ordnance_attack: 0,
     speed: 27, acceleration: 5, maneuverability: 20, armor_class: 3, morale: 60,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -436,7 +436,7 @@ end
   },
   {
     name: 'Assault Frigate', acronym: 'AFRG', type: 'CapitalShip', terrain: 'Space', factions: merc,
-    credits: 2125, producing_time: 1, hyperdrive: 1, shield: 2600, hull: 1650,
+    credits: 2125, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 2600, hull: 1650,
     laser_attack: 26, ion_attack: 8, ordnance_attack: 6,
     speed: 26, acceleration: 4, maneuverability: 16, armor_class: 4, morale: 74,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -446,7 +446,7 @@ end
   },
   {
     name: 'Bulk Cruiser', acronym: 'BLKC', type: 'CapitalShip', terrain: 'Space', factions: merc,
-    credits: 1425, producing_time: 1, hyperdrive: 1, shield: 1600, hull: 1140,
+    credits: 1425, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 1600, hull: 1140,
     laser_attack: 16, ion_attack: 4, ordnance_attack: 4,
     speed: 24, acceleration: 4, maneuverability: 15, armor_class: 4, morale: 68,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -456,7 +456,7 @@ end
   },
   {
     name: 'Marauder Corvette', acronym: 'MAR', type: 'CapitalShip', terrain: 'Space', factions: mand,
-    credits: 750, producing_time: 1, hyperdrive: 1, shield: 900, hull: 580,
+    credits: 750, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 900, hull: 580,
     laser_attack: 10, ion_attack: 0, ordnance_attack: 8,
     speed: 42, acceleration: 7, maneuverability: 28, armor_class: 3, morale: 62,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -466,7 +466,7 @@ end
   },
   {
     name: 'Vindicator Heavy Cruiser', acronym: 'VND', type: 'CapitalShip', terrain: 'Space', factions: mand,
-    credits: 2050, producing_time: 2, hyperdrive: 1, shield: 2400, hull: 1440,
+    credits: 2050, producing_time: 2, hyperdrive: 1, free_jump: true, shield: 2400, hull: 1440,
     laser_attack: 28, ion_attack: 8, ordnance_attack: 4,
     speed: 30, acceleration: 5, maneuverability: 18, armor_class: 4, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -476,7 +476,7 @@ end
   },
   {
     name: 'MC80C ChatNoir Cruiser', acronym: 'MC80C', type: 'CapitalShip', terrain: 'Space', factions: mand,
-    credits: 2525, producing_time: 2, hyperdrive: 1, shield: 3200, hull: 1900,
+    credits: 2525, producing_time: 2, hyperdrive: 1, free_jump: true, shield: 3200, hull: 1900,
     laser_attack: 30, ion_attack: 10, ordnance_attack: 6,
     speed: 22, acceleration: 4, maneuverability: 14, armor_class: 4, morale: 76,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -495,92 +495,92 @@ end
 [
   {
     name: 'Escort Transport', acronym: 'ETR', type: 'LightTransport', terrain: 'Space', factions: reb,
-    credits: 200, producing_time: 0, hyperdrive: 1, shield: 250, hull: 114,
+    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 250, hull: 114,
     laser_attack: 6, ion_attack: 2, ordnance_attack: 12,
     speed: 60, acceleration: 8, maneuverability: 42, armor_class: 2, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 20, capacity: 60, influence_ratio: 1,
-    groupable: true, carriable: false, armable: true, armory: false,
+    groupable: false, carriable: false, armable: true, armory: false,
     description: 'Transporte armado de tropas (60 MGLT, 250 SBD / 114 RU, lasers + íon + 12 ogivas)'
   },
   {
     name: 'YT-1300', acronym: 'CORT', type: 'LightTransport', terrain: 'Space', factions: reb,
-    credits: 130, producing_time: 0, hyperdrive: 1, shield: 120, hull: 76,
+    credits: 130, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 120, hull: 76,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 8,
     speed: 88, acceleration: 7, maneuverability: 64, armor_class: 2, morale: 70,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
-    groupable: true, carriable: false, armable: true, armory: false,
+    groupable: false, carriable: false, armable: true, armory: false,
     description: 'Cargueiro Corelliano armado padrão (88 MGLT, 120 SBD / 76 RU, torre laser + 8 mísseis)'
   },
   {
     name: 'Stormtrooper Transp', acronym: 'TRN', type: 'LightTransport', terrain: 'Space', factions: emp,
-    credits: 145, producing_time: 0, hyperdrive: 1, shield: 160, hull: 114,
+    credits: 145, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 160, hull: 114,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 8,
     speed: 56, acceleration: 7, maneuverability: 40, armor_class: 2, morale: 74,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 15, capacity: 50, influence_ratio: 1,
-    groupable: true, carriable: false, armable: true, armory: false,
+    groupable: false, carriable: false, armable: true, armory: false,
     description: 'Transporte de assalto Delta DX-9 (56 MGLT, 160 SBD / 114 RU, lasers + 8 torpedos)'
   },
   {
     name: 'Assault Transport', acronym: 'ATR', type: 'LightTransport', terrain: 'Space', factions: emp,
-    credits: 185, producing_time: 0, hyperdrive: 1, shield: 200, hull: 142,
+    credits: 185, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 142,
     laser_attack: 4, ion_attack: 2, ordnance_attack: 10,
     speed: 67, acceleration: 7, maneuverability: 52, armor_class: 2, morale: 76,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
-    groupable: true, carriable: false, armable: true, armory: false,
+    groupable: false, carriable: false, armable: true, armory: false,
     description: 'Transporte tático pesado Gamma ATR-6 (67 MGLT, 200 SBD / 142 RU, lasers + íons + 10 ogivas)'
   },
   {
     name: 'System Patrol Craft', acronym: 'SPC', type: 'LightTransport', terrain: 'Space', factions: emp,
-    credits: 250, producing_time: 0, hyperdrive: 1, shield: 400, hull: 285,
+    credits: 250, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 400, hull: 285,
     laser_attack: 7, ion_attack: 0, ordnance_attack: 8,
     speed: 78, acceleration: 13, maneuverability: 52, armor_class: 2, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
-    groupable: true, carriable: false, armable: true, armory: false,
+    groupable: false, carriable: false, armable: true, armory: false,
     description: 'Nave de patrulha pesada IPV-1 (78 MGLT, 400 SBD / 285 RU, 7 lasers + 8 mísseis)'
   },
   {
     name: 'YT-2000', acronym: 'OTANA', type: 'LightTransport', terrain: 'Space', factions: merc,
-    credits: 215, producing_time: 0, hyperdrive: 1, shield: 320, hull: 114,
+    credits: 215, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 320, hull: 114,
     laser_attack: 4, ion_attack: 2, ordnance_attack: 16,
     speed: 96, acceleration: 11, maneuverability: 69, armor_class: 2, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
-    groupable: true, carriable: false, armable: true, armory: false,
+    groupable: false, carriable: false, armable: true, armory: false,
     description: 'Cargueiro armado Otana (96 MGLT, 320 SBD / 114 RU, torres laser + íons + 16 ogivas)'
   },
   {
     name: 'Muurian Transport', acronym: 'MUTR', type: 'LightTransport', terrain: 'Space', factions: merc,
-    credits: 150, producing_time: 0, hyperdrive: 1, shield: 200, hull: 114,
+    credits: 150, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 114,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 8,
     speed: 56, acceleration: 7, maneuverability: 40, armor_class: 2, morale: 68,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 15, capacity: 50, influence_ratio: 1,
-    groupable: true, carriable: false, armable: true, armory: false,
+    groupable: false, carriable: false, armable: true, armory: false,
     description: 'Transporte armado de mercenários (56 MGLT, 200 SBD / 114 RU, 4 lasers + 8 ogivas)'
   },
   {
     name: 'Escort Shuttle', acronym: 'E/S', type: 'LightTransport', terrain: 'Space', factions: mand,
-    credits: 135, producing_time: 0, hyperdrive: 1, shield: 120, hull: 85,
+    credits: 135, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 120, hull: 85,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 8,
     speed: 72, acceleration: 9, maneuverability: 52, armor_class: 2, morale: 74,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
-    groupable: true, carriable: false, armable: true, armory: false,
+    groupable: false, carriable: false, armable: true, armory: false,
     description: 'Lançadeira de escolta Delta JV-7 (72 MGLT, 120 SBD / 85 RU, 3 lasers + torre dupla + 8 mísseis)'
   },
   {
     name: 'YT-2400', acronym: 'OUT', type: 'LightTransport', terrain: 'Space', factions: mand,
-    credits: 185, producing_time: 0, hyperdrive: 1, shield: 250, hull: 100,
+    credits: 185, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 250, hull: 100,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 12,
     speed: 102, acceleration: 13, maneuverability: 73, armor_class: 2, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
-    groupable: true, carriable: false, armable: true, armory: false,
+    groupable: false, carriable: false, armable: true, armory: false,
     description: 'Cargueiro rápido Outrider (102 MGLT, 250 SBD / 100 RU, torres duplas + 12 mísseis)'
   }
 ].each do |data|
@@ -594,7 +594,7 @@ end
 [
   {
     name: 'A-Wing', acronym: 'A-W', type: 'Interceptor', terrain: 'Space', factions: reb,
-    credits: 90, producing_time: 0, hyperdrive: 1, shield: 50, hull: 14,
+    credits: 90, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 50, hull: 14,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 12,
     speed: 120, acceleration: 21, maneuverability: 96, armor_class: 1, morale: 80,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -604,7 +604,7 @@ end
   },
   {
     name: 'X-Wing', acronym: 'X-W', type: 'Fighter', terrain: 'Space', factions: reb,
-    credits: 85, producing_time: 0, hyperdrive: 1, shield: 50, hull: 20,
+    credits: 85, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 50, hull: 20,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 6,
     speed: 100, acceleration: 16, maneuverability: 75, armor_class: 1, morale: 80,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -614,7 +614,7 @@ end
   },
   {
     name: 'B-Wing', acronym: 'B-W', type: 'Fighter', terrain: 'Space', factions: reb,
-    credits: 125, producing_time: 0, hyperdrive: 1, shield: 100, hull: 40,
+    credits: 125, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 40,
     laser_attack: 3, ion_attack: 3, ordnance_attack: 12,
     speed: 91, acceleration: 14, maneuverability: 65, armor_class: 1, morale: 82,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -624,7 +624,7 @@ end
   },
   {
     name: 'Y-Wing', acronym: 'Y-W', type: 'Bomber', terrain: 'Space', factions: reb,
-    credits: 90, producing_time: 0, hyperdrive: 1, shield: 75, hull: 40,
+    credits: 90, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 75, hull: 40,
     laser_attack: 2, ion_attack: 2, ordnance_attack: 8,
     speed: 80, acceleration: 11, maneuverability: 59, armor_class: 1, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -634,7 +634,7 @@ end
   },
   {
     name: 'TIE Fighter', acronym: 'T/F', type: 'Interceptor', terrain: 'Space', factions: emp,
-    credits: 35, producing_time: 0, hyperdrive: 0, shield: 0, hull: 9,
+    credits: 35, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 9,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 0,
     speed: 100, acceleration: 20, maneuverability: 96, armor_class: 1, morale: 70,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -644,7 +644,7 @@ end
   },
   {
     name: 'TIE Interceptor', acronym: 'T/I', type: 'Interceptor', terrain: 'Space', factions: emp,
-    credits: 55, producing_time: 0, hyperdrive: 0, shield: 0, hull: 16,
+    credits: 55, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 16,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 111, acceleration: 21, maneuverability: 104, armor_class: 1, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -654,7 +654,7 @@ end
   },
   {
     name: 'TIE Bomber', acronym: 'T/B', type: 'Bomber', terrain: 'Space', factions: emp,
-    credits: 45, producing_time: 0, hyperdrive: 0, shield: 0, hull: 28,
+    credits: 45, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 28,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 16,
     speed: 80, acceleration: 14, maneuverability: 62, armor_class: 1, morale: 72,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -664,7 +664,7 @@ end
   },
   {
     name: 'TIE Avenger', acronym: 'T/A', type: 'Interceptor', terrain: 'Space', factions: emp,
-    credits: 100, producing_time: 0, hyperdrive: 1, shield: 40, hull: 14,
+    credits: 100, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 40, hull: 14,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 8,
     speed: 133, acceleration: 16, maneuverability: 104, armor_class: 1, morale: 85,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -674,7 +674,7 @@ end
   },
   {
     name: 'TIE Defender', acronym: 'T/D', type: 'Fighter', terrain: 'Space', factions: emp,
-    credits: 140, producing_time: 0, hyperdrive: 1, shield: 100, hull: 20,
+    credits: 140, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 20,
     laser_attack: 4, ion_attack: 2, ordnance_attack: 8,
     speed: 144, acceleration: 21, maneuverability: 112, armor_class: 1, morale: 90,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -684,7 +684,7 @@ end
   },
   {
     name: 'Assault Gunboat', acronym: 'GUN', type: 'Bomber', terrain: 'Space', factions: emp,
-    credits: 115, producing_time: 0, hyperdrive: 1, shield: 100, hull: 28,
+    credits: 115, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 28,
     laser_attack: 2, ion_attack: 2, ordnance_attack: 16,
     speed: 90, acceleration: 20, maneuverability: 78, armor_class: 1, morale: 80,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -694,7 +694,7 @@ end
   },
   {
     name: 'Z-95 Headhunter', acronym: 'Z-95', type: 'Interceptor', terrain: 'Space', factions: merc,
-    credits: 60, producing_time: 0, hyperdrive: 1, shield: 20, hull: 14,
+    credits: 60, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 20, hull: 14,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 6,
     speed: 100, acceleration: 16, maneuverability: 86, armor_class: 1, morale: 65,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -704,7 +704,7 @@ end
   },
   {
     name: 'R-41 Starchaser', acronym: 'R41', type: 'Fighter', terrain: 'Space', factions: merc,
-    credits: 75, producing_time: 0, hyperdrive: 1, shield: 30, hull: 14,
+    credits: 75, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 30, hull: 14,
     laser_attack: 2, ion_attack: 2, ordnance_attack: 8,
     speed: 100, acceleration: 16, maneuverability: 75, armor_class: 1, morale: 70,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -714,7 +714,7 @@ end
   },
   {
     name: 'CloakShape Fighter', acronym: 'CLK', type: 'Fighter', terrain: 'Space', factions: merc,
-    credits: 65, producing_time: 0, hyperdrive: 1, shield: 40, hull: 24,
+    credits: 65, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 40, hull: 24,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 4,
     speed: 95, acceleration: 15, maneuverability: 72, armor_class: 1, morale: 68,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -724,7 +724,7 @@ end
   },
   {
     name: 'Skipray Blastboat', acronym: 'S/B', type: 'Bomber', terrain: 'Space', factions: merc,
-    credits: 125, producing_time: 0, hyperdrive: 1, shield: 102, hull: 61,
+    credits: 125, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 102, hull: 61,
     laser_attack: 2, ion_attack: 3, ordnance_attack: 12,
     speed: 91, acceleration: 16, maneuverability: 64, armor_class: 1, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -734,7 +734,7 @@ end
   },
   {
     name: 'T-Wing', acronym: 'T-W', type: 'Interceptor', terrain: 'Space', factions: mand,
-    credits: 70, producing_time: 0, hyperdrive: 1, shield: 20, hull: 14,
+    credits: 70, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 20, hull: 14,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 8,
     speed: 111, acceleration: 21, maneuverability: 78, armor_class: 1, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -744,7 +744,7 @@ end
   },
   {
     name: 'Pursuer', acronym: 'PES', type: 'Fighter', terrain: 'Space', factions: mand,
-    credits: 130, producing_time: 0, hyperdrive: 1, shield: 100, hull: 60,
+    credits: 130, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 60,
     laser_attack: 4, ion_attack: 2, ordnance_attack: 8,
     speed: 95, acceleration: 14, maneuverability: 70, armor_class: 1, morale: 80,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -754,7 +754,7 @@ end
   },
   {
     name: 'Supa Fighter', acronym: 'SUP/F', type: 'Fighter', terrain: 'Space', factions: mand,
-    credits: 100, producing_time: 0, hyperdrive: 1, shield: 80, hull: 38,
+    credits: 100, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 80, hull: 38,
     laser_attack: 2, ion_attack: 1, ordnance_attack: 8,
     speed: 89, acceleration: 16, maneuverability: 88, armor_class: 1, morale: 80,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -764,7 +764,7 @@ end
   },
   {
     name: 'StarViper', acronym: 'STV', type: 'Fighter', terrain: 'Space', factions: mand,
-    credits: 125, producing_time: 0, hyperdrive: 1, shield: 100, hull: 35,
+    credits: 125, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 35,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 8,
     speed: 120, acceleration: 20, maneuverability: 102, armor_class: 1, morale: 88,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -774,7 +774,7 @@ end
   },
   {
     name: 'Firespray', acronym: 'FRS', type: 'Bomber', terrain: 'Space', factions: mand,
-    credits: 115, producing_time: 0, hyperdrive: 1, shield: 106, hull: 62,
+    credits: 115, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 106, hull: 62,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 10,
     speed: 91, acceleration: 16, maneuverability: 72, armor_class: 1, morale: 85,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -793,73 +793,73 @@ end
 [
   {
     name: 'Missiles', acronym: 'M', type: 'Armament', terrain: 'Space', factions: all,
-    credits: 5, producing_time: 0, hyperdrive: 0, shield: 0, hull: 0,
+    credits: 5, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
     laser_attack: 0, ion_attack: 0, ordnance_attack: 10,
     speed: 220, acceleration: 0, maneuverability: 60, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 0, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: false, armory: false,
-    description: 'Míssil rápido ideal contra caças (1.0x)'
+    description: '[Warhead/Ordnance] Míssil rápido ideal contra caças (1.0x)'
   },
   {
     name: 'Proton Torpedoes', acronym: 'PT', type: 'Armament', terrain: 'Space', factions: all,
-    credits: 6, producing_time: 0, hyperdrive: 0, shield: 0, hull: 0,
+    credits: 6, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
     laser_attack: 0, ion_attack: 0, ordnance_attack: 15,
     speed: 110, acceleration: 0, maneuverability: 30, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 0, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: false, armory: false,
-    description: 'Torpedo padrão contra capitais (1.5x)'
+    description: '[Warhead/Ordnance] Torpedo padrão contra capitais (1.5x)'
   },
   {
     name: 'Ion Pulse Torpedoes', acronym: 'IPT', type: 'Armament', terrain: 'Space', factions: reb,
-    credits: 7, producing_time: 0, hyperdrive: 0, shield: 0, hull: 0,
+    credits: 7, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
     laser_attack: 0, ion_attack: 0, ordnance_attack: 20,
     speed: 130, acceleration: 0, maneuverability: 30, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 0, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: false, armory: false,
-    description: 'Torpedo de ions contra capitais (2.0x)'
+    description: '[Warhead/Ordnance] Torpedo de ions contra capitais (2.0x)'
   },
   {
-    name: 'Ion Pulse Torpedoes + Chaff', acronym: 'IPT', type: 'Armament', terrain: 'Space', factions: reb,
-    credits: 9, producing_time: 0, hyperdrive: 0, shield: 0, hull: 0,
-    laser_attack: 0, ion_attack: 0, ordnance_attack: 20,
-    speed: 130, acceleration: 0, maneuverability: 30, armor_class: 1, morale: 100,
-    siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 0, capacity: 0, influence_ratio: 1,
-    groupable: true, carriable: true, armable: false, armory: false,
-    description: 'Torpedo de ions contra capitais (2.0x) e Defesa contra mísseis guiados (+15 evasão)'
-  },
-  {
-    name: 'Missiles + Chaff', acronym: 'M+Chf', type: 'Armament', terrain: 'Space', factions: all,
-    credits: 7, producing_time: 0, hyperdrive: 0, shield: 0, hull: 0,
+    name: 'Missiles + Counter', acronym: 'M+Ct', type: 'Armament', terrain: 'Space', factions: all,
+    credits: 7, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
     laser_attack: 0, ion_attack: 0, ordnance_attack: 10,
     speed: 220, acceleration: 0, maneuverability: 60, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 0, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: false, armory: false,
-    description: 'Míssil rápido ideal contra caças (1.0x) e Defesa contra mísseis guiados (+15 evasão)'
+    description: '[Warhead/Ordnance/Counter] Míssil rápido ideal contra caças (1.0x) e Defesa contra mísseis guiados (+15 evasão)'
   },
   {
-    name: 'Proton Torpedoes + Chaff', acronym: 'PT+Chf', type: 'Armament', terrain: 'Space', factions: all,
-    credits: 8, producing_time: 0, hyperdrive: 0, shield: 0, hull: 0,
+    name: 'Proton Torpedoes + Counter', acronym: 'PT+Ct', type: 'Armament', terrain: 'Space', factions: all,
+    credits: 8, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
     laser_attack: 0, ion_attack: 0, ordnance_attack: 15,
     speed: 110, acceleration: 0, maneuverability: 30, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 0, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: false, armory: false,
-    description: 'Torpedo padrão contra capitais (1.5x) e Defesa contra mísseis guiados (+15 evasão)'
+    description: '[Warhead/Ordnance/Counter] Torpedo padrão contra capitais (1.5x) e Defesa contra mísseis guiados (+15 evasão)'
   },
   {
-    name: 'Chaff', acronym: 'Chf', type: 'Armament', terrain: 'Space', factions: all,
-    credits: 2, producing_time: 0, hyperdrive: 0, shield: 0, hull: 0,
+    name: 'Ion Pulse Torpedoes + Counter', acronym: 'IPT+Ct', type: 'Armament', terrain: 'Space', factions: reb,
+    credits: 9, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
+    laser_attack: 0, ion_attack: 0, ordnance_attack: 20,
+    speed: 130, acceleration: 0, maneuverability: 30, armor_class: 1, morale: 100,
+    siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
+    weight: 0, capacity: 0, influence_ratio: 1,
+    groupable: true, carriable: true, armable: false, armory: false,
+    description: '[Warhead/Ordnance] Torpedo de ions contra capitais (2.0x) e Defesa contra mísseis guiados (+15 evasão)'
+  },
+  {
+    name: 'Counter', acronym: 'Ct', type: 'Armament', terrain: 'Space', factions: all,
+    credits: 2, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
     laser_attack: 0, ion_attack: 0, ordnance_attack: 0,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 0, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: false, armory: false,
-    description: 'Defesa contra mísseis guiados (+15 evasão)'
+    description: '[Countermeasure] Defesa contra mísseis guiados (+15 evasão)'
   }
 ].each do |data|
   factions = data.delete(:factions)
@@ -872,7 +872,7 @@ end
 [
   {
     name: 'Jedi Master', acronym: 'JEDM', type: 'Warrior', terrain: 'Ground', factions: reb,
-    credits: 195, producing_time: 0, hyperdrive: 1, shield: 0, hull: 630,
+    credits: 290, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 630,
     laser_attack: 22, ion_attack: 0, ordnance_attack: 0,
     speed: 62, acceleration: 16, maneuverability: 94, armor_class: 1, morale: 100,
     siege_power: 6, force_power: 92, command_bonus: 25, rank: 2,
@@ -882,17 +882,17 @@ end
   },
   {
     name: 'Jedi Knight', acronym: 'JEDK', type: 'Warrior', terrain: 'Ground', factions: reb,
-    credits: 135, producing_time: 0, hyperdrive: 1, shield: 0, hull: 500,
+    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 500,
     laser_attack: 16, ion_attack: 0, ordnance_attack: 0,
     speed: 60, acceleration: 15, maneuverability: 90, armor_class: 1, morale: 92,
     siege_power: 4, force_power: 72, command_bonus: 15, rank: 1,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
-    description: 'Cavaleiro/Aprendiz (Rank 1): (+15% moral aliada); ágil contra infantaria e sabotagem'
+    description: 'Aprendiz (Rank 1): (+15% moral aliada); ágil contra infantaria e sabotagem'
   },
   {
     name: 'Sith Lord', acronym: 'SITH', type: 'Warrior', terrain: 'Ground', factions: emp,
-    credits: 195, producing_time: 0, hyperdrive: 1, shield: 0, hull: 680,
+    credits: 290, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 680,
     laser_attack: 26, ion_attack: 0, ordnance_attack: 0,
     speed: 64, acceleration: 16, maneuverability: 92, armor_class: 1, morale: 100,
     siege_power: 8, force_power: 95, command_bonus: 20, rank: 2,
@@ -902,7 +902,7 @@ end
   },
   {
     name: 'Darth', acronym: 'DRTH', type: 'Warrior', terrain: 'Ground', factions: emp,
-    credits: 135, producing_time: 0, hyperdrive: 1, shield: 0, hull: 530,
+    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 530,
     laser_attack: 20, ion_attack: 0, ordnance_attack: 0,
     speed: 62, acceleration: 15, maneuverability: 88, armor_class: 1, morale: 92,
     siege_power: 5, force_power: 75, command_bonus: 12, rank: 1,
@@ -912,7 +912,7 @@ end
   },
   {
     name: 'Force Master', acronym: 'DKMS', type: 'Warrior', terrain: 'Ground', factions: merc,
-    credits: 180, producing_time: 0, hyperdrive: 1, shield: 0, hull: 600,
+    credits: 270, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 600,
     laser_attack: 23, ion_attack: 0, ordnance_attack: 2,
     speed: 62, acceleration: 15, maneuverability: 90, armor_class: 1, morale: 96,
     siege_power: 9, force_power: 80, command_bonus: 15, rank: 2,
@@ -922,7 +922,7 @@ end
   },
   {
     name: 'Force Adept', acronym: 'FADP', type: 'Warrior', terrain: 'Ground', factions: merc,
-    credits: 120, producing_time: 0, hyperdrive: 1, shield: 0, hull: 480,
+    credits: 180, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 480,
     laser_attack: 17, ion_attack: 0, ordnance_attack: 2,
     speed: 60, acceleration: 15, maneuverability: 86, armor_class: 1, morale: 88,
     siege_power: 6, force_power: 58, command_bonus: 8, rank: 1,
@@ -932,7 +932,7 @@ end
   },
   {
     name: 'Mandalor Assassin', acronym: 'MDAS', type: 'Warrior', terrain: 'Ground', factions: mand,
-    credits: 180, producing_time: 0, hyperdrive: 1, shield: 50, hull: 600,
+    credits: 270, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 50, hull: 600,
     laser_attack: 18, ion_attack: 0, ordnance_attack: 12,
     speed: 68, acceleration: 17, maneuverability: 90, armor_class: 2, morale: 98,
     siege_power: 9, force_power: 0, command_bonus: 15, rank: 2,
@@ -942,7 +942,7 @@ end
   },
   {
     name: 'Bounty Hunter', acronym: 'BNTH', type: 'Warrior', terrain: 'Ground', factions: mand,
-    credits: 120, producing_time: 0, hyperdrive: 1, shield: 100, hull: 480,
+    credits: 180, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 50, hull: 480,
     laser_attack: 14, ion_attack: 0, ordnance_attack: 8,
     speed: 64, acceleration: 16, maneuverability: 85, armor_class: 2, morale: 90,
     siege_power: 6, force_power: 0, command_bonus: 8, rank: 1,
@@ -961,121 +961,121 @@ end
 [
   {
     name: 'Rebel Trooper', acronym: 'RTRP', type: 'Infantry', terrain: 'Ground', factions: reb,
-    credits: 3, producing_time: 0, hyperdrive: 0, shield: 0, hull: 10,
+    credits: 3, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 10,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 0,
     speed: 22, acceleration: 6, maneuverability: 48, armor_class: 1, morale: 65,
     siege_power: 2, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 1, capacity: 0, influence_ratio: 1,
+    weight: 1, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
     description: 'Infantry: Infantaria padrão Rebelde de ocupação e cobertura'
   },
   {
     name: 'Rebel Vanguard', acronym: 'RVNG', type: 'Infantry', terrain: 'Ground', factions: reb,
-    credits: 7, producing_time: 0, hyperdrive: 0, shield: 0, hull: 16,
+    credits: 7, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 16,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 3,
     speed: 18, acceleration: 4, maneuverability: 42, armor_class: 2, morale: 72,
     siege_power: 4, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 1, capacity: 0, influence_ratio: 1,
+    weight: 1, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
     description: 'HeavyTrooper: Infantaria pesada antiveículo com lança-foguetes'
   },
   {
     name: 'Repulsor Artillery', acronym: 'T2-B', type: 'Artillery', terrain: 'Ground', factions: reb,
-    credits: 24, producing_time: 0, hyperdrive: 0, shield: 35, hull: 55,
+    credits: 24, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 35, hull: 55,
     laser_attack: 8, ion_attack: 0, ordnance_attack: 6,
     speed: 42, acceleration: 9, maneuverability: 44, armor_class: 3, morale: 80,
     siege_power: 10, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 5, capacity: 0, influence_ratio: 1,
+    weight: 5, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
     description: 'Artillery: Blindado leve de apoio de fogo com escudo repulsor'
   },
   {
     name: 'Stormtrooper', acronym: 'STRP', type: 'Infantry', terrain: 'Ground', factions: emp,
-    credits: 3, producing_time: 0, hyperdrive: 0, shield: 0, hull: 11,
+    credits: 3, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 11,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 0,
     speed: 20, acceleration: 5, maneuverability: 45, armor_class: 1, morale: 68,
     siege_power: 2, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 1, capacity: 0, influence_ratio: 1,
+    weight: 1, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
     description: 'Infantry: Tropa de assalto padrão do Império com armadura plastoide'
   },
   {
     name: 'Shock Trooper', acronym: 'SHCK', type: 'Infantry', terrain: 'Ground', factions: emp,
-    credits: 8, producing_time: 0, hyperdrive: 0, shield: 0, hull: 18,
+    credits: 8, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 18,
     laser_attack: 3, ion_attack: 0, ordnance_attack: 3,
     speed: 17, acceleration: 4, maneuverability: 40, armor_class: 2, morale: 75,
     siege_power: 5, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 1, capacity: 0, influence_ratio: 1,
+    weight: 1, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
     description: 'HeavyTrooper: Infantaria pesada Imperial com repetidor e mísseis'
   },
   {
     name: 'AT-ST Walker', acronym: 'AT-ST', type: 'Artillery', terrain: 'Ground', factions: emp,
-    credits: 25, producing_time: 0, hyperdrive: 0, shield: 0, hull: 85,
+    credits: 25, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 85,
     laser_attack: 10, ion_attack: 0, ordnance_attack: 6,
     speed: 35, acceleration: 7, maneuverability: 35, armor_class: 3, morale: 82,
     siege_power: 11, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 5, capacity: 0, influence_ratio: 1,
+    weight: 5, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
     description: 'Artillery: Walker bípede de fogo pesado e supressão de área'
   },
   {
     name: 'Mercenary Trooper', acronym: 'MTRP', type: 'Infantry', terrain: 'Ground', factions: merc,
-    credits: 3, producing_time: 0, hyperdrive: 0, shield: 0, hull: 10,
+    credits: 3, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 10,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 0,
     speed: 21, acceleration: 5, maneuverability: 46, armor_class: 1, morale: 60,
     siege_power: 2, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 1, capacity: 0, influence_ratio: 1,
+    weight: 1, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
     description: 'Infantry: Soldado contratado versátil de linha de frente'
   },
   {
     name: 'Mercenary Bruiser', acronym: 'MBRS', type: 'Infantry', terrain: 'Ground', factions: merc,
-    credits: 8, producing_time: 0, hyperdrive: 0, shield: 0, hull: 17,
+    credits: 8, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 17,
     laser_attack: 3, ion_attack: 0, ordnance_attack: 3,
     speed: 18, acceleration: 4, maneuverability: 41, armor_class: 2, morale: 68,
     siege_power: 5, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 1, capacity: 0, influence_ratio: 1,
+    weight: 1, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
     description: 'HeavyTrooper: Mercenário blindado com canhão blaster pesado e detonadores'
   },
   {
     name: 'Hailfire Artillery', acronym: 'HLFR', type: 'Artillery', terrain: 'Ground', factions: merc,
-    credits: 24, producing_time: 0, hyperdrive: 0, shield: 15, hull: 60,
+    credits: 24, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 15, hull: 60,
     laser_attack: 6, ion_attack: 0, ordnance_attack: 9,
     speed: 48, acceleration: 10, maneuverability: 42, armor_class: 3, morale: 75,
     siege_power: 12, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 5, capacity: 0, influence_ratio: 1,
+    weight: 5, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
     description: 'Artillery: Plataforma móvel de salvas de mísseis de longo alcance'
   },
   {
     name: 'Mandalorian Trooper', acronym: 'MDTR', type: 'Infantry', terrain: 'Ground', factions: mand,
-    credits: 6, producing_time: 0, hyperdrive: 0, shield: 10, hull: 12,
+    credits: 6, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 10, hull: 12,
     laser_attack: 3, ion_attack: 0, ordnance_attack: 0,
     speed: 26, acceleration: 7, maneuverability: 54, armor_class: 2, morale: 76,
     siege_power: 3, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 1, capacity: 0, influence_ratio: 1,
+    weight: 1, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
     description: 'Infantry: Guerreiro de clã com armadura leve e propulsor tático'
   },
   {
     name: 'Mandalorian Heavy', acronym: 'MDHV', type: 'Infantry', terrain: 'Ground', factions: mand,
-    credits: 11, producing_time: 0, hyperdrive: 0, shield: 15, hull: 20,
+    credits: 11, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 15, hull: 20,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 4,
     speed: 22, acceleration: 5, maneuverability: 46, armor_class: 2, morale: 82,
     siege_power: 6, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 1, capacity: 0, influence_ratio: 1,
+    weight: 1, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
     description: 'HeavyTrooper: Especialista em beskar com lança-mísseis e blaster rotativo'
   },
   {
     name: 'Basilisk Artillery', acronym: 'BSLK', type: 'Artillery', terrain: 'Ground', factions: mand,
-    credits: 29, producing_time: 0, hyperdrive: 0, shield: 25, hull: 80,
+    credits: 29, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 25, hull: 80,
     laser_attack: 11, ion_attack: 0, ordnance_attack: 7,
     speed: 40, acceleration: 8, maneuverability: 40, armor_class: 3, morale: 86,
     siege_power: 12, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 5, capacity: 0, influence_ratio: 1,
+    weight: 5, capacity: 0, influence_ratio: 10,
     groupable: true, carriable: true, armable: false, armory: false,
     description: 'Artillery: Unidade pesada de bombardeio e assalto planetário'
   }
