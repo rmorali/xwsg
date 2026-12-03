@@ -85,8 +85,14 @@ class Setup < ApplicationRecord
     - Corpo: 1 a 3 parágrafos bem articulados separados por linha em branco. Não use Markdown, listas, negrito ou blocos de código.
   PROMPT
 
+  validates :manual_combats_enabled, inclusion: { in: [true, false] }
+
   def self.current
     Setup.last
+  end
+
+  def external_combats_enabled?
+    manual_combats_enabled?
   end
 
   def effective_combat_prompt

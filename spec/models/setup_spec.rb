@@ -14,6 +14,14 @@ RSpec.describe Setup, type: :model do
     expect(setup.builder_unit).to be_a(String)
     expect(setup.ai).to be_truthy
     expect(setup.ai_level).to be_a(Integer)
+    expect(setup.manual_combats_enabled).to be(true)
+    expect(setup.external_combats_enabled?).to be(true)
+  end
+
+  it 'validates manual_combats_enabled as boolean' do
+    invalid_setup = build(:setup, manual_combats_enabled: nil)
+    expect(invalid_setup).not_to be_valid
+    expect(invalid_setup.errors[:manual_combats_enabled]).to be_present
   end
 
   describe '.current' do

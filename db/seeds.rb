@@ -1088,16 +1088,17 @@ end
 # 4. CONFIGURAÇÃO INICIAL DA PARTIDA & ADMIN
 # ==============================================================================
 Setup.create!(
-  planet_income_ratio: 10,
-  initial_credits: 9000,
+  planet_income_ratio: 20,
+  initial_credits: 8000,
   initial_planets: 2,
   initial_wormholes: 3,
-  minimum_fleet_for_dominate: 12000,
+  minimum_fleet_for_dominate: 10000,
   minimum_fleet_for_build: 1,
   builder_unit: 'CapitalShip',
   upgrade_cost: 1500,
   ai: true,
-  ai_level: 4
+  ai_level: 2,
+  manual_combats_enabled: true
 )
 
 AdminUser.create!(email: 'setup@xwsg.com', password: '123456', password_confirmation: '123456') if Rails.env.development?

@@ -123,6 +123,7 @@ class SetupsController < ApplicationController
       :builder_unit,
       :ai,
       :ai_level,
+      :manual_combats_enabled,
       :combat_system_prompt,
       :narrative_system_prompt
     )
