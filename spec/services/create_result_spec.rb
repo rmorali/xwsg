@@ -10,14 +10,22 @@ RSpec.describe CreateResult, type: :service do
     @fleet_b = create(:fleet, squad: @squad_b, planet: planet)
   end
 
-  it 'creates results table for planets in attack' do
+  it 'creates results table only for planets under attack' do
+    peaceful_planet = create(:planet)
+    peaceful_fleet = create(:fleet, squad: @squad_a, planet: peaceful_planet)
+
     CreateResult.new.create!
-    expect(Result.count).to be > 1
+
+    expect(Result.count).to eq(2)
+    expect(Result.find_by(fleet: @fleet_a)).to be_present
+    expect(Result.find_by(fleet: @fleet_b)).to be_present
+    expect(Result.find_by(fleet: peaceful_fleet)).to be_nil
   end
 
-  it 'copies shield and hull from fleet when present' do
+  it 'copies shield, hull, armament and ready_in from fleet when present' do
+    armament = create(:unit, type: 'Armament')
     cap_unit = create(:unit, type: 'CapitalShip', shield: 500, hull: 800)
-    damaged_cap = create(:fleet, unit: cap_unit, squad: @squad_a, planet: planet, quantity: 1, shield: 120, hull: 450, level: 2)
+    damaged_cap = create(:fleet, unit: cap_unit, squad: @squad_a, planet: planet, quantity: 1, shield: 120, hull: 450, level: 2, ready_in: 1, armament: armament)
 
     CreateResult.new.create!
 
@@ -25,6 +33,10 @@ RSpec.describe CreateResult, type: :service do
     expect(result.shield).to eq(120)
     expect(result.hull).to eq(450)
     expect(result.level).to eq(3)
+    expect(result.ready_in).to eq(1)
+    expect(result.armament).to eq(armament)
+    expect(result.description).to match(/Distancia de ataque:.* [3-7]km/m)
+    expect(result.description).to include('Iniciativa de ataque:')
   end
 
   it 'falls back to unit base shield and hull when fleet values are nil' do

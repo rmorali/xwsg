@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe ApplyResult, type: :service do
   let(:planet) { create(:planet) }
+
   before(:each) do
     @squad_a = create(:squad)
     @squad_b = create(:squad)
@@ -10,36 +11,40 @@ RSpec.describe ApplyResult, type: :service do
     CreateResult.new.create!
     @result = Result.last
     @fleet = @result.fleet
+    @other_squad = @fleet.squad == @squad_a ? @squad_b : @squad_a
   end
 
   context 'blasted units' do
-    it 'all of them' do
+    it 'destroys all units when blasted equals quantity' do
       @result.update(blasted: 10)
       ApplyResult.new(@result).blast!
-      expect(@result.reload.fleet).to be nil
+      expect(@result.reload.fleet).to be_nil
     end
-    it 'only one' do
+
+    it 'reduces fleet quantity when partially blasted' do
       @result.update(blasted: 1)
       ApplyResult.new(@result).blast!
-      expect(@fleet.quantity).to eq(9)
+      expect(@fleet.reload.quantity).to eq(9)
     end
   end
 
   context 'Fled units' do
     before do
+      @fleet.unit.update!(hyperdrive: 1, free_jump: true)
       @destination = create(:planet)
       @route = create(:route, vector_a: planet, vector_b: @destination)
     end
-    it 'all of them' do
+
+    it 'moves the entire fleet when all units flee' do
       @result.update(fled: 10)
       ApplyResult.new(@result).flee!
-      expect(@result.reload.fleet).to be nil
-      expect(Fleet.last.quantity).to eq(10)
-      expect(Fleet.last.planet).to eq(@destination)
-    end
-    it 'only one' do
-      @result.update(fled: 1)
 
+      expect(@fleet.reload.quantity).to eq(10)
+      expect(@fleet.planet).to eq(@destination)
+    end
+
+    it 'splits the fleet when only part of the units flee' do
+      @result.update(fled: 1)
       original_fleet = @result.fleet
 
       expect {
@@ -49,34 +54,50 @@ RSpec.describe ApplyResult, type: :service do
       expect(original_fleet.reload.quantity).to eq(9)
 
       new_fleet = Fleet.where(planet: @destination).last
-
       expect(new_fleet.quantity).to eq(1)
       expect(new_fleet.planet).to eq(@destination)
     end
-    it 'best route allied planets' do
+
+    it 'prefers allied planets that are not under attack' do
       @allied_destination = create(:planet)
-      @route = create(:route, vector_a: planet, vector_b: @allied_destination)
-      @fleet_c = create(:fleet, quantity: 10, squad: @squad_b, planet: @allied_destination)
+      create(:route, vector_a: planet, vector_b: @allied_destination)
+      create(:fleet, quantity: 10, squad: @fleet.squad, planet: @allied_destination)
+
       @result.update(fled: 10)
       ApplyResult.new(@result).flee!
-      expect(Fleet.last.quantity).to eq(10)
-      expect(Fleet.last.squad).to eq(@squad_b)
-      expect(Fleet.last.planet).to eq(@allied_destination)
+
+      expect(@fleet.reload.quantity).to eq(10)
+      expect(@fleet.squad).to eq(@result.squad)
+      expect(@fleet.planet).to eq(@allied_destination)
+    end
+
+    it 'ignores flee and resets fled to 0 in apply! when unit is not movable' do
+      @fleet.unit.update!(hyperdrive: 0)
+      @result.update!(quantity: 10, blasted: 2, fled: 4, captured: 0)
+
+      ApplyResult.new(@result).apply!
+
+      expect(@result.reload.fled).to eq(0)
+      expect(@result.final_quantity).to eq(8)
+      expect(@fleet.reload.planet).to eq(planet)
+      expect(@fleet.quantity).to eq(8)
     end
   end
 
   context 'captured units' do
-    it 'all of them' do
-      @result.update(captured: 10, captor: @squad_b, blocked: true)
-      ApplyResult.new(@result).capture!
-      expect(@result.reload.fleet).to be nil
-      expect(Fleet.last.quantity).to eq(10)
-      expect(Fleet.last.squad).to eq(@squad_b)
-      expect(Fleet.last.blocked).to be true
-    end
-    it 'only one' do
-      @result.update(captured: 1, captor: @squad_b)
+    it 'transfers the entire fleet to captor and marks it blocked' do
+      @result.update(captured: 10, captor: @other_squad, blocked: true)
+      applier = ApplyResult.new(@result)
+      applier.capture!
 
+      expect(@fleet.reload.quantity).to eq(10)
+      expect(@fleet.squad).to eq(@other_squad)
+      expect(@fleet.blocked).to be true
+      expect(applier.captured_fleet_ids).to include(@fleet.id)
+    end
+
+    it 'splits the fleet when only part of the units are captured' do
+      @result.update(captured: 1, captor: @other_squad)
       original_fleet = @result.fleet
 
       expect {
@@ -85,31 +106,51 @@ RSpec.describe ApplyResult, type: :service do
 
       expect(original_fleet.reload.quantity).to eq(9)
 
-      new_fleet = Fleet.where(squad: @squad_b).where.not(id: original_fleet.id).last
-
+      new_fleet = Fleet.where(squad: @other_squad).where.not(id: original_fleet.id).last
       expect(new_fleet.quantity).to eq(1)
-      expect(new_fleet.squad).to eq(@squad_b)
+      expect(new_fleet.squad).to eq(@other_squad)
+      expect(new_fleet.blocked).to be true
     end
   end
 
-  context 'unload carrier' do
+  context 'carrier cargo handling' do
     before(:each) do
-      @cargo = create(:fleet, quantity: 10, squad: @squad_b, carrier: @fleet_b, planet: planet)
+      @ready_cargo = create(:fleet, quantity: 5, squad: @fleet.squad, carrier: @fleet, planet: planet, ready_in: 0)
+      @building_cargo = create(:fleet, quantity: 1, squad: @fleet.squad, carrier: @fleet, planet: planet, ready_in: 2)
     end
-    it 'when totally destroyed' do
+
+    it 'unloads ready cargo and destroys in-production cargo when carrier is totally destroyed' do
       @result.update(blasted: 10)
       ApplyResult.new(@result).blast!
-      expect(@cargo.reload.carrier).to_not eq(@fleet_b)
+
+      expect(@ready_cargo.reload.carrier).to be_nil
+      expect(Fleet.find_by(id: @building_cargo.id)).to be_nil
     end
-    it 'when fled' do
+
+    it 'unloads cargo when carrier flees' do
+      @fleet.unit.update!(hyperdrive: 1, free_jump: true)
+      destination = create(:planet)
+      create(:route, vector_a: planet, vector_b: destination)
+
       @result.update(fled: 1)
       ApplyResult.new(@result).flee!
-      expect(@cargo.reload.carrier).to_not eq(@fleet_b)
+
+      expect(@ready_cargo.reload.carrier).to be_nil
+      expect(@building_cargo.reload.carrier).to be_nil
     end
-    it 'when captured' do
-      @result.update(captured: 1)
-      ApplyResult.new(@result).capture!
-      expect(@cargo.reload.carrier).to_not eq(@fleet_b)
+
+    it 'unloads ready cargo and transfers in-production cargo to captor when carrier is captured' do
+      @result.update(captured: 10, captor: @other_squad)
+      applier = ApplyResult.new(@result)
+      applier.capture!
+
+      expect(@ready_cargo.reload.carrier).to be_nil
+      expect(@ready_cargo.squad).not_to eq(@other_squad)
+
+      expect(@building_cargo.reload.squad).to eq(@other_squad)
+      expect(@building_cargo.blocked).to be true
+      expect(@building_cargo.carrier).to eq(@fleet)
+      expect(applier.captured_fleet_ids).to include(@fleet.id, @building_cargo.id)
     end
   end
 

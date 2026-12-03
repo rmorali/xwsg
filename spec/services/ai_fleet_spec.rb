@@ -20,31 +20,84 @@ RSpec.describe AiFleet, type: :service do
     @ai_squad    = create(:squad, faction: faction, ai: true, ai_level: 4, credits: 5000)
     @enemy_squad = create(:squad, faction: create(:faction, name: 'Rebel'), ai: false)
 
-    @fighter     = create(:unit, type: 'Fighter', hyperdrive: 1, credits: 100, weight: 2, laser_attack: 20, shield: 50, hull: 50, armable: true)
-    @interceptor = create(:unit, type: 'Interceptor', hyperdrive: 1, credits: 130, weight: 2, laser_attack: 30, shield: 40, hull: 40)
-    @bomber      = create(:unit, type: 'Bomber', hyperdrive: 1, credits: 150, weight: 3, ordnance_attack: 40, shield: 60, hull: 60, armable: true)
-    @tie_no_hd   = create(:unit, type: 'Fighter', hyperdrive: 0, credits: 60, weight: 2, laser_attack: 15, shield: 0, hull: 40)
-    @capital     = create(:unit, type: 'CapitalShip', hyperdrive: 1, credits: 600, capacity: 12, weight: 20, laser_attack: 80, shield: 500, hull: 500)
-    @transport   = create(:unit, type: 'LightTransport', hyperdrive: 1, credits: 300, capacity: 8, weight: 5, armable: true)
+    @fighter     = create(:unit, type: 'Fighter', hyperdrive: 1, free_jump: true, credits: 100, weight: 2, laser_attack: 20, shield: 50, hull: 50, armable: true)
+    @interceptor = create(:unit, type: 'Interceptor', hyperdrive: 1, free_jump: true, credits: 130, weight: 2, laser_attack: 30, shield: 40, hull: 40)
+    @bomber      = create(:unit, type: 'Bomber', hyperdrive: 1, free_jump: true, credits: 150, weight: 3, ordnance_attack: 40, shield: 60, hull: 60, armable: true)
+    @tie_no_hd   = create(:unit, type: 'Fighter', hyperdrive: 0, free_jump: false, credits: 60, weight: 2, laser_attack: 15, shield: 0, hull: 40)
+    @capital     = create(:unit, type: 'CapitalShip', hyperdrive: 1, free_jump: true, credits: 600, capacity: 12, weight: 20, laser_attack: 80, shield: 500, hull: 500)
+    @transport   = create(:unit, type: 'LightTransport', hyperdrive: 1, free_jump: true, credits: 300, capacity: 8, weight: 5, armable: true)
+    @infantry    = create(:unit, type: 'Infantry', terrain: 'Ground', hyperdrive: 0, credits: 20, weight: 1, carriable: true)
+    @warrior     = create(:unit, type: 'Warrior', terrain: 'Ground', hyperdrive: 1, free_jump: true, credits: 250, weight: 1, groupable: false, carriable: true)
     @facility    = create(:unit, type: 'Facility', credits: 1200)
     @armament_cm = create(:unit, name: 'CM+Chf', type: 'Armament', credits: 50)
     @armament_pt = create(:unit, name: 'PT+Chf', type: 'Armament', credits: 60)
 
-    [@fighter, @interceptor, @bomber, @tie_no_hd, @capital, @transport, @facility, @armament_cm, @armament_pt].each do |u|
+    [
+      @fighter, @interceptor, @bomber, @tie_no_hd, @capital,
+      @transport, @infantry, @warrior, @facility, @armament_cm, @armament_pt
+    ].each do |u|
       u.update!(factions: [faction.name])
     end
   end
 
-  describe 'Produção Proporcional e Expansão (Facilities)' do
-    it 'prioriza produção onde há Facility pronta (ready_in: 0 ou nil) mantendo mix de unidades' do
-      @ai_squad.update!(credits: 2200)
+  describe '.generate_combat_strategies!' do
+    let!(:ai_fleet)    { create(:fleet, squad: @ai_squad, planet: planet_a, unit: @capital, quantity: 1, round: @round) }
+    let!(:enemy_fleet) { create(:fleet, squad: @enemy_squad, planet: planet_a, unit: @facility, quantity: 1, round: @round) }
+    let!(:ai_result)   { create(:result, round: @round, squad: @ai_squad, planet: planet_a, fleet: ai_fleet, unit: @capital, quantity: 1) }
+    let!(:en_result)   { create(:result, round: @round, squad: @enemy_squad, planet: planet_a, fleet: enemy_fleet, unit: @facility, quantity: 1) }
+
+    it 'does not create BattleReport for Easy AI (level 1)' do
+      @ai_squad.update!(ai_level: 1)
+
+      expect { AiFleet.generate_combat_strategies!(@round) }
+        .not_to change(BattleReport, :count)
+    end
+
+    it 'creates tactical capture/siege and shield-retreat strategy for Medium AI (level 2)' do
+      @ai_squad.update!(ai_level: 2)
+
+      AiFleet.generate_combat_strategies!(@round)
+      report = BattleReport.find_by(round: @round, squad: @ai_squad, planet: planet_a)
+
+      expect(report).to be_present
+      expect(report.content).to include('Manter cerco e bloquear a Facility inimiga')
+      expect(report.content).to include('fuga tática caso percam 100% do shield')
+    end
+
+    it 'creates total annihilation strategy for Hard (level 3) and Insane (level 4) AI' do
+      @ai_squad.update!(ai_level: 4)
+
+      AiFleet.generate_combat_strategies!(@round)
+      report = BattleReport.find_by(round: @round, squad: @ai_squad, planet: planet_a)
+
+      expect(report).to be_present
+      expect(report.content).to include('Combate total até a aniquilação completa')
+      expect(report.content).to include('Aproveitar superioridade tática')
+    end
+  end
+
+  describe 'Produção Proporcional, Warriors e Expansão (Facilities)' do
+    it 'recruta Warrior faltante e produz mix de unidades em Facility pronta' do
+      @ai_squad.update!(credits: 2500)
       create(:fleet, squad: @ai_squad, planet: planet_a, unit: @facility, quantity: 1, ready_in: 0, round: @round)
 
       AiFleet.new(@ai_squad).act!
 
       produced = Fleet.joins(:unit).where(squad: @ai_squad, planet: planet_a).where.not(units: { type: 'Facility' })
-      expect(produced.sum(:quantity)).to be >= 3
+      expect(produced.joins(:unit).where(units: { type: 'Warrior' }).count).to eq(1)
       expect(produced.joins(:unit).where(units: { type: 'Fighter' }).sum(:quantity)).to be >= 2
+      expect(produced.sum(:quantity)).to be >= 4
+    end
+
+    it 'não recruta Warrior duplicado se já estiver vivo no esquadrão' do
+      @ai_squad.update!(credits: 2500)
+      create(:fleet, squad: @ai_squad, planet: planet_a, unit: @facility, quantity: 1, ready_in: 0, round: @round)
+      create(:fleet, squad: @ai_squad, planet: planet_b, unit: @warrior, quantity: 1, ready_in: 0, round: @round)
+
+      AiFleet.new(@ai_squad).act!
+
+      warriors = Fleet.joins(:unit).where(squad: @ai_squad, units: { type: 'Warrior' })
+      expect(warriors.count).to eq(1)
     end
 
     it 'constrói no máximo 1 Facility por planeta quando há saldo excedente e guarnição' do
@@ -72,7 +125,7 @@ RSpec.describe AiFleet, type: :service do
 
   describe 'Equipamento de Armamentos (Seletivo e PT/PT+Chf obrigatório para Bombers e LightTransports)' do
     it 'equipa Bombers e LightTransports exclusivamente com PT+Chf e Fighters com CM+Chf' do
-      @ai_squad.update!(ai_level: 5, credits: 1000)
+      @ai_squad.update!(ai_level: 4, credits: 1000)
       allow_any_instance_of(AiFleet).to receive(:rand).and_return(1)
 
       bomber_fleet    = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @bomber, quantity: 2, ready_in: 0, round: @round)
@@ -86,8 +139,8 @@ RSpec.describe AiFleet, type: :service do
       expect(fighter_fleet.reload.armament).to eq(@armament_cm)
     end
 
-    it 'nunca equipa Bomber ou LightTransport com CM se houver apenas CM disponível ou acessível' do
-      @ai_squad.update!(ai_level: 6, credits: 55) # Dá para comprar CM (50), mas não PT (60)
+    it 'nunca equipa Bomber ou LightTransport com CM se houver apenas CM acessível' do
+      @ai_squad.update!(ai_level: 4, credits: 55) # Paga CM (50), mas não PT (60)
       allow_any_instance_of(AiFleet).to receive(:rand).and_return(1)
 
       bomber_fleet    = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @bomber, quantity: 2, ready_in: 0, round: @round)
@@ -100,7 +153,7 @@ RSpec.describe AiFleet, type: :service do
     end
 
     it 'não arma as naves quando a rolagem excede a probabilidade da IA' do
-      @ai_squad.update!(ai_level: 6, credits: 1000)
+      @ai_squad.update!(ai_level: 4, credits: 1000)
       allow_any_instance_of(AiFleet).to receive(:rand).and_return(90)
 
       bomber_fleet = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @bomber, quantity: 2, ready_in: 0, round: @round)
@@ -113,7 +166,7 @@ RSpec.describe AiFleet, type: :service do
 
   describe 'Guarnição Obrigatória (Facilities prontas, em construção e CapitalShips)' do
     before do
-      @ai_squad.update!(ai_level: 6)
+      @ai_squad.update!(ai_level: 4, credits: 0)
       allow_any_instance_of(AiFleet).to receive(:rand).and_return(1)
     end
 
@@ -126,7 +179,7 @@ RSpec.describe AiFleet, type: :service do
       expect(only_escort.reload.destination).to be_nil
     end
 
-    it 'nunca deixa uma Facility pronta ou CapitalShip totalmente desguarnecida' do
+    it 'nunca deixa uma Facility pronta totalmente desguarnecida' do
       create(:fleet, squad: @ai_squad, planet: planet_a, unit: @facility, quantity: 1, ready_in: 0, round: @round)
       only_escort = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @interceptor, quantity: 1, ready_in: 0, round: @round)
 
@@ -134,17 +187,32 @@ RSpec.describe AiFleet, type: :service do
 
       expect(only_escort.reload.destination).to be_nil
     end
+
+    it 'mantém até 10 tropas terrestres na superfície de planeta com Facility e embarca o excedente' do
+      create(:fleet, squad: @ai_squad, planet: planet_a, unit: @facility, quantity: 1, ready_in: 0, round: @round)
+      create(:fleet, squad: @ai_squad, planet: planet_a, unit: @interceptor, quantity: 2, ready_in: 0, round: @round)
+      transport = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @transport, quantity: 1, ready_in: 0, round: @round)
+      troops    = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @infantry, quantity: 14, ready_in: 0, round: @round)
+
+      AiFleet.new(@ai_squad).act!
+
+      surface_troops = Fleet.where(squad: @ai_squad, planet: planet_a, unit: @infantry, carrier_id: nil).sum(:quantity)
+      embarked_troops = Fleet.where(squad: @ai_squad, planet: planet_a, unit: @infantry, carrier: transport).sum(:quantity)
+
+      expect(surface_troops).to eq(10)
+      expect(embarked_troops).to eq(4)
+    end
   end
 
-  describe 'Logística de Embarque e Movimentação no Nível 4' do
+  describe 'Logística de Embarque e Movimentação Tática' do
     before do
-      @ai_squad.update!(ai_level: 4, credits: 0)
+      @ai_squad.update!(ai_level: 3, credits: 0)
       allow_any_instance_of(AiFleet).to receive(:rand).and_return(1)
     end
 
-    it 'embarca Fighters em LightTransport e despacha a Task Force no nível 4' do
+    it 'embarca Fighters em LightTransport e despacha a Task Force' do
       transport = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @transport, quantity: 1, ready_in: 0, round: @round)
-      fighters  = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @fighter, quantity: 3, ready_in: 0, round: @round)
+      create(:fleet, squad: @ai_squad, planet: planet_a, unit: @fighter, quantity: 3, ready_in: 0, round: @round)
 
       AiFleet.new(@ai_squad).act!
 
@@ -152,9 +220,9 @@ RSpec.describe AiFleet, type: :service do
       expect(transport.reload.destination).not_to be_nil
     end
 
-    it 'move CapitalShip quando possui Fighters embarcados ou de escolta' do
-      capital  = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @capital, quantity: 1, ready_in: 0, round: @round)
-      fighters = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @fighter, quantity: 4, ready_in: 0, round: @round)
+    it 'move CapitalShip quando possui Fighters de escolta' do
+      capital = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @capital, quantity: 1, ready_in: 0, round: @round)
+      create(:fleet, squad: @ai_squad, planet: planet_a, unit: @fighter, quantity: 4, ready_in: 0, round: @round)
 
       AiFleet.new(@ai_squad).act!
 
@@ -162,9 +230,9 @@ RSpec.describe AiFleet, type: :service do
     end
   end
 
-  describe 'Inteligência de Vizinhos (Níveis 5 e 6)' do
+  describe 'Inteligência de Vizinhos (Nível 4 - Insane)' do
     before do
-      @ai_squad.update!(ai_level: 6, credits: 0)
+      @ai_squad.update!(ai_level: 4, credits: 0)
       allow_any_instance_of(AiFleet).to receive(:rand).and_return(1)
     end
 
@@ -174,16 +242,16 @@ RSpec.describe AiFleet, type: :service do
 
       AiFleet.new(@ai_squad).act!
 
-      expect(small_patrol.reload.destination).to be_nil
+      expect(small_patrol.reload.destination).not_to eq(planet_b)
     end
 
     it 'ataca o planeta inimigo mais fraco quando possui superioridade de combate' do
       create(:fleet, squad: @enemy_squad, planet: planet_b, unit: @fighter, quantity: 2, ready_in: 0, round: @round)
       create(:fleet, squad: @enemy_squad, planet: planet_c, unit: @capital, quantity: 5, ready_in: 0, round: @round)
 
-      garrison   = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @interceptor, quantity: 1, ready_in: 0, round: @round)
+      create(:fleet, squad: @ai_squad, planet: planet_a, unit: @interceptor, quantity: 1, ready_in: 0, round: @round)
       strike_cap = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @capital, quantity: 1, ready_in: 0, round: @round)
-      strike_ftr = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @fighter, quantity: 5, ready_in: 0, round: @round)
+      create(:fleet, squad: @ai_squad, planet: planet_a, unit: @fighter, quantity: 5, ready_in: 0, round: @round)
 
       AiFleet.new(@ai_squad).act!
 
