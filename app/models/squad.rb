@@ -1,10 +1,16 @@
 class Squad < ApplicationRecord
   TACTICAL_COLORS = {
-    'Vermelho' => '#FF0000',
-    'Amarelo'  => '#FFFF00',
-    'Verde'    => '#00FF00',
-    'Roxo'     => '#AA55FF',
-    'Cyano'    => '#00FFFF'
+    'Vermelho'  => '#F87171',
+    'Laranja'   => '#FB923C',
+    'Amarelo'   => '#FACC15',
+    'Lima'      => '#A3E635',
+    'Verde'     => '#4ADE80',
+    'Esmeralda' => '#2DD4BF',
+    'Cyano'     => '#38BDF8',
+    'Índigo'    => '#818CF8',
+    'Roxo'      => '#C084FC',
+    'Magenta'   => '#F472B6',
+    'Prata'     => '#E2E8F0'
   }.freeze
 
   has_many :fleets

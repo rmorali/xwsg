@@ -1,0 +1,86 @@
+<%
+  picker_id    = local_assigns.fetch(:picker_id, 'squad_color')
+  target_id    = local_assigns[:target_container_id]
+  colors_list  = local_assigns[:colors] || []
+  taken_upcase = (local_assigns[:taken_colors] || []).map(&:upcase)
+
+  palette = {
+    'vermelho'  => '#f87171',
+    'red'       => '#f87171',
+    'laranja'   => '#fb923c',
+    'orange'    => '#fb923c',
+    'amarelo'   => '#facc15',
+    'yellow'    => '#facc15',
+    'lima'      => '#a3e635',
+    'lime'      => '#a3e635',
+    'verde'     => '#4ade80',
+    'green'     => '#4ade80',
+    'esmeralda' => '#2dd4bf',
+    'teal'      => '#2dd4bf',
+    'cyano'     => '#38bdf8',
+    'ciano'     => '#38bdf8',
+    'cyan'      => '#38bdf8',
+    'índigo'    => '#818cf8',
+    'indigo'    => '#818cf8',
+    'roxo'      => '#c084fc',
+    'purple'    => '#c084fc',
+    'magenta'   => '#f472b6',
+    'prata'     => '#e2e8f0',
+    'silver'    => '#e2e8f0',
+    'random'    => 'linear-gradient(135deg, #f87171, #fb923c, #facc15, #4ade80, #38bdf8, #c084fc, #f472b6)'
+  }
+
+  color_items = colors_list.map do |c|
+    label, val = c.is_a?(Array) ? c : [c, c]
+    key = label.to_s.strip.downcase
+    swatch = palette[key] || (val.to_s.start_with?('#') ? val : '#38bdf8')
+    text_color = key == 'random' ? '#f8fafc' : swatch
+    in_use = val.to_s.start_with?('#') && taken_upcase.include?(val.to_s.upcase)
+    { label: label, value: val, swatch: swatch, text_color: text_color, in_use: in_use }
+  end
+
+  current_val = form.object.color.presence || color_items.find { |i| !i[:in_use] }&.dig(:value) || color_items.first&.dig(:value)
+  current_item = color_items.find { |i| i[:value].to_s.casecmp?(current_val.to_s) } || color_items.first
+%>
+
+<%= form.hidden_field :color, value: current_item&.dig(:value), id: "#{picker_id}_input" %>
+
+<div class="tactical-color-dropdown"
+     id="<%= picker_id %>_dropdown"
+     data-input-id="<%= picker_id %>_input"
+     data-target-container="<%= target_id %>">
+  <button type="button"
+          class="tactical-color-trigger"
+          id="<%= picker_id %>_trigger"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          style="border-color: <%= current_item&.dig(:text_color) %>;">
+    <span class="color-swatch"
+          id="<%= picker_id %>_swatch"
+          style="background: <%= current_item&.dig(:swatch) %>; box-shadow: 0 0 8px <%= current_item&.dig(:text_color) %>;"></span>
+    <span class="color-label"
+          id="<%= picker_id %>_label"
+          style="color: <%= current_item&.dig(:text_color) %>;">
+      <%= current_item&.dig(:label) %>
+    </span>
+    <span class="color-caret">▾</span>
+  </button>
+
+  <ul class="tactical-color-menu" id="<%= picker_id %>_menu" role="listbox">
+    <% color_items.each do |item| %>
+      <% selected = item[:value].to_s.casecmp?(current_item&.dig(:value).to_s) %>
+      <% in_use_other = item[:in_use] && !selected %>
+      <li class="tactical-color-option <%= 'is-selected' if selected %> <%= 'is-in-use' if in_use_other %>"
+          role="option"
+          data-value="<%= item[:value] %>"
+          data-label="<%= item[:label] %>"
+          data-swatch="<%= item[:swatch] %>"
+          data-textcolor="<%= item[:text_color] %>">
+        <span class="color-swatch" style="background: <%= item[:swatch] %>; box-shadow: 0 0 8px <%= item[:text_color] %>;"></span>
+        <span class="color-label" style="color: <%= item[:text_color] %>;">
+          <%= item[:label] %><%= ' •' if in_use_other %>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+</div>

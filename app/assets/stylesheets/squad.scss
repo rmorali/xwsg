@@ -725,7 +725,7 @@
 }
 
 /* ==========================================================================
-   CRIAÇÃO / EDIÇÃO DE ESQUADRÃO (TACTICAL CARD)
+   CRIAÇÃO / EDIÇÃO DE ESQUADRÃO (TACTICAL CARD & TERMINAL)
    ========================================================================== */
 
 .tactical-auth-wrapper {
@@ -739,14 +739,15 @@
 
 .tactical-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 480px;
   padding: 28px 30px;
   background: linear-gradient(180deg, rgba(12, 18, 32, 0.94) 0%, rgba(6, 10, 20, 0.92) 100%);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(100, 160, 255, 0.28);
-  border-top: 2px solid #38bdf8;
+  border-top: 2px solid var(--squad-color, #38bdf8);
   border-radius: 6px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), inset 0 0 18px rgba(56, 189, 248, 0.12);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .tactical-logo {
@@ -778,41 +779,25 @@
   color: #94a3b8;
 }
 
-.tactical-card .input {
-  display: block;
+/* Formulário Unificado de Novo Esquadrão */
+.xwsg-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 22px;
+  text-align: left;
+}
+
+.xwsg-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   width: 100%;
-  margin-bottom: 14px;
-  background: transparent;
 
-  label {
-    display: block;
-    margin-bottom: 5px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: #94a3b8;
-  }
-
-  input[type="text"],
-  select.select {
+  .input {
+    margin: 0;
     width: 100%;
-    height: 36px;
-    padding: 6px 10px;
-    box-sizing: border-box;
-    background: rgba(15, 23, 42, 0.75);
-    border: 1px solid rgba(71, 85, 105, 0.55);
-    border-radius: 4px;
-    color: #f8fafc;
-    font-size: 13px;
-    text-align: left;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
-
-    &:focus {
-      outline: none;
-      border-color: #38bdf8;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
-    }
+    background: transparent;
   }
 
   .error {
@@ -823,8 +808,47 @@
   }
 }
 
-.tactical-card .actions {
-  margin-top: 20px;
+.xwsg-field-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.xwsg-field-hint {
+  opacity: 0.6;
+  font-weight: 500;
+}
+
+.xwsg-control {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:focus {
+    border-color: var(--squad-color, #38bdf8);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+  }
+}
+
+.xwsg-submit-wrap {
+  margin-top: 8px;
+
+  .btn-tactical-primary {
+    height: 44px;
+    border-radius: 8px;
+    letter-spacing: 0.08em;
+  }
 }
 
 .btn-tactical-primary {
@@ -849,7 +873,38 @@
   }
 }
 
-/* Dropdown Customizado de Cores Táticas */
+/* Auxiliares da Tela de Edição (Edit Terminal) */
+.t-header-faction {
+  opacity: 0.75;
+  font-size: 0.8em;
+}
+
+.tactical-flash-notice {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  background: rgba(74, 222, 128, 0.12);
+  color: #86efac;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.t-btn-full {
+  width: 100%;
+}
+
+#squad_ai_level_group {
+  transition: opacity 0.2s ease;
+
+  &.is-disabled {
+    opacity: 0.45;
+  }
+}
+
+/* ==========================================================================
+   DROPDOWN CUSTOMIZADO DE CORES TÁTICAS (GRADE 2 COLUNAS)
+   ========================================================================== */
+
 .tactical-color-dropdown {
   position: relative;
   width: 100%;
@@ -862,11 +917,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(15, 23, 42, 0.85);
+  box-sizing: border-box;
+  background: rgba(15, 23, 42, 0.88);
   border: 1px solid #38bdf8;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
-  transition: box-shadow 0.18s ease, background 0.18s ease;
+  transition: box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
 
   &:hover {
     background: rgba(22, 33, 58, 0.95);
@@ -887,6 +943,11 @@
   }
 }
 
+#squad_new_card .tactical-color-trigger {
+  height: 44px;
+  border-radius: 8px;
+}
+
 .color-swatch {
   width: 12px;
   height: 12px;
@@ -897,36 +958,45 @@
 
 .tactical-color-menu {
   display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
   right: 0;
   margin: 0;
-  padding: 4px;
+  padding: 6px;
   list-style: none;
   background: rgba(6, 10, 20, 0.98);
   border: 1px solid rgba(56, 189, 248, 0.5);
-  border-radius: 4px;
+  border-radius: 6px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.95);
   z-index: 100;
 }
 
 .tactical-color-dropdown.is-open .tactical-color-menu {
-  display: block;
+  display: grid;
 }
 
 .tactical-color-option {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 7px 10px;
-  border-radius: 3px;
+  border-radius: 4px;
   cursor: pointer;
   transition: background 0.14s ease;
 
   .color-label {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &.is-in-use {
+    opacity: 0.45;
   }
 
   &:hover,
@@ -936,7 +1006,7 @@
 }
 
 /* ==========================================================================
-   MODAL TÁTICO SOBREPOSTO AO DASHBOARD (LARGURA FIXA 400PX / ALTURA DINÂMICA)
+   MODAL TÁTICO SOBREPOSTO AO DASHBOARD (ARRASTÁVEL E AUTO-AJUSTÁVEL)
    ========================================================================== */
 
 .tactical-modal-backdrop {
@@ -944,8 +1014,8 @@
   position: fixed;
   inset: 0;
   z-index: 99999;
-  background: rgba(2, 6, 15, 0.72);
-  backdrop-filter: blur(4px);
+  background: rgba(2, 6, 15, 0.55);
+  backdrop-filter: blur(0.4px);
   align-items: center;
   justify-content: center;
   padding: 16px;
@@ -956,8 +1026,8 @@
 }
 
 .tactical-modal-window {
-  width: 400px;
-  max-width: calc(100vw - 24px);
+  width: 540px;
+  max-width: calc(100vw - 32px);
   background: rgba(8, 13, 24, 0.98);
   border: 1px solid rgba(56, 189, 248, 0.55);
   border-top: 2px solid var(--squad-color, #38bdf8);
@@ -965,6 +1035,10 @@
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 24px rgba(56, 189, 248, 0.22);
   overflow: hidden;
   animation: modal-fade-in 0.15s ease-out;
+
+  &.is-dragging #tactical-modal-frame {
+    pointer-events: none;
+  }
 }
 
 .tactical-modal-topbar {
@@ -975,6 +1049,12 @@
   padding: 8px 12px;
   background: rgba(15, 23, 42, 0.96);
   border-bottom: 1px solid rgba(71, 85, 105, 0.5);
+  cursor: grab;
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
 }
 
 .tactical-modal-title {
@@ -1012,9 +1092,10 @@
 #tactical-modal-frame {
   display: block;
   width: 100%;
+  height: 240px;
   border: none;
   background: transparent;
-  transition: height 0.15s ease;
+  transition: height 0.14s ease;
 }
 
 @keyframes modal-fade-in {

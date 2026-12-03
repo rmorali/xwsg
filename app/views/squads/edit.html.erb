@@ -1,45 +1,69 @@
-<script>
-  refreshParent();
-  document.title = "SETUP // <%= @squad.name.upcase %>";
-</script>
+<%
+  ai_level_options = [
+    ['1 - Fácil', 1],
+    ['2 - Médio', 2],
+    ['3 - Difícil', 3],
+    ['4 - Insano', 4]
+  ]
+%>
 
-<div class="fleet-terminal" style="--squad-color: <%= @squad.color.presence || '#38bdf8' %>;">
+<div class="fleet-terminal"
+     id="squad_edit_terminal"
+     data-refresh-parent="true"
+     data-modal-title="SETUP // <%= @squad.name.to_s.upcase %>"
+     style="--squad-color: <%= @squad.color.presence || '#38bdf8' %>;">
   <div class="terminal-card">
     <div class="terminal-card-header">
       <span>CONFIGURAÇÃO DO ESQUADRÃO</span>
+      <% if @squad.faction.present? %>
+        <span class="t-header-faction"><%= @squad.faction.name.upcase %></span>
+      <% end %>
     </div>
 
+    <% if flash[:notice].present? %>
+      <div class="tactical-flash-notice">
+        <%= flash[:notice] %>
+      </div>
+    <% end %>
+
     <%= simple_form_for @squad do |f| %>
+      <%= f.error_notification %>
+
       <div class="tactical-form-grid">
         <div class="t-field-group">
-          <label class="t-field-label">IDENTIFICAÇÃO DO ESQUADRÃO</label>
-          <%= f.input :name, label: false, input_html: { class: 't-input' } %>
+          <label class="t-field-label" for="squad_name">IDENTIFICAÇÃO DO ESQUADRÃO</label>
+          <%= f.input :name, label: false, input_html: { class: 't-input', autocomplete: 'off', placeholder: 'Nome do esquadrão' } %>
         </div>
 
         <div class="t-field-row-2">
           <div class="t-field-group">
-            <label class="t-field-label">COR TÁTICA</label>
-            <%= f.input :color, collection: @colors, selected: @squad.color, include_blank: false, label: false, input_html: { class: 't-select' } %>
+            <label class="t-field-label" for="edit_squad_color_trigger">COR TÁTICA</label>
+            <%= render 'squads/color_picker',
+                       form: f,
+                       picker_id: 'edit_squad_color',
+                       target_container_id: 'squad_edit_terminal',
+                       colors: @colors,
+                       taken_colors: @taken_colors %>
           </div>
 
           <div class="t-field-group">
-            <label class="t-field-label">ESCALA DO MAPA (%)</label>
-            <%= f.input :map_ratio, collection: (70..130).step(5), selected: @squad.map_ratio, label: false, input_html: { class: 't-select' } %>
+            <label class="t-field-label" for="squad_map_ratio">ESCALA DO MAPA (%)</label>
+            <%= f.input :map_ratio, collection: (70..130).step(5).map { |v| ["#{v}%", v] }, selected: @squad.map_ratio, label: false, input_html: { class: 't-select' } %>
           </div>
         </div>
 
         <div class="t-ai-box">
           <div class="t-checkbox-row">
-            <%= f.input :ai, label: 'Ativar piloto automático (Modo AI)', as: :boolean %>
+            <%= f.input :ai, label: 'Ativar piloto automático (Modo AI)', as: :boolean, input_html: { id: 'squad_ai_toggle' } %>
           </div>
-          <div class="t-field-group">
-            <label class="t-field-label">NÍVEL DA INTELIGÊNCIA ARTIFICIAL</label>
-            <%= f.input :ai_level, collection: 1..4, label: false, input_html: { class: 't-select' } %>
+          <div class="t-field-group <%= 'is-disabled' unless @squad.ai? %>" id="squad_ai_level_group">
+            <label class="t-field-label" for="squad_ai_level">NÍVEL DA INTELIGÊNCIA ARTIFICIAL</label>
+            <%= f.input :ai_level, collection: ai_level_options, selected: (@squad.ai_level || 2), include_blank: false, label: false, input_html: { class: 't-select', id: 'squad_ai_level' } %>
           </div>
         </div>
 
         <div class="combat-submit-row">
-          <%= f.submit 'SALVAR PARÂMETROS', class: 't-btn t-btn-primary', style: 'width: 100%;' %>
+          <%= f.submit 'SALVAR PARÂMETROS', class: 't-btn t-btn-primary t-btn-full' %>
         </div>
       </div>
     <% end %>
