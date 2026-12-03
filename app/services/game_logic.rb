@@ -9,9 +9,9 @@ class GameLogic
   end
 
   def new_game!
-    Planet.all.each { |p| p.update(credits: rand(20..100)) }
+    Planet.find_each { |p| p.update(credits: rand(20..100)) }
     SetWormhole.new.create!
-    Squad.all.each do |squad|
+    Squad.find_each do |squad|
       set_initial(squad)
       warp_fleets_for(squad)
       AiFleet.new(squad).act!
@@ -54,8 +54,7 @@ class GameLogic
 
     @round.update(combat_simulated: false)
     Squad.update_all(combat_ready: false)
-    ai_squads = Squad.where(ai: true)
-    ai_squads.each do |squad|
+    Squad.where(ai: true).find_each do |squad|
       squad.update(ready: true, combat_ready: true)
     end
   end
@@ -104,7 +103,7 @@ class GameLogic
 
     Squad.update_all(combat_ready: false)
 
-    Squad.all.each do |squad|
+    Squad.find_each do |squad|
       squad.credits += SetIncome.new(squad, Planet.first).total
       squad.save
     end
@@ -113,8 +112,7 @@ class GameLogic
     Fleet.where('ready_in < ?', 0).update_all(ready_in: 0)
     group_all_planets!
 
-    ai_squads = Squad.where(ai: true)
-    ai_squads.each do |squad|
+    Squad.where(ai: true).find_each do |squad|
       AiFleet.new(squad).act!
     end
 
@@ -123,35 +121,46 @@ class GameLogic
   end
 
   def warp_fleets_for(squad)
-    planets_quantity = @setup.initial_planets
-    available = squad.credits / planets_quantity
+    planets_quantity = @setup.initial_planets.to_i
+    return if planets_quantity <= 0
+
+    available = squad.credits.to_f / planets_quantity
     planets_quantity.times do
       for_facilities = available * 0.40
       for_capital_ships = available * 0.20
       for_fighters = available * 0.40
-      planet = Planet.random
+
+      planet = Planet.random || Planet.all.sample
+      next unless planet
+
       # Facilities
-      facilities = Unit.allowed_for(squad.faction.name).where("type = ? AND credits <= ?", 'Facility', for_facilities)
-      facility = facilities[rand(facilities.count)] unless facilities.empty?
-      BuildFleet.new(1, facility, squad, planet).build! unless facility.nil?
+      facility = Unit.allowed_for(squad.faction.name)
+                     .where('type = ? AND credits <= ?', 'Facility', for_facilities)
+                     .sample
+      BuildFleet.new(1, facility, squad, planet).build! if facility
+
       # Capital Ships
-      until for_capital_ships < 300 do
-        capital_ships = Unit.allowed_for(squad.faction.name).where("type = ? AND credits <= ?", 'CapitalShip', for_capital_ships)
-        capital_ship = capital_ships[rand(capital_ships.count)] unless capital_ships.empty?
-        unless capital_ship.nil?
-          BuildFleet.new(1, capital_ship, squad, planet).build!
-          for_capital_ships -= capital_ship.credits
-        else
-          break
-        end
+      until for_capital_ships < 300
+        capital_ship = Unit.allowed_for(squad.faction.name)
+                           .where('type = ? AND credits <= ?', 'CapitalShip', for_capital_ships)
+                           .sample
+        break unless capital_ship
+
+        BuildFleet.new(1, capital_ship, squad, planet).build!
+        for_capital_ships -= capital_ship.credits
       end
+
       # Fighters
-      for_fighters = for_fighters / 2
+      fighter_budget = for_fighters / 2.0
       2.times do
-        fighters = Unit.allowed_for(squad.faction.name).where("type = ? AND credits <= ?", 'Fighter', for_fighters)
-        fighter = fighters[rand(fighters.count)]
-        BuildFleet.new((for_fighters / fighter.credits).to_i, fighter, squad, planet).build! unless fighter.nil?
+        fighter = Unit.allowed_for(squad.faction.name)
+                      .where('type = ? AND credits <= ?', 'Fighter', fighter_budget)
+                      .sample
+        next unless fighter && fighter.credits.to_i > 0
+
+        BuildFleet.new((fighter_budget / fighter.credits).to_i, fighter, squad, planet).build!
       end
+
       GroupFleet.new(planet).group!
     end
   end

@@ -8,14 +8,16 @@ class SetWormhole
 
     planets = Planet.all.to_a
     existing_pairs = Route.all.each_with_object(Set.new) do |route, pairs|
-      next unless route.vector_a_id && route.vector_b_id
+      a_id = route[:vector_a]
+      b_id = route[:vector_b]
+      next unless a_id && b_id
 
-      pairs.add([route.vector_a_id, route.vector_b_id].sort)
+      pairs.add([a_id, b_id].sort)
     end
 
     used_planet_ids = Set.new
     created = 0
-    target = @setup.initial_wormholes.to_i
+    target = @setup&.initial_wormholes.to_i
 
     planets.combination(2).to_a.shuffle.each do |planet_a, planet_b|
       break if created >= target
