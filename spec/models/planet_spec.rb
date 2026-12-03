@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Planet, type: :model do
-  let(:planet) { build(:planet) }
+  let(:planet) { create(:planet) }
   let(:setup) { create(:setup) }
-  let(:round) { build(:round) }
+  let(:round) { Round.current }
 
   it { is_expected.to have_many :fleets }
   it { is_expected.to have_many :results }
@@ -24,14 +24,20 @@ RSpec.describe Planet, type: :model do
     route = create(:route, vector_a: planet, vector_b: planet_b, distance: 1)
     expect(planet.routes).to include(route)
   end
-  
-  it 'has a wormhole?' do
-    3.times { create(:planet) }
+
+  it 'has a wormhole? and describes wormhole_to' do
+    4.times { create(:planet) }
     setup.update(initial_wormholes: 2)
     SetWormhole.new.create!
+
     expect(Route.where(wormhole: true).count).to eq(2)
-    planet = Route.last.vector_a
-    expect(planet.wormhole?).to be true
+    wormhole = Route.where(wormhole: true).last
+    planet_a = wormhole.vector_a
+    planet_b = wormhole.vector_b
+
+    expect(planet_a.wormhole?).to be true
+    expect(planet_a.wormhole_to).to eq("Wormhole para: #{planet_b.name}")
+    expect(planet_b.wormhole_to).to eq("Wormhole para: #{planet_a.name}")
   end
 
   before do
@@ -45,84 +51,80 @@ RSpec.describe Planet, type: :model do
     it 'finds planets where squad has fleets' do
       expect(Planet.seen_by(@squad_a)).to include(planet)
     end
-    it 'not includes planets where squad hasnt fleets' do
+
+    it 'does not include planets where squad has no fleets' do
       not_seen = create(:planet)
       expect(Planet.seen_by(@squad_a)).to_not include(not_seen)
     end
+
     it 'shows only one instance of planet' do
       create(:fleet, planet: planet, squad: @squad_a)
       planets = Planet.seen_by(@squad_a)
       expect(planets).to eq(planets.uniq)
     end
-    it 'if round strategy shows only squad fleets' do
+
+    it 'shows only squad fleets during strategy phase' do
       round.strategy!
       @fleet_a2 = create(:fleet, squad: @squad_a, planet: planet)
-      expect(planet.fleets_seen_by(@squad_a)).to_not be_empty
-      expect(planet.fleets_seen_by(@squad_a)).to include(@fleet_a)
-      expect(planet.fleets_seen_by(@squad_a)).to include(@fleet_a2)
+      expect(planet.fleets_seen_by(@squad_a)).to include(@fleet_a, @fleet_a2)
       expect(planet.fleets_seen_by(@squad_a)).to_not include(@fleet_b)
     end
-    it 'if round combat shows all fleets' do
+
+    it 'shows all fleets during space_combat phase' do
       round.space_combat!
-      expect(planet.fleets_seen_by(@squad_a)).to_not be_empty
-      expect(planet.fleets_seen_by(@squad_a)).to include(@fleet_a)
-      expect(planet.fleets_seen_by(@squad_a)).to include(@fleet_b)
-    end
-    it 'Show enemy fleets produced before current round if squad has a radar' do
-      #TODO: radar
+      expect(planet.fleets_seen_by(@squad_a)).to include(@fleet_a, @fleet_b)
     end
   end
 
   context '.fog_seen_by squad' do
     before do
       @round = Round.current
+      @round.strategy!
       CreateResult.new.create!
     end
+
     it 'finds planets where squad had results' do
       expect(Planet.fog_seen_by(@squad_a)).to include(planet)
     end
-    it 'not includes planets where squad hasnt results' do
+
+    it 'does not include planets where squad has no results' do
       not_seen = create(:planet)
       expect(Planet.fog_seen_by(@squad_a)).to_not include(not_seen)
     end
+
     it 'shows only one instance of planet' do
       create(:result, planet: planet, squad: @squad_a)
       planets = Planet.fog_seen_by(@squad_a)
       expect(planets).to eq(planets.uniq)
     end
+
     it 'shows enemy fleets seen by squad' do
-      expect(planet.fog_seen_by(@squad_a)).to_not be_empty
       expect(planet.fog_seen_by(@squad_a)).to include(@fleet_b.results.first)
     end
+
     it 'shows only enemy fleets seen by squad' do
       expect(planet.fog_seen_by(@squad_a)).to_not include(@fleet_a.results.first)
     end
   end
 
-it 'retrieves serialized domination data' do
-  planet.domination = { 1 => 40, 2 => 60 }
-  planet.save
-  
-  # Como estamos trabalhando com Hashes, testamos a inclusão passando a chave/valor direto:
-  expect(planet.domination).to include(2 => 60)
-  
-  first_squad_influence = planet.domination[1]
-  expect(first_squad_influence).to eq(40)
-  
-  second_squad_influence = planet.domination[2]
-  expect(second_squad_influence).to_not eq(40)
-end
+  it 'retrieves serialized domination data' do
+    planet.domination = { 1 => 40, 2 => 60 }
+    planet.save
+
+    expect(planet.domination).to include(2 => 60)
+    expect(planet.domination[1]).to eq(40)
+    expect(planet.domination[2]).to_not eq(40)
+  end
 
   it 'has an image' do
     expect(planet.image).to eq("planets/#{planet.name.downcase}.png")
   end
 
   it 'returns present squads' do
-    expect(planet.squads).to include(@squad_a)
-    expect(planet.squads).to include(@squad_b)
+    expect(planet.squads).to include(@squad_a, @squad_b)
   end
 
-  it 'check if has enemy squads' do
+  it 'checks if it has enemy squads' do
     expect(planet.under_attack?).to be true
     @fleet_b.update(planet: create(:planet))
     expect(planet.under_attack?).to_not be true
@@ -137,13 +139,11 @@ end
     planet_a = create(:planet)
     planet_b = create(:planet)
     random_planet = Planet.random
-    expect(random_planet).to eq(random_planet)
-    #TODO: Achar um jeito de testar random
+    expect([planet_a, planet_b]).to include(random_planet)
   end
 
   it 'returns its total income' do
     @setup = setup
     expect(planet.income).to eq(planet.credits * @setup.planet_income_ratio)
   end
-
 end

@@ -5,7 +5,7 @@ class Round < ApplicationRecord
   has_many :results
   has_many :battle_reports, dependent: :destroy
 
-  scope :results_for, ->(squad) { joins(:results).where(results: {squad: squad}).group("id") }
+  scope :results_for, ->(squad) { joins(:results).where(results: { squad: squad }).group("rounds.id") }
 
   def self.current
     Round.create if Round.count.zero?

@@ -69,5 +69,14 @@ RSpec.describe Round, type: :model do
       expect(Round.count).to eq(2)
       expect(Round.last.strategy?).to be true
     end
+
+    it 'keeps round finished and creates a new round if called when already finished' do
+      @round.finished!
+
+      @round.next_phase!
+      expect(@round.reload.finished?).to be true
+      expect(Round.count).to eq(2)
+      expect(Round.last.strategy?).to be true
+    end
   end
 end

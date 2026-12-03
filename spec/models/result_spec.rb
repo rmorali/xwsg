@@ -36,15 +36,49 @@ RSpec.describe Result, type: :model do
 
     it 'validates that blasted + fled + captured does not exceed quantity or go negative' do
       captor = create(:squad)
-      over_limit = build(:result, quantity: 5, blasted: 3, fled: 2, captured: 1, captor: captor)
+      planet_a = create(:planet)
+      planet_b = create(:planet)
+      create(:route, vector_a: planet_a, vector_b: planet_b, distance: 1)
+      movable_unit = create(:unit, hyperdrive: 1, free_jump: true)
+      fleet = create(:fleet, unit: movable_unit, planet: planet_a)
+
+      over_limit = build(:result, unit: movable_unit, fleet: fleet, planet: planet_a, quantity: 5, blasted: 3, fled: 2, captured: 1, captor: captor)
       expect(over_limit).not_to be_valid
       expect(over_limit.errors[:blasted]).to include('exceed fleet quantity')
 
-      negative = build(:result, quantity: 5, blasted: -1, fled: 0, captured: 0)
+      negative = build(:result, unit: movable_unit, fleet: fleet, planet: planet_a, quantity: 5, blasted: -1, fled: 0, captured: 0)
       expect(negative).not_to be_valid
 
-      exact = build(:result, quantity: 5, blasted: 2, fled: 2, captured: 1, captor: captor)
+      exact = build(:result, unit: movable_unit, fleet: fleet, planet: planet_a, quantity: 5, blasted: 2, fled: 2, captured: 1, captor: captor)
       expect(exact).to be_valid
+    end
+
+    describe '#movable_if_fled and #sanitize_unmovable_flee' do
+      let(:planet_a) { create(:planet) }
+      let(:immobile_unit) { create(:unit, hyperdrive: 0, free_jump: false) }
+      let(:immobile_fleet) { create(:fleet, unit: immobile_unit, planet: planet_a) }
+
+      it 'prevents manual flee when unit cannot move' do
+        result = build(:result, unit: immobile_unit, fleet: immobile_fleet, planet: planet_a, quantity: 5, fled: 2)
+
+        expect(result).not_to be_valid
+        expect(result.errors[:fled]).to include('unit cannot flee without hyperdrive or valid routes')
+      end
+
+      it 'sanitizes fled to 0 when allow_ai_resolution is enabled for unmovable units' do
+        result = build(
+          :result,
+          unit: immobile_unit,
+          fleet: immobile_fleet,
+          planet: planet_a,
+          quantity: 5,
+          fled: 3,
+          allow_ai_resolution: true
+        )
+
+        expect(result).to be_valid
+        expect(result.fled).to eq(0)
+      end
     end
 
     describe '#round_must_be_active' do
@@ -54,9 +88,10 @@ RSpec.describe Result, type: :model do
       before do
         allow(Round).to receive(:current).and_return(active_round)
         allow(active_round).to receive(:space_combat?).and_return(true)
+        allow(active_round).to receive(:combat_simulated?).and_return(false)
       end
 
-      it 'allows updates when the result belongs to the active combat round' do
+      it 'allows updates when the result belongs to the active unsimulated combat round' do
         result = create(:result, round: active_round, quantity: 5, blasted: 0)
         expect(result.update(blasted: 2)).to be true
       end
@@ -64,7 +99,7 @@ RSpec.describe Result, type: :model do
       it 'prevents updates when the result belongs to a past round' do
         result = create(:result, round: past_round, quantity: 5, blasted: 0)
         expect(result.update(blasted: 2)).to be false
-        expect(result.errors[:round]).to include('is closed and cannot be modified')
+        expect(result.errors[:round]).to include('is closed or already simulated and cannot be modified')
       end
 
       it 'prevents updates when the current round is not in space_combat phase' do
@@ -72,7 +107,18 @@ RSpec.describe Result, type: :model do
         result = create(:result, round: active_round, quantity: 5, blasted: 0)
 
         expect(result.update(blasted: 2)).to be false
-        expect(result.errors[:round]).to include('is closed and cannot be modified')
+        expect(result.errors[:round]).to include('is closed or already simulated and cannot be modified')
+      end
+
+      it 'prevents updates when combat has already been simulated unless allow_ai_resolution is true' do
+        allow(active_round).to receive(:combat_simulated?).and_return(true)
+        result = create(:result, round: active_round, quantity: 5, blasted: 0)
+
+        expect(result.update(blasted: 2)).to be false
+        expect(result.errors[:round]).to include('is closed or already simulated and cannot be modified')
+
+        result.allow_ai_resolution = true
+        expect(result.update(blasted: 2)).to be true
       end
     end
   end
@@ -100,27 +146,35 @@ RSpec.describe Result, type: :model do
   describe '#movable?' do
     let(:planet_a) { create(:planet) }
     let(:planet_b) { create(:planet) }
-    let(:fleet) { create(:fleet, planet: planet_a) }
+    let(:squad) { create(:squad) }
+    let(:fleet) { create(:fleet, planet: planet_a, squad: squad) }
 
     before { create(:route, vector_a: planet_a, vector_b: planet_b, distance: 1) }
 
-    it 'returns true when unit has hyperdrive, is ready and has valid routes' do
-      unit = create(:unit, hyperdrive: 1)
-      result = create(:result, unit: unit, fleet: fleet, planet: planet_a, ready_in: 0)
-
+    it 'returns true when unit has hyperdrive, free_jump or friendly destination, is ready and has valid routes' do
+      free_jump_unit = create(:unit, hyperdrive: 1, free_jump: true)
+      result = create(:result, unit: free_jump_unit, fleet: fleet, squad: squad, planet: planet_a, ready_in: 0)
       expect(result.movable?).to be true
+
+      restricted_unit = create(:unit, hyperdrive: 1, free_jump: false)
+      restricted_fleet = create(:fleet, unit: restricted_unit, planet: planet_a, squad: squad)
+      restricted_result = create(:result, unit: restricted_unit, fleet: restricted_fleet, squad: squad, planet: planet_a, ready_in: 0)
+      expect(restricted_result.movable?).to be false
+
+      create(:fleet, squad: squad, planet: planet_b)
+      expect(restricted_result.movable?).to be true
     end
 
-    it 'returns nil/falsey when without hyperdrive, in production or without routes' do
-      no_hd = create(:unit, hyperdrive: 0)
-      expect(create(:result, unit: no_hd, fleet: fleet, planet: planet_a, ready_in: 0).movable?).to be_falsey
+    it 'returns false when without hyperdrive, in production or without routes' do
+      no_hd = create(:unit, hyperdrive: 0, free_jump: true)
+      expect(create(:result, unit: no_hd, fleet: fleet, squad: squad, planet: planet_a, ready_in: 0).movable?).to be false
 
-      hd_unit = create(:unit, hyperdrive: 1)
-      expect(create(:result, unit: hd_unit, fleet: fleet, planet: planet_a, ready_in: 2).movable?).to be_falsey
+      hd_unit = create(:unit, hyperdrive: 1, free_jump: true)
+      expect(create(:result, unit: hd_unit, fleet: fleet, squad: squad, planet: planet_a, ready_in: 2).movable?).to be false
 
       isolated_planet = create(:planet)
-      isolated_fleet = create(:fleet, planet: isolated_planet)
-      expect(create(:result, unit: hd_unit, fleet: isolated_fleet, planet: isolated_planet, ready_in: 0).movable?).to be_falsey
+      isolated_fleet = create(:fleet, planet: isolated_planet, squad: squad)
+      expect(create(:result, unit: hd_unit, fleet: isolated_fleet, squad: squad, planet: isolated_planet, ready_in: 0).movable?).to be false
     end
   end
 
@@ -178,7 +232,7 @@ RSpec.describe Result, type: :model do
       carrier_unit = create(:unit, capacity: 10, weight: 20)
       fighter_unit = create(:unit, weight: 3)
 
-      carrier = create(:result, unit: carrier_unit, quantity: 2) # capacity = 20, weight = 40
+      carrier = create(:result, unit: carrier_unit, quantity: 2)
       embarked = create(:result, unit: fighter_unit, quantity: 4, carrier: carrier, round: carrier.round, planet: carrier.planet, squad: carrier.squad)
 
       expect(carrier.weight).to eq(40)

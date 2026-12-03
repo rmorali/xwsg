@@ -16,10 +16,29 @@ RSpec.describe Setup, type: :model do
     expect(setup.ai_level).to be_a(Integer)
   end
 
-  it 'returns game settings' do
-    setup = Setup.new
-    setup.save
-    expect(Setup.current).to_not be_nil
+  describe '.current' do
+    it 'returns the most recent game settings record' do
+      first_setup = create(:setup, initial_credits: 1000)
+      second_setup = create(:setup, initial_credits: 2500)
+
+      expect(Setup.current).to eq(second_setup)
+      expect(Setup.current).not_to eq(first_setup)
+    end
+  end
+
+  describe '#effective_combat_prompt' do
+    it 'falls back to DEFAULT_COMBAT_SYSTEM_PROMPT when blank' do
+      setup = build(:setup, combat_system_prompt: nil)
+      expect(setup.effective_combat_prompt).to eq(Setup::DEFAULT_COMBAT_SYSTEM_PROMPT)
+
+      setup.combat_system_prompt = '   '
+      expect(setup.effective_combat_prompt).to eq(Setup::DEFAULT_COMBAT_SYSTEM_PROMPT)
+    end
+
+    it 'returns the custom combat prompt configured by the administrator when present' do
+      setup = build(:setup, combat_system_prompt: 'Simule combates com foco em abordagem.')
+      expect(setup.effective_combat_prompt).to eq('Simule combates com foco em abordagem.')
+    end
   end
 
   describe '#effective_narrative_prompt' do

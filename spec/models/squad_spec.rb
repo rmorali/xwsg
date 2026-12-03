@@ -3,6 +3,18 @@ require 'rails_helper'
 RSpec.describe Squad, type: :model do
   let(:squad) { create(:squad) }
 
+  describe 'constants' do
+    it 'defines TACTICAL_COLORS with hex codes' do
+      expect(Squad::TACTICAL_COLORS).to eq(
+        'Vermelho' => '#FF0000',
+        'Amarelo'  => '#FFFF00',
+        'Verde'    => '#00FF00',
+        'Roxo'     => '#AA55FF',
+        'Cyano'    => '#00FFFF'
+      )
+    end
+  end
+
   describe 'associations' do
     it { is_expected.to have_many :fleets }
     it { is_expected.to belong_to :faction }
@@ -12,10 +24,11 @@ RSpec.describe Squad, type: :model do
   end
 
   describe '#ready!' do
-    it 'toggles ready state and triggers GameLogic#check_state!' do
+    it 'toggles ready state (including from nil) and triggers GameLogic#check_state!' do
       game_logic = instance_double(GameLogic, check_state!: true)
       allow(GameLogic).to receive(:new).and_return(game_logic)
 
+      squad.update_column(:ready, nil)
       expect(squad.ready?).to be false
 
       squad.ready!
