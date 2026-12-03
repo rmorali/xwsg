@@ -20,6 +20,10 @@ class SquadsController < ApplicationController
 
     if @squad.save
       current_user.update(squad: @squad)
+      if @squad.ai?
+        AiFleet.new(@squad).act!
+        GameLogic.new.check_state!
+      end
       redirect_to map_squads_path
     else
       load_form_collections
@@ -42,6 +46,10 @@ class SquadsController < ApplicationController
     color = squad_params[:color].blank? ? @squad.color : resolve_color(squad_params[:color], exclude_squad_id: @squad.id)
 
     if @squad.update(squad_params.merge(color: color))
+      if @squad.ai? && Round.current&.strategy? && !@squad.ready?
+        AiFleet.new(@squad).act!
+        GameLogic.new.check_state!
+      end
       redirect_back(fallback_location: edit_squad_path(@squad), notice: 'Parâmetros do esquadrão atualizados.')
     else
       @colors = build_color_options(@squad.color)

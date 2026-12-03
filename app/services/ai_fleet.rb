@@ -112,8 +112,8 @@ class AiFleet
     allied_planets.each do |planet|
       dispatch_task_forces!(planet)
     end
-
-    @squad.ready!
+  ensure
+    mark_squad_ready!
   end
 
   # Gera o texto de estratégia específico do planeta conforme o nível da IA (1..4)
@@ -166,6 +166,12 @@ class AiFleet
   end
 
   private
+
+  def mark_squad_ready!
+    return unless @squad&.ai == true
+
+    @squad.update_columns(ready: true) unless @squad.reload.ready?
+  end
 
   def easy?   = @level == 1
   def medium? = @level == 2
