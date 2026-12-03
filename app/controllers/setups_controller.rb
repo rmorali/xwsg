@@ -2,15 +2,29 @@ class SetupsController < ApplicationController
   before_action :authenticate_user!
   before_action :ensure_admin!, only: %i[update new_game finaliza_turno reset_game]
 
+  ALL_UNIT_TYPES = %w[
+    Armament
+    Artillery
+    Bomber
+    CapitalShip
+    Facility
+    Fighter
+    Infantry
+    Interceptor
+    LightTransport
+    Warrior
+  ].freeze
+
   def index
     @user = current_user
     @setup = Setup.current
-    @units = ['CapitalShip', 'LightTransport', 'HeavyTransport', 'Trooper']
+    @units = available_builder_unit_types
     @round = Round.current
   end
 
   def edit
     @setup = Setup.current
+    @units = available_builder_unit_types
   end
 
   def update
@@ -87,6 +101,11 @@ class SetupsController < ApplicationController
   end
 
   private
+
+  def available_builder_unit_types
+    db_types = Unit.distinct.where.not(type: [nil, '']).order(:type).pluck(:type)
+    db_types.present? ? db_types : ALL_UNIT_TYPES
+  end
 
   def ensure_admin!
     redirect_to setups_path, alert: 'Acesso restrito ao administrador.' unless current_user&.email == 'setup@xwsg.com'

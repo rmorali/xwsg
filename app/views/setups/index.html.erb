@@ -3,6 +3,7 @@
 </script>
 
 <% is_admin = (@user.email == 'setup@xwsg.com') %>
+<% builder_unit_options = @units.presence || Unit.distinct.where.not(type: [nil, '']).order(:type).pluck(:type) %>
 
 <style>
   .setup-terminal-wide {
@@ -248,11 +249,11 @@
                     <span class="setup-tip-badge">?</span>
                     <tip>
                       <strong style="color:#38bdf8;">CLASSE CONSTRUTORA</strong><br>
-                      Tipo de unidade móvel autorizada a erguer novas instalações planetárias quando estacionada em órbita.
+                      Classe (<code>type</code>) de unidade autorizada a erguer novas instalações quando estacionada no planeta.
                     </tip>
                   </info>
                 </div>
-                <%= f.input :builder_unit, collection: @units, label: false, input_html: { class: 't-select', disabled: !is_admin } %>
+                <%= f.input :builder_unit, collection: builder_unit_options, label: false, input_html: { class: 't-select', disabled: !is_admin } %>
               </div>
 
               <div class="t-field-group">
@@ -262,7 +263,7 @@
                     <span class="setup-tip-badge">?</span>
                     <tip>
                       <strong style="color:#38bdf8;">CONTINGENTE MÍNIMO DE OBRA</strong><br>
-                      Quantidade mínima de unidades da classe construtora agrupadas no planeta para habilitar a construção de fábricas.
+                      Quantidade mínima de unidades da classe construtora estacionadas no planeta para habilitar a construção de fábricas.
                     </tip>
                   </info>
                 </div>
