@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_195300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_132722) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -148,6 +148,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_195300) do
     t.integer "ai_level"
     t.text "narrative_system_prompt"
     t.text "combat_system_prompt"
+    t.boolean "manual_combats_enabled"
   end
 
   create_table "squads", force: :cascade do |t|
