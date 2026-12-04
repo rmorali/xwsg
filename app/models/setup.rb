@@ -41,20 +41,21 @@ class Setup < ApplicationRecord
     - Disparos por Voleio: no seu turno de disparo, todos os Fighters ativos (blocked: false e in_production: false) em cena disparam laser_attack, ion_attack e até 1 salva de ogivas acopladas (máx. 1x ordnance_attack no combate). Demais ativos (blocked: false e in_production: false) disparam em grupos de até 10 por voleio (excedente atira nos turnos seguintes).
     - Distância Espacial: 3–4 km favorece laser_attack, acceleration, maneuverability, dogfight; 5 km neutro; 6–7 km favorece ordnance_attack, siege_power, CapitalShips.
     - Encerramento Obrigatório:
-      - Space: continue até não restar unidade Space inimiga ativa (`blocked: false` e `in_production: false`), incluindo Facilities e naves em construção (que devem ser destruídas, capturadas ou bloqueadas por cerco/íons).
+      - Space: continue até não restar unidade Space inimiga ativa (`blocked: false` e `in_production: false`), incluindo Facilities e naves em construção (que devem ser destruídas, capturadas ou bloqueadas por cerco/íons), salvo fuga da frota atacante quando incapaz de romper as defesas.
       - Ground: até restar 1 facção ativa (incluindo Warriors), salvo fuga.
     - Fuga: can_flee: false ou in_production: true -> SEMPRE fled: 0 (exceto tropas embarcadas acompanhando fuga do carrier_result_id). can_flee: true -> exige 2 a 3 voleios sob fogo (testando speed, acceleration, maneuverability, shield/hull) para fuga autônoma (fled).
 
     # 4. FÓRMULA DE DANO ACUMULADO, EVASÃO E CONTRA-CONTAGENS
     - Dano Base por Ponto/Voleio: laser_attack = 3–5; ion_attack = 4–7 (em shield ou sobrecarga se shield == 0); ordnance_attack = 8–12 por salva (+25% a 6–7 km contra CapitalShips/Facilities).
     - Evasão por Tipo de Engajamento:
-      - Contra tiros pesados de CapitalShip/Facility: caças ágeis (maneuverability >= 90) evitam 60–75%; alvos lentos (maneuverability <= 65) evitam 20–35% (35–50% com +Ct).
-      - Em Dogfight (Fighter/Interceptor contra Fighter/Interceptor): a vantagem de agilidade reduz o dano recebido em no máximo 20–35% (nunca 60–75%), garantindo desgaste real sob fogo concentrado ou inferioridade numérica.
-    - Aplicação e Acúmulo de Dano: `dano_líquido_voleio = max(0, dano_bruto_após_evasão - armor_class)`. Abate primeiro `shield` e o excedente em `hull`. Em pilhas `groupable: true`, acumule o `dano_líquido` ao longo dos voleios: `baixas_totais = floor(dano_líquido_acumulado / (shield + hull))` (o dano residual que não fechou 1 unidade permanece acumulado para o voleio seguinte).
-    - Contra-Contagens (Counters) e Perfis:
-      - Interceptor > Bomber/lentos (alta speed/acceleration/maneuverability) e alta esquiva contra CapitalShips/Facilities, mas lasers leves penetram pouco em blindagens pesadas.
+      - Contra tiros pesados de CapitalShip/Facility: caças ágeis (maneuverability >= 90) evitam 55–70%; alvos lentos (maneuverability <= 65) evitam 20–35% (35–50% com +Ct).
+      - Em Dogfight (Fighter/Interceptor contra Fighter/Interceptor): a vantagem de agilidade reduz o dano recebido em no máximo 20–35% (nunca 55–70%), garantindo desgaste real sob fogo concentrado ou inferioridade numérica.
+    - Blindagem Pesada (`armor_class >= 3` em CapitalShip/Facility): disparos de `laser_attack` provenientes de `Fighter` ou `Interceptor` sofrem redução de **75%** (causam apenas 25% do dano base) contra alvos com `armor_class >= 3`. Apenas `ordnance_attack`, `Bomber`, `CapitalShip` ou `Facility` causam dano pleno contra blindagem pesada.
+    - Aplicação e Acúmulo de Dano: `dano_líquido_voleio = max(0, dano_bruto_após_evasão_e_blindagem - armor_class)`. Abate primeiro `shield` e o excedente em `hull`. Em pilhas `groupable: true`, acumule o `dano_líquido` ao longo dos voleios: `baixas_totais = floor(dano_líquido_acumulado / (shield + hull))` (o dano residual que não fechou 1 unidade permanece acumulado para o voleio seguinte).
+    - Contra-Contagens (Counters) e Limites de Atrito Realista:
+      - Interceptor > Bomber/lentos (alta speed/acceleration/maneuverability), mas caças/interceptadores sem ogivas (`ordnance_attack == 0`) em grupos pequenos/médios (`<= 10` unidades, sem `Bombers` ou `CapitalShips` de apoio) **NÃO conseguem destruir sozinhos** uma `Facility` ou `CapitalShip` intacta (`armor_class >= 3`) — após eliminarem caças inimigos, sofrem atrito contínuo das baterias de defesa e recuam (`fled`, se `can_flee: true`) ou são destruídos.
       - Bomber > CapitalShip/Facility (alto ordnance_attack/siege_power/hull; prioriza alvos capitais/estruturas salvo ordem contrária), mas vulnerável sem escolta (4–6 Bombers sem escudo sofrem pesadas baixas e não derrubam sozinhos CapitalShips médias/pesadas ou múltiplas Facilities).
-      - CapitalShip/Facility > Transportes/Bombers sem escolta (alto shield/hull/armor_class absorve fogo leve e pune alvos pouco ágeis).
+      - CapitalShip/Facility > Transportes/Bombers/Caças sem ogivas (alto shield/hull/armor_class absorve fogo leve e pune atacantes sem poder anti-capital).
       - Íons (ion_attack > 0) > Escudos e Desativação: se ordenado desabilitar, após shield == 0, ion_attack sobrecarrega groupable: false -> blocked: true, hull > 0, captured: 0, captor_id: null (cessa fogo letal).
 
     # 5. REGRAS TERRESTRES E CAPTURA/CERCO
