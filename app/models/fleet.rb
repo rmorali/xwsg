@@ -115,9 +115,9 @@ class Fleet < ApplicationRecord
   end
 
   def influence
-    fleet_influence = 0
-    fleet_influence = quantity * credits * influence_ratio unless moving? || in_production?
-    fleet_influence
+    return 0 if moving? || in_production? || blocked?
+
+    quantity * credits * influence_ratio
   end
 
   def destroy_if_empty
