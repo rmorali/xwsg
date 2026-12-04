@@ -44,7 +44,7 @@ class CreateResult
 
         result = created_by_fleet_id[f.id]
         carrier_result = created_by_fleet_id[f.carrier_id] || Result.where(round: round, fleet_id: f.carrier_id).last
-        result&.update(carrier: carrier_result) if carrier_result
+        result&.update_column(:carrier_id, carrier_result.id) if carrier_result
       end
     end
   end
