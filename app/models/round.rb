@@ -8,8 +8,14 @@ class Round < ApplicationRecord
   scope :results_for, ->(squad) { joins(:results).where(results: { squad: squad }).group("rounds.id") }
 
   def self.current
-    Round.create if Round.count.zero?
-    Round.last
+    reset! if count.zero?
+    last
+  end
+
+  def self.reset!
+    delete_all
+    connection.execute("DELETE FROM sqlite_sequence WHERE name = 'rounds'")
+    create!(id: 0, phase: :strategy)
   end
 
   def number

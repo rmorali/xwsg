@@ -9,6 +9,7 @@ class GameLogic
   end
 
   def new_game!
+    @round = Round.reset!
     Planet.find_each { |p| p.update(credits: rand(20..100)) }
     SetWormhole.new.create!
     Squad.find_each do |squad|
