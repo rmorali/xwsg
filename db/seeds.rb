@@ -495,92 +495,92 @@ end
 [
   {
     name: 'Escort Transport', acronym: 'ETR', type: 'LightTransport', terrain: 'Space', factions: reb,
-    credits: 300, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 250, hull: 114,
+    credits: 300, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 114,
     laser_attack: 6, ion_attack: 2, ordnance_attack: 0,
     speed: 60, acceleration: 8, maneuverability: 42, armor_class: 2, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 20, capacity: 60, influence_ratio: 1,
-    groupable: false, carriable: false, armable: true, armory: false,
+    groupable: true, carriable: false, armable: true, armory: false,
     description: 'Transporte armado de tropas (60 MGLT, 250 SBD / 114 RU, lasers + íon + 12 ogivas)'
   },
   {
     name: 'YT-1300', acronym: 'CORT', type: 'LightTransport', terrain: 'Space', factions: reb,
-    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 120, hull: 76,
+    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 96, hull: 76,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 0,
     speed: 88, acceleration: 7, maneuverability: 64, armor_class: 2, morale: 70,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
-    groupable: false, carriable: false, armable: true, armory: false,
+    groupable: true, carriable: false, armable: true, armory: false,
     description: 'Cargueiro Corelliano armado padrão (88 MGLT, 120 SBD / 76 RU, torre laser + 8 mísseis)'
   },
   {
     name: 'Stormtrooper Transp', acronym: 'TRN', type: 'LightTransport', terrain: 'Space', factions: emp,
-    credits: 220, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 160, hull: 114,
+    credits: 220, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 128, hull: 114,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 56, acceleration: 7, maneuverability: 40, armor_class: 2, morale: 74,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 15, capacity: 50, influence_ratio: 1,
-    groupable: false, carriable: false, armable: true, armory: false,
+    groupable: true, carriable: false, armable: true, armory: false,
     description: 'Transporte de assalto Delta DX-9 (56 MGLT, 160 SBD / 114 RU, lasers + 8 torpedos)'
   },
   {
     name: 'Assault Transport', acronym: 'ATR', type: 'LightTransport', terrain: 'Space', factions: emp,
-    credits: 280, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 142,
+    credits: 280, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 160, hull: 142,
     laser_attack: 4, ion_attack: 2, ordnance_attack: 0,
     speed: 67, acceleration: 7, maneuverability: 52, armor_class: 2, morale: 76,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
-    groupable: false, carriable: false, armable: true, armory: false,
+    groupable: true, carriable: false, armable: true, armory: false,
     description: 'Transporte tático pesado Gamma ATR-6 (67 MGLT, 200 SBD / 142 RU, lasers + íons + 10 ogivas)'
   },
   {
     name: 'System Patrol Craft', acronym: 'SPC', type: 'LightTransport', terrain: 'Space', factions: emp,
-    credits: 375, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 400, hull: 285,
+    credits: 375, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 320, hull: 285,
     laser_attack: 7, ion_attack: 0, ordnance_attack: 0,
     speed: 78, acceleration: 13, maneuverability: 52, armor_class: 2, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
-    groupable: false, carriable: false, armable: true, armory: false,
+    groupable: true, carriable: false, armable: true, armory: false,
     description: 'Nave de patrulha pesada IPV-1 (78 MGLT, 400 SBD / 285 RU, 7 lasers + 8 mísseis)'
   },
   {
     name: 'YT-2000', acronym: 'OTANA', type: 'LightTransport', terrain: 'Space', factions: merc,
-    credits: 320, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 320, hull: 114,
+    credits: 320, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 256, hull: 114,
     laser_attack: 4, ion_attack: 2, ordnance_attack: 0,
     speed: 96, acceleration: 11, maneuverability: 69, armor_class: 2, morale: 75,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
-    groupable: false, carriable: false, armable: true, armory: false,
+    groupable: true, carriable: false, armable: true, armory: false,
     description: 'Cargueiro armado Otana (96 MGLT, 320 SBD / 114 RU, torres laser + íons + 16 ogivas)'
   },
   {
     name: 'Muurian Transport', acronym: 'MUTR', type: 'LightTransport', terrain: 'Space', factions: merc,
-    credits: 220, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 114,
+    credits: 220, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 160, hull: 114,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 56, acceleration: 7, maneuverability: 40, armor_class: 2, morale: 68,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 15, capacity: 50, influence_ratio: 1,
-    groupable: false, carriable: false, armable: true, armory: false,
+    groupable: true, carriable: false, armable: true, armory: false,
     description: 'Transporte armado de mercenários (56 MGLT, 200 SBD / 114 RU, 4 lasers + 8 ogivas)'
   },
   {
     name: 'Escort Shuttle', acronym: 'E/S', type: 'LightTransport', terrain: 'Space', factions: mand,
-    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 120, hull: 85,
+    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 96, hull: 85,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 72, acceleration: 9, maneuverability: 52, armor_class: 2, morale: 74,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
-    groupable: false, carriable: false, armable: true, armory: false,
+    groupable: true, carriable: false, armable: true, armory: false,
     description: 'Lançadeira de escolta Delta JV-7 (72 MGLT, 120 SBD / 85 RU, 3 lasers + torre dupla + 8 mísseis)'
   },
   {
     name: 'YT-2400', acronym: 'OUT', type: 'LightTransport', terrain: 'Space', factions: mand,
-    credits: 280, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 250, hull: 100,
+    credits: 280, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 100,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 102, acceleration: 13, maneuverability: 73, armor_class: 2, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
-    groupable: false, carriable: false, armable: true, armory: false,
+    groupable: true, carriable: false, armable: true, armory: false,
     description: 'Cargueiro rápido Outrider (102 MGLT, 250 SBD / 100 RU, torres duplas + 12 mísseis)'
   }
 ].each do |data|
