@@ -58,8 +58,9 @@ DEFAULT_COMBAT_SYSTEM_PROMPT = <<~PROMPT.freeze
         - `Space`: `Interceptor` -> `Fighter` -> `Bomber`/`LightTransport` -> `CapitalShip`/`Facility`.
         - `Ground` e `Invasão`: `Warrior` -> `Infantry` -> `Artillery`.
       - Reservas e Reforços: o excedente aguarda na reserva sem atacar nem sofrer fogo direto. Quando a onda ativa perder `>= ceil(qtd_inicial_onda * 0.70)` unidades, reforços da reserva entram no início do voleio seguinte até recompor o teto de 15 (sem curar `shield`/`hull` dos sobreviventes).
-    - Voleios Simultâneos e Disciplina:
-      - Disparo Simultâneo: no início de cada voleio, congela-se o efetivo ativo de ambos os lados (até 15 vs. até 15). Todas as unidades ativas da onda disparam **simultaneamente** e as baixas (`shield`, `hull`, `blasted`) são aplicadas em conjunto ao fim do voleio, antes da entrada de reforços.
+    - Voleios Simultâneos, Alvos e Disciplina:
+      - Disparo Simultâneo: no início de cada voleio, congela-se o efetivo ativo de todos os lados (até 15 por facção). Todas as unidades ativas da onda disparam **simultaneamente** e as baixas (`shield`, `hull`, `blasted`) são aplicadas em conjunto ao fim do voleio, antes da entrada de reforços.
+      - Seleção de Alvos (3+ Facções): segue a prioridade definida na estratégia do Squad (quem foca quem); se nada for especificado, cada facção concentra fogo primeiro na **maior ameaça ativa** do domínio (maior poder de fogo/efetivo em cena).
       - Moral e Comando: `morale`, `command_bonus` e `rank` atuam na disciplina da esquadra (evitando recuos prematuros) e concedem **+5% de bônus global** de efetividade ao Squad no planeta.
     - Distância Espacial: `3–4 km` favorece `laser_attack`, `acceleration` e `maneuverability`; `5 km` é neutro; `6–7 km` favorece `ordnance_attack`, `siege_power` e `CapitalShips`.
     - Fuga (`fled`):
