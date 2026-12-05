@@ -3,7 +3,7 @@ module ApplicationHelper
     params = +''
     params << xwsg_unit_icon(fleet)
     params << ERB::Util.html_escape(xwsg_format_unit_label(fleet))
-    params << " <span style='color:#facc15;'>[#{fleet.production_status}%]</span>" if fleet.respond_to?(:in_production?) && fleet.in_production?
+    params << " <span style='color:#facc15;'>[#{xwsg_format_production_status(fleet)}%]</span>" if fleet.respond_to?(:in_production?) && fleet.in_production?
     params << " <span style='color:#f8fafc;'>+#{ERB::Util.html_escape(fleet.armament.acronym)}</span>" if fleet.respond_to?(:armament) && fleet.armament
     params << " <span style='color:#f87171; font-weight:700;' title='Unidade bloqueada neste turno'>🔒[BLOQUEADA]</span>" if xwsg_fleet_blocked?(fleet)
     params.html_safe
@@ -12,7 +12,7 @@ module ApplicationHelper
   def show_fog(fleet)
     in_prod = fleet.respond_to?(:in_production?) && fleet.in_production?
     label = if in_prod
-              "#{fleet.name} [#{fleet.production_status}%]"
+              "#{fleet.name} [#{xwsg_format_production_status(fleet)}%]"
             elsif xwsg_non_groupable?(fleet)
               xwsg_format_unit_label(fleet)
             else
@@ -120,7 +120,7 @@ module ApplicationHelper
     end
     badges << "<div style='color: #38bdf8;'>📡 <b>Radar:</b> Sensores de Longo Alcance</div>" if has_radar
     badges << "<div style='color: #4ade80;'>✚ <b>Armorial:</b> Reabastece Unidades</div>" if has_armory
-    badges << "<div style='color: #fbbf24;'>⚙ <b>Status:</b> Em Construção/Reparo (#{fleet.production_status}%)</div>" if in_prod
+    badges << "<div style='color: #fbbf24;'>⚙ <b>Status:</b> Em Construção/Reparo (#{xwsg_format_production_status(fleet)}%)</div>" if in_prod
 
     if (is_builder && u_type != 'Facility') || (u_type == setups.builder_unit && u_type == 'Facility')
       badges << "<div style='color: #38bdf8;'>🛠 <b>Unidade Construtora</b> (Mínimo: #{setups.minimum_fleet_for_build})</div>"
@@ -164,6 +164,10 @@ module ApplicationHelper
       end
     end
     info
+  end
+
+  def xwsg_format_production_status(fleet)
+    format('%.2f', fleet.try(:production_status).to_f).tr('.', ',')
   end
 
   def xwsg_fleet_blocked?(fleet)
