@@ -135,7 +135,7 @@ class AiFleet
     if medium?
       # Nível 2 (Medium): captura/sabota CapitalShips e Facilities, demais lutam; recua se perder 100% do shield
       if has_ground_forces || has_warriors
-        directives << 'Unidades terrestres e Warriors desembarcam/invadem para tentar capturar ou sabotar/bloquear Capital Ships e Facilities inimigas.'
+        directives << 'Infantry, Artillery desembarcam e Warriors invadem para tentar capturar ou bloquear uma das Capital Ships ou Facilities inimigas.'
       end
       if has_capitals && enemy_facilities.any? && !has_ground_forces
         directives << 'Manter cerco e bloquear a Facility inimiga após neutralizar a escolta orbital.'
@@ -146,7 +146,7 @@ class AiFleet
       end
     else
       # Níveis 3 (Hard) e 4 (Insane): 100% agressivo, nunca captura, foco total em destruir tudo
-      directives << 'Combate total até a aniquilação completa das forças inimigas. Nunca tentar capturar unidades ou instalações; o objetivo é destruir tudo.'
+      directives << 'Combate total até a aniquilação completa das forças inimigas. Nunca tentar capturar unidades ou instalações;'
       if enemy_facilities.any?
         directives << 'Concentrar poder de fogo pesado e ordens de demolição para destruir completamente a Facility inimiga.'
       elsif enemy_capitals.any?
