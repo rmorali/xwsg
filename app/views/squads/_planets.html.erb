@@ -64,39 +64,103 @@
   <% if visible_fleets.any? || radar_fleets.any? || fog_fleets.any? %>
     <div class="fleets-card" style="left:<%= pos_x + 56 %>px; top:<%= pos_y + 12 %>px;">
       
-      <!-- Frotas Visíveis no Setor -->
-      <% visible_fleets.each do |fleet| %>
-        <% actionable = fleet.squad == @squad && @round.strategy? && !@squad.ready? && !fleet.in_production? %>
-        <div class="fleet-row <%= 'is-actionable' if actionable %>">
-          <info class="tooltip">
-            <tip><%= raw tip(fleet) %></tip>
-            <% if actionable %>
-              <a href="/fleets/<%= fleet.id %>/edit" data-turbo="false" class="fleet-link" onclick="return openTacticalModal(event, this.href, '<%= j fleet.name %> // <%= j fleet.planet.name %>');">
+      <!-- Frotas Visíveis no Setor (Agrupadas visualmente se houver > 1 do mesmo tipo/squad) -->
+      <% grouped_visible = visible_fleets.group_by { |f| [f.squad_id, f.unit_id] } %>
+      <% grouped_visible.each do |(squad_id, unit_id), group| %>
+        <% if group.size == 1 %>
+          <% fleet = group.first %>
+          <% actionable = fleet.squad == @squad && @round.strategy? && !@squad.ready? && !fleet.in_production? %>
+          <div class="fleet-row <%= 'is-actionable' if actionable %>">
+            <info class="tooltip">
+              <tip><%= raw tip(fleet) %></tip>
+              <% if actionable %>
+                <a href="/fleets/<%= fleet.id %>/edit" data-turbo="false" class="fleet-link" onclick="return openTacticalModal(event, this.href, '<%= j fleet.name %> // <%= j fleet.planet.name %>');">
+                  <span style="<%= style(fleet) %>"><%= show(fleet) %></span>
+                  <span class="fleet-result-tag"><%= show_result(fleet) %></span>
+                </a>
+              <% else %>
                 <span style="<%= style(fleet) %>"><%= show(fleet) %></span>
                 <span class="fleet-result-tag"><%= show_result(fleet) %></span>
-              </a>
-            <% else %>
-              <span style="<%= style(fleet) %>"><%= show(fleet) %></span>
-              <span class="fleet-result-tag"><%= show_result(fleet) %></span>
+              <% end %>
+            </info>
+
+            <% if fleet.destination %>
+              <span class="fleet-destination">➔ <%= fleet.destination.name %></span>
             <% end %>
-          </info>
 
-          <% if fleet.destination %>
-            <span class="fleet-destination">➔ <%= fleet.destination.name %></span>
-          <% end %>
+            <!-- Unidades Embarcadas (Cargo) -->
+            <% fleet.cargo.each do |cargo| %>
+              <div class="fleet-cargo-row">
+                <info class="tooltip">
+                  <tip><%= raw tip(cargo) %></tip>
+                  <span class="cargo-branch">└</span>
+                  <span style="<%= style(cargo) %>"><%= show(cargo) %></span>
+                  <span class="fleet-result-tag"><%= show_result(cargo) %></span>
+                </info>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <% first_fleet = group.first %>
+          <% group_dom_id = "fg-#{planet.id}-#{squad_id}-#{unit_id}" %>
+          <% any_actionable = group.any? { |f| f.squad == @squad && @round.strategy? && !@squad.ready? && !f.in_production? } %>
+          <% moving_count = group.count { |f| f.destination.present? } %>
+          <% total_cargo = group.sum { |f| f.cargo.size } %>
+          <% unit_label = first_fleet.unit&.name || first_fleet.name %>
 
-          <!-- Unidades Embarcadas (Cargo) -->
-          <% fleet.cargo.each do |cargo| %>
-            <div class="fleet-cargo-row">
-              <info class="tooltip">
-                <tip><%= raw tip(cargo) %></tip>
-                <span class="cargo-branch">└</span>
-                <span style="<%= style(cargo) %>"><%= show(cargo) %></span>
-                <span class="fleet-result-tag"><%= show_result(cargo) %></span>
-              </info>
+          <div class="fleet-group-wrapper">
+            <div class="fleet-row fleet-group-toggle <%= 'is-actionable' if any_actionable %>"
+                 data-group-id="<%= group_dom_id %>"
+                 onclick="toggleFleetGroup('<%= group_dom_id %>')"
+                 title="Clique para expandir/recolher as <%= group.size %> unidades">
+              <span class="fleet-group-caret">▶</span>
+              <span style="<%= style(first_fleet) %>">
+                <strong><%= group.size %>x</strong> <%= unit_label %>
+              </span>
+              <% if moving_count > 0 %>
+                <span class="fleet-group-badge" title="<%= moving_count %> com destino traçado">➔<%= moving_count %></span>
+              <% end %>
+              <% if total_cargo > 0 %>
+                <span class="fleet-group-badge" title="<%= total_cargo %> unidade(s) embarcada(s)">📦<%= total_cargo %></span>
+              <% end %>
             </div>
-          <% end %>
-        </div>
+
+            <div class="fleet-group-children" id="<%= group_dom_id %>">
+              <% group.each do |fleet| %>
+                <% actionable = fleet.squad == @squad && @round.strategy? && !@squad.ready? && !fleet.in_production? %>
+                <div class="fleet-row fleet-group-item <%= 'is-actionable' if actionable %>">
+                  <info class="tooltip">
+                    <tip><%= raw tip(fleet) %></tip>
+                    <% if actionable %>
+                      <a href="/fleets/<%= fleet.id %>/edit" data-turbo="false" class="fleet-link" onclick="return openTacticalModal(event, this.href, '<%= j fleet.name %> // <%= j fleet.planet.name %>');">
+                        <span style="<%= style(fleet) %>"><%= show(fleet) %></span>
+                        <span class="fleet-result-tag"><%= show_result(fleet) %></span>
+                      </a>
+                    <% else %>
+                      <span style="<%= style(fleet) %>"><%= show(fleet) %></span>
+                      <span class="fleet-result-tag"><%= show_result(fleet) %></span>
+                    <% end %>
+                  </info>
+
+                  <% if fleet.destination %>
+                    <span class="fleet-destination">➔ <%= fleet.destination.name %></span>
+                  <% end %>
+
+                  <% fleet.cargo.each do |cargo| %>
+                    <div class="fleet-cargo-row">
+                      <info class="tooltip">
+                        <tip><%= raw tip(cargo) %></tip>
+                        <span class="cargo-branch">└</span>
+                        <span style="<%= style(cargo) %>"><%= show(cargo) %></span>
+                        <span class="fleet-result-tag"><%= show_result(cargo) %></span>
+                      </info>
+                    </div>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
       <% end %>
 
       <!-- Frotas Detectadas por Radar -->

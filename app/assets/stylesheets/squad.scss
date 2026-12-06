@@ -648,6 +648,57 @@
   }
 }
 
+/* Agrupamento Visual de Unidades (groupable: false) */
+.fleet-group-toggle {
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  transition: background 0.15s ease, filter 0.15s ease;
+
+  &:hover {
+    background: rgba(56, 189, 248, 0.14);
+    filter: brightness(1.18);
+  }
+
+  &.is-expanded .fleet-group-caret {
+    transform: rotate(90deg);
+    color: #38bdf8;
+  }
+}
+
+.fleet-group-caret {
+  font-size: 9px;
+  color: #94a3b8;
+  display: inline-block;
+  width: 10px;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.fleet-group-badge {
+  font-family: 'Consolas', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #38bdf8;
+  margin-left: 3px;
+}
+
+.fleet-group-children {
+  display: none;
+  margin-left: 7px;
+  padding-left: 6px;
+  border-left: 1px dashed rgba(148, 163, 184, 0.35);
+  margin-top: 2px;
+  margin-bottom: 3px;
+
+  &.is-expanded {
+    display: block;
+  }
+}
+
 .fleet-destination {
   font-family: 'Consolas', monospace;
   font-size: 10px;

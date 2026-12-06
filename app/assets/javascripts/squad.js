@@ -2,6 +2,60 @@
   var tacticalModalResizeObserver = null;
   var mapBackgroundSyncInFlight = false;
   var mapBackgroundSyncQueued = false;
+  var FLEET_GROUPS_STORAGE_KEY = 'xwsg_expanded_fleet_groups';
+
+  // ==========================================================================
+  // AGRUPAMENTO VISUAL DE FROTAS NO MAPA (groupable: false)
+  // ==========================================================================
+
+  function getExpandedFleetGroups() {
+    try {
+      return JSON.parse(sessionStorage.getItem(FLEET_GROUPS_STORAGE_KEY) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveExpandedFleetGroups(groups) {
+    try {
+      sessionStorage.setItem(FLEET_GROUPS_STORAGE_KEY, JSON.stringify(groups));
+    } catch (e) {
+      // Ignora falha de storage em modo restrito
+    }
+  }
+
+  window.restoreExpandedFleetGroups = function () {
+    var expanded = getExpandedFleetGroups();
+    if (!expanded.length) return;
+
+    expanded.forEach(function (groupId) {
+      var container = document.getElementById(groupId);
+      var toggle = document.querySelector('.fleet-group-toggle[data-group-id="' + groupId + '"]');
+      if (container && toggle) {
+        container.classList.add('is-expanded');
+        toggle.classList.add('is-expanded');
+      }
+    });
+  };
+
+  window.toggleFleetGroup = function (groupId) {
+    var container = document.getElementById(groupId);
+    var toggle = document.querySelector('.fleet-group-toggle[data-group-id="' + groupId + '"]');
+    if (!container || !toggle) return;
+
+    var willExpand = !container.classList.contains('is-expanded');
+    container.classList.toggle('is-expanded', willExpand);
+    toggle.classList.toggle('is-expanded', willExpand);
+
+    var expanded = getExpandedFleetGroups();
+    var idx = expanded.indexOf(groupId);
+    if (willExpand && idx === -1) {
+      expanded.push(groupId);
+    } else if (!willExpand && idx > -1) {
+      expanded.splice(idx, 1);
+    }
+    saveExpandedFleetGroups(expanded);
+  };
 
   // ==========================================================================
   // SINCRONIZAÇÃO EM SEGUNDO PLANO E MODAL TÁTICO (MAPA)
@@ -40,6 +94,7 @@
         var curPlanets = document.querySelector('.planets');
         if (newPlanets && curPlanets) {
           curPlanets.innerHTML = newPlanets.innerHTML;
+          window.restoreExpandedFleetGroups();
         }
 
         var globalTip = document.getElementById('global-tactical-tooltip');
@@ -377,6 +432,7 @@
     initTacticalModalDrag();
     initTacticalColorPickers();
     initEditSquadTerminal();
+    window.restoreExpandedFleetGroups();
   }
 
   document.addEventListener('DOMContentLoaded', initSquadViews);
