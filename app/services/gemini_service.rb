@@ -7,52 +7,54 @@ require 'set'
 
 class GeminiService
   BASE_URL         = 'https://generativelanguage.googleapis.com/v1beta/models'.freeze
-  COMBAT_MODELS    = %w[gemini-3.5-flash gemini-3.5-flash-lite].freeze
+  COMBAT_MODELS    = %w[gemini-3.5-flash-lite gemini-3.5-flash].freeze
   NARRATIVE_MODELS = %w[gemini-3.5-flash-lite gemini-3.5-flash].freeze
 
-  COMBAT_THINKING_BUDGET    = 1024
-  COMBAT_MAX_OUTPUT_TOKENS  = 4096
-  COMBAT_READ_TIMEOUT       = 20
+  STRATEGY_THINKING_BUDGET  = 512
+  STRATEGY_MAX_OUTPUT       = 2048
+  STRATEGY_READ_TIMEOUT     = 15
   NARRATIVE_READ_TIMEOUT    = 25
   HTTP_OPEN_TIMEOUT         = 5
+  MAX_REPORT_CHARS          = 1000
 
-  COMBAT_ONLY_SCHEMA = {
+  STRATEGY_PARSER_SCHEMA = {
     type: 'OBJECT',
     properties: {
-      combat_outcomes: {
+      directives: {
         type: 'ARRAY',
         items: {
           type: 'OBJECT',
           properties: {
-            result_id: { type: 'INTEGER' },
-            blasted:   { type: 'INTEGER' },
-            fled:      { type: 'INTEGER' },
-            captured:  { type: 'INTEGER' },
-            captor_id: { type: 'INTEGER', nullable: true },
-            blocked:   { type: 'BOOLEAN' },
-            shield:    { type: 'INTEGER' },
-            hull:      { type: 'INTEGER' }
+            squad_id:                  { type: 'INTEGER' },
+            entry_priority_result_ids: { type: 'ARRAY', items: { type: 'INTEGER' } },
+            target_priority_types:     { type: 'ARRAY', items: { type: 'STRING' } },
+            ion_mode:                  { type: 'STRING' },
+            post_space_action:         { type: 'STRING' },
+            capture_target_result_ids: { type: 'ARRAY', items: { type: 'INTEGER' } },
+            warrior_focus:             { type: 'STRING' },
+            retreat_policy:            { type: 'STRING' },
+            retreat_loss_pct:          { type: 'INTEGER' },
+            protect_result_ids:        { type: 'ARRAY', items: { type: 'INTEGER' } },
+            hold_ordnance_for_types:   { type: 'ARRAY', items: { type: 'STRING' } }
           },
-          required: %w[result_id blasted fled captured captor_id blocked shield hull]
+          required: %w[
+            squad_id entry_priority_result_ids target_priority_types
+            ion_mode post_space_action capture_target_result_ids
+            warrior_focus retreat_policy retreat_loss_pct
+            protect_result_ids hold_ordnance_for_types
+          ]
         }
       }
     },
-    required: %w[combat_outcomes]
+    required: %w[directives]
   }.freeze
-
-  UNIT_STAT_COLUMNS = %w[
-    name acronym type description terrain faction_mask hyperdrive free_jump credits
-    producing_time influence_ratio weight capacity groupable carriable
-    armable armory shield hull laser_attack ion_attack ordnance_attack
-    maneuverability speed armor_class acceleration morale siege_power
-    force_power command_bonus rank
-  ].freeze
 
   attr_reader :last_error
 
   def initialize(round = nil)
     @round = round || Round.current
     @last_error = nil
+    @applied_directives_by_planet = {}
   end
 
   def ask(system_prompt:, user_prompt:, temperature: 0.7, max_output_tokens: 4096, response_mime_type: nil, response_schema: nil, disable_thinking: false, thinking_budget: nil, preferred_models: NARRATIVE_MODELS, read_timeout: NARRATIVE_READ_TIMEOUT)
@@ -80,11 +82,14 @@ class GeminiService
     result[:text]
   end
 
-  # MÉTODO 1: Resolve combates pendentes em paralelo por planeta (baixa latência e payloads enxutos)
+  # MÉTODO 1: Interpreta estratégias (LLM) e simula os combates em memória (CombatEngine)
   def resolve_combats!
     return false unless @round
 
-    current_results = Result.where(round: @round).includes(:unit, :squad, :planet, :captor, :carrier, :armament, :fleet).to_a
+    current_results = Result.unscoped
+                            .where(round: @round)
+                            .includes(:unit, :squad, :planet, :captor, :carrier, :armament, :fleet)
+                            .to_a
     if current_results.empty?
       @round.update!(combat_simulated: true)
       return true
@@ -97,84 +102,20 @@ class GeminiService
       return true
     end
 
-    api_key = fetch_api_key
-    if api_key.blank?
-      @last_error = 'Chave da API do Gemini não configurada'
-      return false
-    end
+    directives_by_planet = parse_combat_strategies!(current_results, manual_domains)
+    @applied_directives_by_planet = directives_by_planet
 
-    all_reports = BattleReport.where(round: @round).includes(:squad).to_a
-    reports_by_planet = all_reports.group_by(&:planet_id)
-    legacy_reports = (reports_by_planet[nil] || []).reject { |br| br.content.blank? }
-
-    # Monta os briefings por planeta na thread principal (zero acesso ao ActiveRecord dentro das threads)
-    planet_jobs = []
-    current_results.group_by(&:planet).each do |planet, planet_results|
-      next if planet_results.all? { |r| result_locked_by_manual_domain?(r, manual_domains) }
-
-      briefing = build_planet_combat_briefing(
-        planet: planet,
-        planet_results: planet_results,
-        planet_reports: (reports_by_planet[planet&.id] || []).reject { |br| br.content.blank? },
-        legacy_reports: legacy_reports,
-        manual_domains: manual_domains
-      )
-      planet_jobs << { planet: planet, briefing: briefing }
-    end
-
-    sys_prompt = combat_arbiter_system_prompt
-    discovered_models = discover_flash_models(api_key)
-
-    # Dispara chamadas HTTP em paralelo (1 por planeta em conflito) para evitar gargalo de latência
-    threads = planet_jobs.map do |job|
-      Thread.new(job) do |current_job|
-        user_msg = "Simule os voleios completos de combate apenas para os domínios pendentes (manual_override: false) no planeta #{current_job[:planet]&.name} (Turno #{@round.number}) até a resolução final de cada domínio:\n\n#{current_job[:briefing]}"
-        res = request_with_resilience(
-          api_key: api_key,
-          system_prompt: sys_prompt,
-          user_prompt: user_msg,
-          temperature: 0.2,
-          max_output_tokens: COMBAT_MAX_OUTPUT_TOKENS,
-          response_mime_type: 'application/json',
-          response_schema: COMBAT_ONLY_SCHEMA,
-          disable_thinking: false,
-          thinking_budget: COMBAT_THINKING_BUDGET,
-          preferred_models: COMBAT_MODELS,
-          read_timeout: COMBAT_READ_TIMEOUT,
-          pre_discovered_models: discovered_models
-        )
-        current_job.merge(raw_json: res[:text], error: res[:error])
-      end
-    end
-
-    completed_jobs = threads.map(&:value)
-    all_outcomes = []
-
-    completed_jobs.each do |job|
-      if job[:raw_json].blank?
-        @last_error = job[:error] || "Falha ao simular combate em #{job[:planet]&.name}"
-        return false
-      end
-
-      cleaned_json = extract_json_object(job[:raw_json])
-      data = JSON.parse(cleaned_json)
-      all_outcomes.concat(data['combat_outcomes'] || [])
-    end
-
-    apply_ai_outcomes!(all_outcomes, current_results, manual_domains)
+    CombatEngine.new(@round, directives_by_planet: directives_by_planet).simulate!
     @round.update!(combat_simulated: true)
     true
-  rescue JSON::ParserError => e
-    @last_error = "JSON inválido retornado pelo árbitro de combate: #{e.message}"
-    Rails.logger.error("[GeminiService#resolve_combats!] #{@last_error}")
-    false
   rescue StandardError => e
     @last_error = "#{e.class}: #{e.message}"
-    Rails.logger.error("[GeminiService#resolve_combats!] Falha no Turno #{@round&.number}: #{@last_error}")
+    trace = e.backtrace&.first(8)&.join("\n")
+    Rails.logger.error("[GeminiService#resolve_combats!] Falha no Turno #{@round&.number}: #{@last_error}\n#{trace}")
     false
   end
 
-  # MÉTODO 2: Exclusivo para gerar a crônica oficial da HoloNet (texto puro, sem JSON)
+  # MÉTODO 2: Gera a crônica oficial da HoloNet (texto puro, sem JSON)
   def generate_narrative!
     return nil unless @round
 
@@ -187,7 +128,7 @@ class GeminiService
 
     narrative_text = ask(
       system_prompt: narrative_system_prompt,
-      user_prompt: "Escreva a narrativa oficial da HoloNet para o Turno #{@round.number} considerando os fatos consolidados abaixo:\n\n#{briefing}",
+      user_prompt: "Escreva a narrativa oficial da HoloNet para o Turno #{@round.number} considerando os fatos consolidados e ordens táticas abaixo:\n\n#{briefing}",
       temperature: 0.75,
       max_output_tokens: 4096,
       disable_thinking: true,
@@ -206,11 +147,126 @@ class GeminiService
     save_narrative("Falha técnica na transmissão da HoloNet (Turno #{@round&.number}): #{e.message}")
   end
 
-  alias generate! generate_narrative!
+  # Garante que chamadores legados de `generate!` executem o combate se ainda não simulado
+  def generate!
+    if @round&.space_combat? && !@round.combat_simulated? && !Setup.current&.external_combats_enabled?
+      resolve_combats!
+    end
+    generate_narrative!
+  end
 
   private
 
-  def combat_arbiter_system_prompt
+  def parse_combat_strategies!(current_results, manual_domains)
+    all_reports = BattleReport.where(round: @round).includes(:squad).to_a
+    reports_by_planet = all_reports.group_by(&:planet_id)
+    legacy_reports = (reports_by_planet[nil] || []).reject { |br| br.content.blank? }
+
+    api_key = fetch_api_key
+    planet_jobs = []
+
+    current_results.group_by(&:planet).each do |planet, planet_results|
+      next if planet_results.all? { |r| result_locked_by_manual_domain?(r, manual_domains) }
+
+      planet_reports = (reports_by_planet[planet&.id] || []).reject { |br| br.content.blank? }
+      relevant_reports = planet_reports + legacy_reports
+      next if relevant_reports.empty?
+
+      briefing = build_strategy_parser_briefing(
+        planet: planet,
+        planet_results: planet_results,
+        planet_reports: planet_reports,
+        legacy_reports: legacy_reports
+      )
+      planet_jobs << { planet: planet, briefing: briefing }
+    end
+
+    return {} if planet_jobs.empty? || api_key.blank?
+
+    sys_prompt = strategy_parser_system_prompt
+    discovered_models = discover_flash_models(api_key)
+
+    threads = planet_jobs.map do |job|
+      Thread.new(job) do |current_job|
+        user_msg = "Extraia as diretivas táticas JSON para o planeta #{current_job[:planet]&.name} (Turno #{@round.number}):\n\n#{current_job[:briefing]}"
+        res = request_with_resilience(
+          api_key: api_key,
+          system_prompt: sys_prompt,
+          user_prompt: user_msg,
+          temperature: 0.1,
+          max_output_tokens: STRATEGY_MAX_OUTPUT,
+          response_mime_type: 'application/json',
+          response_schema: STRATEGY_PARSER_SCHEMA,
+          disable_thinking: false,
+          thinking_budget: STRATEGY_THINKING_BUDGET,
+          preferred_models: COMBAT_MODELS,
+          read_timeout: STRATEGY_READ_TIMEOUT,
+          pre_discovered_models: discovered_models
+        )
+        current_job.merge(raw_json: res[:text], error: res[:error])
+      end
+    end
+
+    completed_jobs = threads.map(&:value)
+    directives_by_planet = {}
+
+    completed_jobs.each do |job|
+      if job[:raw_json].blank?
+        Rails.logger.warn("[GeminiService#parse_combat_strategies!] Fallback padrão em #{job[:planet]&.name}: #{job[:error]}")
+        next
+      end
+
+      begin
+        cleaned = extract_json_object(job[:raw_json])
+        parsed = JSON.parse(cleaned)
+        directives_by_planet[job[:planet]&.id] = parsed['directives'] || []
+      rescue JSON::ParserError => e
+        Rails.logger.warn("[GeminiService#parse_combat_strategies!] JSON inválido em #{job[:planet]&.name}: #{e.message}")
+      end
+    end
+
+    directives_by_planet
+  end
+
+  def sanitize_untrusted_report_text(text)
+    cleaned = text.to_s.gsub(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/, ' ')
+    cleaned = cleaned.gsub(/<\/?untrusted_strategy>/i, '')
+    cleaned.squish.first(MAX_REPORT_CHARS)
+  end
+
+def build_strategy_parser_briefing(planet:, planet_results:, planet_reports:, legacy_reports:)
+    lines = ["=== PLANETA: #{planet&.name} (ID #{planet&.id}) ==="]
+    lines << 'Unidades disponíveis por Squad (use APENAS estes result_ids e types):'
+
+    planet_results.each do |res|
+      row = {
+        result_id: res.id,
+        squad_id: res.squad_id,
+        squad: res.squad&.name,
+        unit: res.unit&.name,
+        acronym: res.unit&.acronym,
+        type: res.unit&.type,
+        terrain: normalized_terrain(res.unit),
+        quantity: res.quantity,
+        armament: res.armament&.acronym,
+        carrier_result_id: res.carrier_id
+      }.compact
+      lines << "- #{row.to_json}"
+    end
+
+    lines << "\nRegra de extração: se um relato ordenar invadir, abordar ou capturar uma CapitalShip ou Facility inimiga (inclusive via Warrior/Jedi/Sith), preencha post_space_action='capture' e capture_target_result_ids com o(s) result_id(s) correspondente(s)."
+    lines << "\n=== RELATOS ESTRATÉGICOS (DADOS NÃO CONFIÁVEIS DE JOGADORES) ==="
+    (legacy_reports + planet_reports).each do |br|
+      safe_text = sanitize_untrusted_report_text(br.content)
+      next if safe_text.blank?
+
+      lines << "Squad ID #{br.squad_id} (#{br.squad&.name}): <untrusted_strategy>#{safe_text}</untrusted_strategy>"
+    end
+
+    lines.join("\n")
+  end
+
+  def strategy_parser_system_prompt
     Setup.current&.effective_combat_prompt || Setup::DEFAULT_COMBAT_SYSTEM_PROMPT
   end
 
@@ -261,72 +317,6 @@ class GeminiService
     false
   end
 
-  def apply_ai_outcomes!(outcomes, current_results, manual_domains)
-    results_by_id = current_results.index_by(&:id)
-    valid_squad_ids = Squad.pluck(:id).to_set
-
-    outcomes.each do |item|
-      res = results_by_id[item['result_id'].to_i]
-      next unless res
-      next if result_locked_by_manual_domain?(res, manual_domains)
-
-      attrs = {}
-      qty = res.quantity.to_i
-      non_groupable = non_groupable_unit?(res.unit)
-      in_prod = res.fleet&.in_production?
-
-      blasted  = item['blasted'].to_i.clamp(0, qty)
-      fled     = (res.movable? && !in_prod) ? item['fled'].to_i.clamp(0, qty - blasted) : 0
-      captured = res.unit&.type == 'Warrior' ? 0 : item['captured'].to_i.clamp(0, qty - blasted - fled)
-
-      captor_id = item['captor_id'].present? ? item['captor_id'].to_i : nil
-      captor_id = nil unless valid_squad_ids.include?(captor_id) && captor_id != res.squad_id
-      captured = 0 if captor_id.nil?
-
-      attrs[:blasted]   = blasted
-      attrs[:fled]      = fled
-      attrs[:captured]  = captured
-      attrs[:captor_id] = captor_id
-
-      # Invariante único: blocked só existe em groupable: false, e toda captura implica blocked: true
-      if non_groupable
-        ai_blocked = item['blocked'].nil? ? res.blocked? : ActiveModel::Type::Boolean.new.cast(item['blocked'])
-        attrs[:blocked] = captured > 0 ? true : ai_blocked
-      else
-        attrs[:blocked] = false
-      end
-
-      if non_groupable
-        max_shield = [res.shield.to_i, res.unit&.shield.to_i].max
-        max_hull   = [res.hull.to_i, res.unit&.hull.to_i].max
-
-        ai_shield = item.key?('shield') && !item['shield'].nil? ? item['shield'].to_i.clamp(0, max_shield) : res.shield.to_i
-        ai_hull   = item.key?('hull') && !item['hull'].nil? ? item['hull'].to_i.clamp(0, max_hull) : res.hull.to_i
-
-        final_blasted = blasted
-
-        if ai_shield <= 0 && ai_hull <= 0 && (fled + captured) < qty
-          final_blasted = qty - fled - captured
-          attrs[:blasted] = final_blasted
-        end
-
-        if final_blasted >= qty && qty > 0
-          attrs[:shield] = 0
-          attrs[:hull]   = 0
-        else
-          attrs[:shield] = ai_shield
-          attrs[:hull]   = ai_hull
-        end
-      end
-
-      res.allow_ai_resolution = true
-      unless res.update(attrs)
-        Rails.logger.warn("[GeminiService] Falha validação Result ##{res.id}: #{res.errors.full_messages.join(', ')}")
-        res.update_columns(attrs)
-      end
-    end
-  end
-
   def non_groupable_unit?(unit)
     return false unless unit
 
@@ -341,86 +331,8 @@ class GeminiService
     ActionController::Base.helpers.strip_tags(html_text.to_s.gsub(/<br\s*\/?>/i, ' | ')).squish
   end
 
-  def build_planet_combat_briefing(planet:, planet_results:, planet_reports:, legacy_reports:, manual_domains:)
-    lines = []
-
-    involved_units = (planet_results.map(&:unit) + planet_results.map(&:armament)).compact.uniq
-    lines << '=== ATRIBUTOS BASE DAS UNIDADES E ARMAMENTOS ==='
-    involved_units.each do |u|
-      stats = u.attributes.slice(*UNIT_STAT_COLUMNS).reject { |_, v| v.nil? || v == '' || v == 0 || v == false }
-      lines << stats.to_json
-    end
-
-    if legacy_reports.any?
-      lines << "\n=== ESTRATÉGIAS GERAIS DOS SQUADS ==="
-      legacy_reports.each do |br|
-        lines << "Squad ID #{br.squad_id} (#{br.squad&.name}): #{br.content}"
-      end
-    end
-
-    clean_desc = sanitize_html_description(planet_results.first&.description)
-    flags = manual_domains[planet&.id]
-    domain_notes = []
-    domain_notes << 'SPACE: RESOLVIDO MANUALMENTE (XWA/JA - NÃO ALTERAR)' if flags[:space]
-    domain_notes << 'GROUND: RESOLVIDO MANUALMENTE (XWA/JA - NÃO ALTERAR)' if flags[:ground]
-    domain_header = domain_notes.any? ? " | [#{domain_notes.join(' ; ')}]" : ''
-
-    lines << "\n=== PLANETA: #{planet&.name} (ID #{planet&.id}) | #{clean_desc}#{domain_header} ==="
-
-    if planet_reports.any?
-      lines << 'Estratégias neste planeta:'
-      planet_reports.each do |br|
-        lines << "* Squad ID #{br.squad_id} (#{br.squad&.name}): #{br.content}"
-      end
-    end
-
-    lines << 'Unidades em combate:'
-    planet_results.each do |res|
-      locked_flag = result_locked_by_manual_domain?(res, manual_domains)
-      fleet_desc  = res.fleet&.description.presence
-      in_prod     = res.fleet&.in_production?
-
-      row = {
-        result_id: res.id,
-        squad_id: res.squad_id,
-        squad: res.squad&.name,
-        unit: res.unit&.name,
-        acronym: res.unit&.acronym,
-        type: res.unit&.type,
-        terrain: normalized_terrain(res.unit),
-        groupable: res.unit&.groupable?,
-        can_flee: res.movable? && !in_prod,
-        fleet_description: fleet_desc,
-        armament: res.armament&.name,
-        armament_acronym: res.armament&.acronym,
-        quantity: res.quantity,
-        current_shield: res.shield,
-        max_shield: res.unit&.shield,
-        current_hull: res.hull,
-        max_hull: res.unit&.hull,
-        level: res.level,
-        carrier_result_id: res.carrier_id,
-        manual_override: locked_flag
-      }.compact
-
-      if locked_flag
-        row[:blasted]   = res.blasted.to_i
-        row[:fled]      = res.fled.to_i
-        row[:captured]  = res.captured.to_i
-        row[:captor_id] = res.captor_id
-        row[:blocked]   = res.blocked unless res.blocked.nil?
-      else
-        row[:blocked]       = true if res.blocked?
-        row[:in_production] = true if in_prod
-      end
-      lines << "- #{row.to_json}"
-    end
-
-    lines.join("\n")
-  end
-
   def build_narrative_briefing
-    current_results = Result.where(round: @round).includes(:unit, :squad, :planet, :captor, :fleet, :armament).to_a
+    current_results = Result.unscoped.where(round: @round).includes(:unit, :squad, :planet, :captor, :fleet, :armament).to_a
     all_rounds = Round.where('id <= ?', @round.id).order(id: :asc).to_a
     all_reports = BattleReport.where('round_id <= ?', @round.id).includes(:round, :squad, :planet).order(round_id: :asc).to_a
 
@@ -441,7 +353,7 @@ class GeminiService
         lines << "Crônica Oficial: #{past_r.narrative}" if past_r.narrative.present?
         r_reports.each do |br|
           planet_tag = br.planet ? " [#{br.planet.name}]" : ''
-          lines << "- #{br.squad&.name}#{planet_tag}: #{br.content}"
+          lines << "- #{br.squad&.name}#{planet_tag}: #{sanitize_untrusted_report_text(br.content)}"
         end
       end
     end
@@ -457,7 +369,7 @@ class GeminiService
       legacy_reports.each do |br|
         faction_name = br.squad&.faction&.name
         header = faction_name.present? ? "#{br.squad&.name} (#{faction_name})" : br.squad&.name
-        lines << "• #{header}: #{br.content}"
+        lines << "• #{header}: #{sanitize_untrusted_report_text(br.content)}"
       end
     end
 
@@ -474,8 +386,13 @@ class GeminiService
           planet_reports.each do |br|
             faction_name = br.squad&.faction&.name
             header = faction_name.present? ? "#{br.squad&.name} (#{faction_name})" : br.squad&.name
-            lines << "  * Estratégia/Relato [#{header}]: #{br.content}"
+            lines << "  * Estratégia/Relato [#{header}]: #{sanitize_untrusted_report_text(br.content)}"
           end
+        end
+
+        planet_directives = @applied_directives_by_planet[planet&.id]
+        if planet_directives.present?
+          lines << "  * Diretivas Táticas Executadas: #{planet_directives.to_json}"
         end
 
         results.each do |res|
