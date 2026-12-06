@@ -52,10 +52,24 @@
             <path d="M9 9h6M9 15h6"></path>
           </svg>
           <span class="hud-credits-value"><%= number_with_delimiter(@squad_credits, delimiter: '.') %></span>
-          <info class="tooltip">
-            <tip>Receita líquida estimada no próximo turno</tip>
-            <span class="hud-income-pill">+<%= number_with_delimiter(@squad_income, delimiter: '.') %>/turno</span>
-          </info>
+
+          <div class="hud-credits-deltas">
+            <info class="tooltip">
+              <tip>
+                Receita bruta dos planetas: +<%= number_with_delimiter(@squad_gross_income, delimiter: '.') %>/turno |
+                Balanço líquido: <%= @squad_income >= 0 ? '+' : '' %><%= number_with_delimiter(@squad_income, delimiter: '.') %>/turno
+              </tip>
+              <span class="hud-income-pill">+<%= number_with_delimiter(@squad_gross_income, delimiter: '.') %></span>
+            </info>
+
+            <info class="tooltip">
+              <tip>
+                Manutenção de frota (1%): -<%= number_with_delimiter(@squad_upkeep, delimiter: '.') %>/turno |
+                Balanço líquido: <%= @squad_income >= 0 ? '+' : '' %><%= number_with_delimiter(@squad_income, delimiter: '.') %>/turno
+              </tip>
+              <span class="hud-upkeep-pill">-<%= number_with_delimiter(@squad_upkeep, delimiter: '.') %></span>
+            </info>
+          </div>
         </div>
       </div>
     </div>

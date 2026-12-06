@@ -1,4 +1,6 @@
 class Squad < ApplicationRecord
+  UPKEEP_RATE = 0.01
+
   TACTICAL_COLORS = {
     'Vermelho'  => '#F87171',
     'Laranja'   => '#FB923C',
@@ -26,6 +28,30 @@ class Squad < ApplicationRecord
   def debit_resources(value)
     return false if value > credits
     debit_credits(value)
+  end
+
+  def active_fleet_value
+    fleets.alive
+          .where(ready_in: [nil, 0])
+          .includes(:unit, :armament)
+          .sum do |fleet|
+            unit_total = fleet.quantity.to_i * fleet.credits.to_i
+            armament_total = fleet.armament ? (fleet.quantity.to_i * fleet.armament.credits.to_i) : 0
+            unit_total + armament_total
+          end
+  end
+
+  def upkeep_cost
+    (active_fleet_value * UPKEEP_RATE).round(2).ceil
+  end
+
+  def apply_upkeep!
+    cost = upkeep_cost
+    return 0 if cost <= 0
+
+    new_credits = [credits.to_i - cost, 0].max
+    update!(credits: new_credits)
+    cost
   end
 
   def ready!

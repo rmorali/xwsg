@@ -102,6 +102,9 @@ class GameLogic
     #    recupera primeiro o shield até o máximo e, com o shield cheio, recupera até 20% do hull
     recover_fleets_integrity!
 
+    # 6. Manutenção de frota (upkeep de 1% sobre unidades ativas após aplicação dos resultados, piso 0)
+    Squad.find_each(&:apply_upkeep!)
+
     Squad.update_all(combat_ready: false)
 
     Squad.find_each do |squad|

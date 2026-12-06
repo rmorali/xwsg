@@ -29,4 +29,10 @@ class SetIncome
       SetIncome.new(@squad, planet).current
     end
   end
+
+  def net_total
+    return 0 if @squad.nil?
+
+    total - @squad.upkeep_cost
+  end
 end

@@ -75,7 +75,9 @@ class SquadsController < ApplicationController
     return redirect_to new_squad_path unless @squad
 
     @squad_credits = @squad.credits
-    @squad_income = SetIncome.new(@squad, Planet.first).total
+    @squad_gross_income = SetIncome.new(@squad, Planet.first).total
+    @squad_upkeep = @squad.upkeep_cost
+    @squad_income = @squad_gross_income - @squad_upkeep
     @map_ratio = @squad.map_ratio.to_f / 100.0
     @map_x_adjust = 10
     @map_y_adjust = 70
