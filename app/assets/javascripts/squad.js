@@ -5,7 +5,7 @@
   var FLEET_GROUPS_STORAGE_KEY = 'xwsg_expanded_fleet_groups';
 
   // ==========================================================================
-  // ALINHAMENTO DAS ROTAS GALÁCTICAS AO CENTRO DOS PLANETAS
+  // ALINHAMENTO DAS ROTAS GALÁCTICAS E ANÉIS DE SALTO AO CENTRO DOS PLANETAS
   // ==========================================================================
 
   window.alignGalaxyRoutes = function () {
@@ -45,6 +45,14 @@
       line.setAttribute('y1', a.y.toFixed(1));
       line.setAttribute('x2', b.x.toFixed(1));
       line.setAttribute('y2', b.y.toFixed(1));
+    });
+
+    svg.querySelectorAll('circle[data-planet]').forEach(function (ring) {
+      var c = centers[ring.dataset.planet];
+      if (!c) return;
+
+      ring.setAttribute('cx', c.x.toFixed(1));
+      ring.setAttribute('cy', c.y.toFixed(1));
     });
   };
 

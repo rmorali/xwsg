@@ -3,6 +3,9 @@
 <% offset_x = 26 %>
 <% offset_y = 26 %>
 
+<% valid_routes = (@routes || Route.includes(:vector_a, :vector_b)).reject { |r| r.wormhole? || r.vector_a.nil? || r.vector_b.nil? } %>
+<% jump_nodes = valid_routes.flat_map { |r| [r.vector_a, r.vector_b] }.uniq(&:id) %>
+
 <svg id="galaxy-grid"
      class="galaxy-grid"
      width="<%= svg_width %>"
@@ -10,28 +13,89 @@
      viewBox="0 0 <%= svg_width %> <%= svg_height %>"
      style="width: <%= svg_width %>px; height: <%= svg_height %>px;">
   <defs>
-    <filter id="glow-line" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="1.5" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    <filter id="hyperspace-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
     </filter>
   </defs>
 
-  <% (@routes || Route.includes(:vector_a, :vector_b)).each do |route| %>
-    <% next if route.wormhole? %>
-    <% next unless route.vector_a && route.vector_b %>
-    <% x1 = ((@map_x_adjust + route.vector_a.x) * @map_ratio) + offset_x %>
-    <% y1 = ((@map_y_adjust + route.vector_a.y) * @map_ratio) + offset_y %>
-    <% x2 = ((@map_x_adjust + route.vector_b.x) * @map_ratio) + offset_x %>
-    <% y2 = ((@map_y_adjust + route.vector_b.y) * @map_ratio) + offset_y %>
+  <!-- Camada 1: Corredor gravitacional difuso -->
+  <g class="hyperspace-corridors">
+    <% valid_routes.each do |route| %>
+      <% x1 = ((@map_x_adjust + route.vector_a.x) * @map_ratio) + offset_x %>
+      <% y1 = ((@map_y_adjust + route.vector_a.y) * @map_ratio) + offset_y %>
+      <% x2 = ((@map_x_adjust + route.vector_b.x) * @map_ratio) + offset_x %>
+      <% y2 = ((@map_y_adjust + route.vector_b.y) * @map_ratio) + offset_y %>
 
-    <line
-      class="galaxy-route-line"
-      data-planet-a="<%= route.vector_a.name.upcase %>"
-      data-planet-b="<%= route.vector_b.name.upcase %>"
-      x1="<%= x1 %>"
-      y1="<%= y1 %>"
-      x2="<%= x2 %>"
-      y2="<%= y2 %>"
-    />
-  <% end %>
+      <line
+        class="galaxy-route-corridor"
+        data-planet-a="<%= route.vector_a.name.upcase %>"
+        data-planet-b="<%= route.vector_b.name.upcase %>"
+        x1="<%= x1 %>"
+        y1="<%= y1 %>"
+        x2="<%= x2 %>"
+        y2="<%= y2 %>"
+      />
+    <% end %>
+  </g>
+
+  <!-- Camada 2: Traço base de navegação do hiperespaço -->
+  <g class="hyperspace-lanes">
+    <% valid_routes.each do |route| %>
+      <% x1 = ((@map_x_adjust + route.vector_a.x) * @map_ratio) + offset_x %>
+      <% y1 = ((@map_y_adjust + route.vector_a.y) * @map_ratio) + offset_y %>
+      <% x2 = ((@map_x_adjust + route.vector_b.x) * @map_ratio) + offset_x %>
+      <% y2 = ((@map_y_adjust + route.vector_b.y) * @map_ratio) + offset_y %>
+
+      <line
+        class="galaxy-route-line"
+        data-planet-a="<%= route.vector_a.name.upcase %>"
+        data-planet-b="<%= route.vector_b.name.upcase %>"
+        x1="<%= x1 %>"
+        y1="<%= y1 %>"
+        x2="<%= x2 %>"
+        y2="<%= y2 %>"
+      />
+    <% end %>
+  </g>
+
+  <!-- Camada 3: Pulsos luminosos percorrendo as rotas -->
+  <g class="hyperspace-pulses">
+    <% valid_routes.each_with_index do |route, idx| %>
+      <% x1 = ((@map_x_adjust + route.vector_a.x) * @map_ratio) + offset_x %>
+      <% y1 = ((@map_y_adjust + route.vector_a.y) * @map_ratio) + offset_y %>
+      <% x2 = ((@map_x_adjust + route.vector_b.x) * @map_ratio) + offset_x %>
+      <% y2 = ((@map_y_adjust + route.vector_b.y) * @map_ratio) + offset_y %>
+
+      <line
+        class="galaxy-route-pulse"
+        style="animation-delay: -<%= (idx * 0.7).round(1) %>s;"
+        data-planet-a="<%= route.vector_a.name.upcase %>"
+        data-planet-b="<%= route.vector_b.name.upcase %>"
+        x1="<%= x1 %>"
+        y1="<%= y1 %>"
+        x2="<%= x2 %>"
+        y2="<%= y2 %>"
+      />
+    <% end %>
+  </g>
+
+  <!-- Camada 4: Anéis orbitais de saída/entrada de hiperespaço -->
+  <g class="hyperspace-nodes">
+    <% jump_nodes.each do |planet| %>
+      <% cx = ((@map_x_adjust + planet.x) * @map_ratio) + offset_x %>
+      <% cy = ((@map_y_adjust + planet.y) * @map_ratio) + offset_y %>
+
+      <circle
+        class="galaxy-jump-ring"
+        data-planet="<%= planet.name.upcase %>"
+        cx="<%= cx %>"
+        cy="<%= cy %>"
+        r="31"
+      />
+    <% end %>
+  </g>
 </svg>

@@ -486,7 +486,7 @@
 }
 
 /* ==========================================================================
-   MAPA GALÁCTICO: SETORES, ROTAS, PLANETAS E CARTÕES DE FROTA
+   MAPA GALÁCTICO: SETORES, ROTAS ANIMADAS, PLANETAS E CARTÕES DE FROTA
    ========================================================================== */
 
 .sectors {
@@ -505,11 +505,74 @@
   pointer-events: none;
 }
 
-.galaxy-route-line {
-  stroke: rgba(56, 189, 248, 0.24);
-  stroke-width: 1.2;
-  stroke-dasharray: 3, 5;
+.galaxy-route-corridor {
+  stroke: rgba(56, 189, 248, 0.055);
+  stroke-width: 6;
   stroke-linecap: round;
+  animation: hyperspace-corridor-breathe 7s ease-in-out infinite;
+}
+
+.galaxy-route-line {
+  stroke: rgba(125, 211, 252, 0.22);
+  stroke-width: 1.1;
+  stroke-dasharray: 14 5 2 5;
+  stroke-linecap: round;
+  animation: hyperspace-lane-drift 26s linear infinite;
+}
+
+.galaxy-route-pulse {
+  stroke: rgba(186, 230, 253, 0.62);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 115;
+  stroke-linecap: round;
+  filter: url(#hyperspace-glow);
+  animation: hyperspace-traffic-pulse 9s linear infinite;
+}
+
+.galaxy-jump-ring {
+  fill: none;
+  stroke: rgba(56, 189, 248, 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hyperspace-ring-rotate 40s linear infinite;
+}
+
+@keyframes hyperspace-corridor-breathe {
+  0%, 100% {
+    stroke-opacity: 0.75;
+  }
+  50% {
+    stroke-opacity: 1.35;
+  }
+}
+
+@keyframes hyperspace-lane-drift {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -104;
+  }
+}
+
+@keyframes hyperspace-traffic-pulse {
+  from {
+    stroke-dashoffset: 120;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hyperspace-ring-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .sector-label {
