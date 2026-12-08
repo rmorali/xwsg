@@ -5,6 +5,50 @@
   var FLEET_GROUPS_STORAGE_KEY = 'xwsg_expanded_fleet_groups';
 
   // ==========================================================================
+  // ALINHAMENTO DAS ROTAS GALÁCTICAS AO CENTRO DOS PLANETAS
+  // ==========================================================================
+
+  window.alignGalaxyRoutes = function () {
+    var svg = document.getElementById('galaxy-grid');
+    if (!svg) return;
+
+    var svgRect = svg.getBoundingClientRect();
+    if (!svgRect.width || !svgRect.height) return;
+
+    var viewBox = svg.viewBox && svg.viewBox.baseVal;
+    var scaleX = viewBox && viewBox.width ? (viewBox.width / svgRect.width) : 1;
+    var scaleY = viewBox && viewBox.height ? (viewBox.height / svgRect.height) : 1;
+
+    var centers = {};
+    document.querySelectorAll('.planets .planet-node').forEach(function (node) {
+      var nameEl = node.querySelector('.planet-name');
+      var orbEl = node.querySelector('.planet-orb-wrapper') || node.querySelector('.planet-img') || node;
+      if (!nameEl || !orbEl) return;
+
+      var orbRect = orbEl.getBoundingClientRect();
+      if (!orbRect.width || !orbRect.height) return;
+
+      centers[nameEl.textContent.trim().toUpperCase()] = {
+        x: ((orbRect.left + orbRect.width / 2) - svgRect.left) * scaleX,
+        y: ((orbRect.top + orbRect.height / 2) - svgRect.top) * scaleY
+      };
+    });
+
+    if (Object.keys(centers).length === 0) return;
+
+    svg.querySelectorAll('line[data-planet-a][data-planet-b]').forEach(function (line) {
+      var a = centers[line.dataset.planetA];
+      var b = centers[line.dataset.planetB];
+      if (!a || !b) return;
+
+      line.setAttribute('x1', a.x.toFixed(1));
+      line.setAttribute('y1', a.y.toFixed(1));
+      line.setAttribute('x2', b.x.toFixed(1));
+      line.setAttribute('y2', b.y.toFixed(1));
+    });
+  };
+
+  // ==========================================================================
   // AGRUPAMENTO VISUAL DE FROTAS NO MAPA (groupable: false)
   // ==========================================================================
 
@@ -96,6 +140,14 @@
           curPlanets.innerHTML = newPlanets.innerHTML;
           window.restoreExpandedFleetGroups();
         }
+
+        var newSectors = doc.querySelector('.sectors');
+        var curSectors = document.querySelector('.sectors');
+        if (newSectors && curSectors) {
+          curSectors.innerHTML = newSectors.innerHTML;
+        }
+
+        window.alignGalaxyRoutes();
 
         var globalTip = document.getElementById('global-tactical-tooltip');
         if (globalTip) globalTip.style.display = 'none';
@@ -425,6 +477,11 @@
       if (backdrop && backdrop.classList.contains('is-open')) {
         window.resizeTacticalModalFrame();
       }
+      window.alignGalaxyRoutes();
+    });
+
+    window.addEventListener('load', function () {
+      window.alignGalaxyRoutes();
     });
   }
 
@@ -433,6 +490,7 @@
     initTacticalColorPickers();
     initEditSquadTerminal();
     window.restoreExpandedFleetGroups();
+    window.alignGalaxyRoutes();
   }
 
   document.addEventListener('DOMContentLoaded', initSquadViews);

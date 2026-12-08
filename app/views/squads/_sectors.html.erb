@@ -1,13 +1,20 @@
-<svg class="galaxy-grid" width="<%= (@map_x_adjust + 1700) * @map_ratio %>" height="<%= (@map_y_adjust + 1300) * @map_ratio %>">
+<% svg_width = ((@map_x_adjust + 1700) * @map_ratio).round %>
+<% svg_height = ((@map_y_adjust + 1300) * @map_ratio).round %>
+<% offset_x = 26 %>
+<% offset_y = 26 %>
+
+<svg id="galaxy-grid"
+     class="galaxy-grid"
+     width="<%= svg_width %>"
+     height="<%= svg_height %>"
+     viewBox="0 0 <%= svg_width %> <%= svg_height %>"
+     style="width: <%= svg_width %>px; height: <%= svg_height %>px;">
   <defs>
     <filter id="glow-line" x="-20%" y="-20%" width="140%" height="140%">
       <feGaussianBlur stdDeviation="1.5" result="blur" />
       <feComposite in="SourceGraphic" in2="blur" operator="over" />
     </filter>
   </defs>
-
-  <% offset_x = 26 %>
-  <% offset_y = 26 %>
 
   <% (@routes || Route.includes(:vector_a, :vector_b)).each do |route| %>
     <% next if route.wormhole? %>
@@ -18,14 +25,13 @@
     <% y2 = ((@map_y_adjust + route.vector_b.y) * @map_ratio) + offset_y %>
 
     <line
+      class="galaxy-route-line"
+      data-planet-a="<%= route.vector_a.name.upcase %>"
+      data-planet-b="<%= route.vector_b.name.upcase %>"
       x1="<%= x1 %>"
       y1="<%= y1 %>"
       x2="<%= x2 %>"
       y2="<%= y2 %>"
-      stroke="rgba(56, 189, 248, 0.24)"
-      stroke-width="1.2"
-      stroke-dasharray="3, 5"
-      stroke-linecap="round"
     />
   <% end %>
 </svg>

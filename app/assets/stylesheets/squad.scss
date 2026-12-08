@@ -486,13 +486,30 @@
 }
 
 /* ==========================================================================
-   MAPA GALÁCTICO: SETORES, PLANETAS E CARTÕES DE FROTA
+   MAPA GALÁCTICO: SETORES, ROTAS, PLANETAS E CARTÕES DE FROTA
    ========================================================================== */
 
-.galaxy-grid {
-  position: relative;
+.sectors {
+  position: absolute;
+  top: 0;
+  left: 0;
   z-index: 1;
   pointer-events: none;
+}
+
+.galaxy-grid {
+  display: block;
+  position: relative;
+  max-width: none !important;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.galaxy-route-line {
+  stroke: rgba(56, 189, 248, 0.24);
+  stroke-width: 1.2;
+  stroke-dasharray: 3, 5;
+  stroke-linecap: round;
 }
 
 .sector-label {
