@@ -5,8 +5,35 @@
   var FLEET_GROUPS_STORAGE_KEY = 'xwsg_expanded_fleet_groups';
 
   // ==========================================================================
-  // ALINHAMENTO DAS ROTAS GALÁCTICAS E ANÉIS DE SALTO AO CENTRO DOS PLANETAS
+  // ALINHAMENTO DAS ROTAS GALÁCTICAS E ARCOS DE WORMHOLE AO CENTRO DOS PLANETAS
   // ==========================================================================
+
+  function buildWormholeArcPath(a, b, mapCenterX, mapCenterY) {
+    var dx = b.x - a.x;
+    var dy = b.y - a.y;
+    var dist = Math.hypot(dx, dy);
+    if (dist < 1) {
+      return 'M ' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + ' L ' + b.x.toFixed(1) + ' ' + b.y.toFixed(1);
+    }
+
+    var mx = (a.x + b.x) / 2;
+    var my = (a.y + b.y) / 2;
+    var nx = -dy / dist;
+    var ny = dx / dist;
+
+    // Direciona a curvatura para longe do centro da galáxia para não cruzar o núcleo
+    var toEdgeX = mx - mapCenterX;
+    var toEdgeY = my - mapCenterY;
+    var sign = (nx * toEdgeX + ny * toEdgeY) >= 0 ? 1 : -1;
+
+    var bend = Math.min(dist * 0.22, 165);
+    var cx = mx + nx * bend * sign;
+    var cy = my + ny * bend * sign;
+
+    return 'M ' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) +
+           ' Q ' + cx.toFixed(1) + ' ' + cy.toFixed(1) +
+           ' ' + b.x.toFixed(1) + ' ' + b.y.toFixed(1);
+  }
 
   window.alignGalaxyRoutes = function () {
     var svg = document.getElementById('galaxy-grid');
@@ -16,8 +43,10 @@
     if (!svgRect.width || !svgRect.height) return;
 
     var viewBox = svg.viewBox && svg.viewBox.baseVal;
-    var scaleX = viewBox && viewBox.width ? (viewBox.width / svgRect.width) : 1;
-    var scaleY = viewBox && viewBox.height ? (viewBox.height / svgRect.height) : 1;
+    var vbWidth = viewBox && viewBox.width ? viewBox.width : svgRect.width;
+    var vbHeight = viewBox && viewBox.height ? viewBox.height : svgRect.height;
+    var scaleX = vbWidth / svgRect.width;
+    var scaleY = vbHeight / svgRect.height;
 
     var centers = {};
     document.querySelectorAll('.planets .planet-node').forEach(function (node) {
@@ -45,6 +74,16 @@
       line.setAttribute('y1', a.y.toFixed(1));
       line.setAttribute('x2', b.x.toFixed(1));
       line.setAttribute('y2', b.y.toFixed(1));
+    });
+
+    var mapCenterX = vbWidth / 2;
+    var mapCenterY = vbHeight / 2;
+    svg.querySelectorAll('path[data-planet-a][data-planet-b]').forEach(function (pathEl) {
+      var a = centers[pathEl.dataset.planetA];
+      var b = centers[pathEl.dataset.planetB];
+      if (!a || !b) return;
+
+      pathEl.setAttribute('d', buildWormholeArcPath(a, b, mapCenterX, mapCenterY));
     });
 
     svg.querySelectorAll('circle[data-planet]').forEach(function (ring) {

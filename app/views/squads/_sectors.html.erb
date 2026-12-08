@@ -3,8 +3,22 @@
 <% offset_x = 26 %>
 <% offset_y = 26 %>
 
-<% valid_routes = (@routes || Route.includes(:vector_a, :vector_b)).reject { |r| r.wormhole? || r.vector_a.nil? || r.vector_b.nil? } %>
+<% all_routes = (@routes || Route.includes(:vector_a, :vector_b)).reject { |r| r.vector_a.nil? || r.vector_b.nil? } %>
+<% valid_routes = all_routes.reject(&:wormhole?) %>
 <% jump_nodes = valid_routes.flat_map { |r| [r.vector_a, r.vector_b] }.uniq(&:id) %>
+
+<% raw_wormholes = all_routes.select(&:wormhole?).uniq { |r| [r.vector_a.id, r.vector_b.id].sort } %>
+<% visible_wormhole_routes = if @squad
+                               seen_ids = (Planet.seen_by(@squad).pluck(:id) + Planet.fog_seen_by(@squad).pluck(:id)).to_set
+                               raw_wormholes.select do |r|
+                                 [r.vector_a, r.vector_b].any? do |p|
+                                   seen_ids.include?(p.id) || (p.respond_to?(:wormholes_seen_by_radar) && p.wormholes_seen_by_radar(@squad))
+                                 end
+                               end
+                             else
+                               raw_wormholes
+                             end %>
+<% wormhole_nodes = visible_wormhole_routes.flat_map { |r| [r.vector_a, r.vector_b] }.uniq(&:id) %>
 
 <svg id="galaxy-grid"
      class="galaxy-grid"
@@ -20,9 +34,17 @@
         <feMergeNode in="SourceGraphic" />
       </feMerge>
     </filter>
+
+    <filter id="wormhole-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
   </defs>
 
-  <!-- Camada 1: Corredor gravitacional difuso -->
+  <!-- Camada 1: Corredor gravitacional difuso (Hiperespaço) -->
   <g class="hyperspace-corridors">
     <% valid_routes.each do |route| %>
       <% x1 = ((@map_x_adjust + route.vector_a.x) * @map_ratio) + offset_x %>
@@ -62,7 +84,7 @@
     <% end %>
   </g>
 
-  <!-- Camada 3: Pulsos luminosos percorrendo as rotas -->
+  <!-- Camada 3: Pulsos luminosos percorrendo as rotas de hiperespaço -->
   <g class="hyperspace-pulses">
     <% valid_routes.each_with_index do |route, idx| %>
       <% x1 = ((@map_x_adjust + route.vector_a.x) * @map_ratio) + offset_x %>
@@ -98,4 +120,59 @@
       />
     <% end %>
   </g>
+
+  <!-- Camada 5: Arcos gravitacionais curvos de Wormholes (bidirecionais) -->
+  <% if visible_wormhole_routes.any? %>
+    <g class="wormhole-lanes">
+      <% visible_wormhole_routes.each_with_index do |route, idx| %>
+        <% x1 = ((@map_x_adjust + route.vector_a.x) * @map_ratio) + offset_x %>
+        <% y1 = ((@map_y_adjust + route.vector_a.y) * @map_ratio) + offset_y %>
+        <% x2 = ((@map_x_adjust + route.vector_b.x) * @map_ratio) + offset_x %>
+        <% y2 = ((@map_y_adjust + route.vector_b.y) * @map_ratio) + offset_y %>
+        <% initial_d = "M #{x1.round(1)} #{y1.round(1)} Q #{((x1 + x2) / 2.0).round(1)} #{((y1 + y2) / 2.0).round(1)} #{x2.round(1)} #{y2.round(1)}" %>
+
+        <path
+          class="wormhole-route-corridor"
+          data-planet-a="<%= route.vector_a.name.upcase %>"
+          data-planet-b="<%= route.vector_b.name.upcase %>"
+          d="<%= initial_d %>"
+        />
+        <path
+          class="wormhole-route-line"
+          data-planet-a="<%= route.vector_a.name.upcase %>"
+          data-planet-b="<%= route.vector_b.name.upcase %>"
+          d="<%= initial_d %>"
+        />
+        <path
+          class="wormhole-route-pulse-fwd"
+          style="animation-delay: -<%= (idx * 1.3).round(1) %>s;"
+          data-planet-a="<%= route.vector_a.name.upcase %>"
+          data-planet-b="<%= route.vector_b.name.upcase %>"
+          d="<%= initial_d %>"
+        />
+        <path
+          class="wormhole-route-pulse-rev"
+          style="animation-delay: -<%= (idx * 1.3 + 2.5).round(1) %>s;"
+          data-planet-a="<%= route.vector_a.name.upcase %>"
+          data-planet-b="<%= route.vector_b.name.upcase %>"
+          d="<%= initial_d %>"
+        />
+      <% end %>
+    </g>
+
+    <g class="wormhole-nodes">
+      <% wormhole_nodes.each do |planet| %>
+        <% cx = ((@map_x_adjust + planet.x) * @map_ratio) + offset_x %>
+        <% cy = ((@map_y_adjust + planet.y) * @map_ratio) + offset_y %>
+
+        <circle
+          class="wormhole-jump-ring"
+          data-planet="<%= planet.name.upcase %>"
+          cx="<%= cx %>"
+          cy="<%= cy %>"
+          r="35"
+        />
+      <% end %>
+    </g>
+  <% end %>
 </svg>

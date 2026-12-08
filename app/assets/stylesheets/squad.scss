@@ -486,7 +486,7 @@
 }
 
 /* ==========================================================================
-   MAPA GALÁCTICO: SETORES, ROTAS ANIMADAS, PLANETAS E CARTÕES DE FROTA
+   MAPA GALÁCTICO: SETORES, ROTAS ANIMADAS, WORMHOLES, PLANETAS E FROTAS
    ========================================================================== */
 
 .sectors {
@@ -539,6 +539,54 @@
   animation: hyperspace-ring-rotate 40s linear infinite;
 }
 
+/* Arcos Gravitacionais Curvos de Wormholes */
+.wormhole-route-corridor {
+  fill: none;
+  stroke: rgba(168, 85, 247, 0.075);
+  stroke-width: 7;
+  stroke-linecap: round;
+  animation: hyperspace-corridor-breathe 5.5s ease-in-out infinite;
+}
+
+.wormhole-route-line {
+  fill: none;
+  stroke: rgba(192, 132, 252, 0.28);
+  stroke-width: 1.2;
+  stroke-dasharray: 6 6 2 6;
+  stroke-linecap: round;
+  animation: wormhole-lane-drift 18s linear infinite;
+}
+
+.wormhole-route-pulse-fwd {
+  fill: none;
+  stroke: rgba(216, 180, 254, 0.72);
+  stroke-width: 1.8;
+  stroke-dasharray: 7 153;
+  stroke-linecap: round;
+  filter: url(#wormhole-glow);
+  animation: wormhole-pulse-forward 7.5s linear infinite;
+}
+
+.wormhole-route-pulse-rev {
+  fill: none;
+  stroke: rgba(232, 121, 249, 0.62);
+  stroke-width: 1.6;
+  stroke-dasharray: 6 154;
+  stroke-linecap: round;
+  filter: url(#wormhole-glow);
+  animation: wormhole-pulse-reverse 7.5s linear infinite;
+}
+
+.wormhole-jump-ring {
+  fill: none;
+  stroke: rgba(168, 85, 247, 0.34);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wormhole-ring-pulse 22s linear infinite;
+}
+
 @keyframes hyperspace-corridor-breathe {
   0%, 100% {
     stroke-opacity: 0.75;
@@ -572,6 +620,48 @@
   }
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes wormhole-lane-drift {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -80;
+  }
+}
+
+@keyframes wormhole-pulse-forward {
+  from {
+    stroke-dashoffset: 160;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes wormhole-pulse-reverse {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 160;
+  }
+}
+
+@keyframes wormhole-ring-pulse {
+  0% {
+    transform: rotate(360deg) scale(0.98);
+    stroke-opacity: 0.25;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.04);
+    stroke-opacity: 0.5;
+  }
+  100% {
+    transform: rotate(0deg) scale(0.98);
+    stroke-opacity: 0.25;
   }
 }
 
