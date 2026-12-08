@@ -10,6 +10,7 @@
   <% offset_y = 26 %>
 
   <% (@routes || Route.includes(:vector_a, :vector_b)).each do |route| %>
+    <% next if route.wormhole? %>
     <% next unless route.vector_a && route.vector_b %>
     <% x1 = (@map_x_adjust + route.vector_a.x + offset_x) * @map_ratio %>
     <% y1 = (@map_y_adjust + route.vector_a.y + offset_y) * @map_ratio %>
@@ -21,7 +22,7 @@
       y1="<%= y1 %>"
       x2="<%= x2 %>"
       y2="<%= y2 %>"
-      stroke="<%= route.wormhole? ? 'rgba(168, 85, 247, 0.32)' : 'rgba(56, 189, 248, 0.24)' %>"
+      stroke="rgba(56, 189, 248, 0.24)"
       stroke-width="1.2"
       stroke-dasharray="3, 5"
       stroke-linecap="round"
