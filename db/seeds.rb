@@ -15,113 +15,91 @@ Squad.create!(name: 'BOT', color: 'yellow', faction: faction, ai: true, ai_level
 User.create!(email: 'setup@xwsg.com', password: '123456', squad: Squad.first)
 
 # ==============================================================================
-# 2. MAPA GALÁCTICO (PLANETAS & ROTAS)
+# 2. MAPA GALÁCTICO (PLAYTEST LINEAR BETA - JSON V2)
 # ==============================================================================
-bespin       = Planet.create!(name: 'Bespin', sector: 1, x: 363, y: 475, credits: 0)
-bonadan      = Planet.create!(name: 'Bonadan', sector: 2, x: 1488, y: 475, credits: 0)
-concord_dawn = Planet.create!(name: 'Concord Dawn', sector: 2, x: 925, y: 250, credits: 0)
-corellia     = Planet.create!(name: 'Corellia', sector: 2, x: 813, y: 475, credits: 0)
-coruscant    = Planet.create!(name: 'Coruscant', sector: 1, x: 475, y: 250, credits: 0)
-dagobah      = Planet.create!(name: 'Dagobah', sector: 3, x: 475, y: 1150, credits: 0)
-deathstar    = Planet.create!(name: 'Death Star', sector: 1, x: 700, y: 250, credits: 0)
-endor        = Planet.create!(name: 'Endor', sector: 3, x: 250, y: 700, credits: 0)
-felucia      = Planet.create!(name: 'Felucia', sector: 2, x: 1150, y: 250, credits: 0)
-geonosis     = Planet.create!(name: 'Geonosis', sector: 4, x: 813, y: 925, credits: 0)
-haruun_kal   = Planet.create!(name: 'Haruun Kal', sector: 4, x: 700, y: 700, credits: 0)
-hoth         = Planet.create!(name: 'Hoth', sector: 3, x: 475, y: 700, credits: 0)
-ilum         = Planet.create!(name: 'Ilum', sector: 1, x: 250, y: 250, credits: 0)
-kamino       = Planet.create!(name: 'Kamino', sector: 4, x: 1375, y: 700, credits: 0)
-kashyyyk     = Planet.create!(name: 'Kashyyyk', sector: 2, x: 1263, y: 475, credits: 0)
-kessel       = Planet.create!(name: 'Kessel', sector: 2, x: 1038, y: 475, credits: 0)
-kuat         = Planet.create!(name: 'Kuat', sector: 4, x: 925, y: 700, credits: 0)
-mandalore    = Planet.create!(name: 'Mandalore', sector: 1, x: 588, y: 475, credits: 0)
-mon_calamari = Planet.create!(name: 'Mon Calamari', sector: 2, x: 1375, y: 250, credits: 0)
-mustafar     = Planet.create!(name: 'Mustafar', sector: 3, x: 138, y: 925, credits: 0)
-mygeeto      = Planet.create!(name: 'Mygeeto', sector: 1, x: 588, y: 25, credits: 0)
-naboo        = Planet.create!(name: 'Naboo', sector: 3, x: 588, y: 925, credits: 0)
-nal_hutta    = Planet.create!(name: 'Nal Hutta', sector: 4, x: 1150, y: 700, credits: 0)
-ord_ibanna   = Planet.create!(name: 'Ord Ibanna', sector: 3, x: 363, y: 925, credits: 0)
-polis_massa  = Planet.create!(name: 'Polis Massa', sector: 3, x: 25, y: 700, credits: 0)
-rattatak     = Planet.create!(name: 'Rattatak', sector: 1, x: 138, y: 475, credits: 0)
-rhen_var     = Planet.create!(name: 'Rhen Var', sector: 2, x: 1038, y: 25, credits: 0)
-ryloth       = Planet.create!(name: 'Ryloth', sector: 4, x: 925, y: 1150, credits: 0)
-tatooine     = Planet.create!(name: 'Tatooine', sector: 4, x: 1038, y: 925, credits: 0)
-utapau       = Planet.create!(name: 'Utapau', sector: 3, x: 700, y: 1150, credits: 0)
-yavin        = Planet.create!(name: 'Yavin', sector: 1, x: 813, y: 25, credits: 0)
+# Offset mantido: x + 49, y + 130
+# Setores: 1 = Oeste | 2 = Núcleo/Personalizado | 3 = Leste | 4 = Sul
+
+bespin       = Planet.create!(name: 'Bespin', sector: 1, x: 427, y: 262, credits: 0)
+bonadan      = Planet.create!(name: 'Bonadan', sector: 3, x: 1119, y: 73, credits: 0)
+concord_dawn = Planet.create!(name: 'Concord Dawn', sector: 2, x: 710, y: 265, credits: 0)
+corellia     = Planet.create!(name: 'Corellia', sector: 2, x: 659, y: 679, credits: 0)
+coruscant    = Planet.create!(name: 'Coruscant', sector: 2, x: 763, y: 490, credits: 0)
+dagobah      = Planet.create!(name: 'Dagobah', sector: 1, x: 474, y: 1100, credits: 0)
+dantooine    = Planet.create!(name: 'Dantooine', sector: 2, x: 753, y: 54, credits: 0)
+endor        = Planet.create!(name: 'Endor', sector: 1, x: 188, y: 387, credits: 0)
+felucia      = Planet.create!(name: 'Felucia', sector: 3, x: 979, y: 257, credits: 0)
+geonosis     = Planet.create!(name: 'Geonosis', sector: 4, x: 1152, y: 915, credits: 0)
+haruun_kal   = Planet.create!(name: 'Haruun Kal', sector: 2, x: 796, y: 891, credits: 0)
+hoth         = Planet.create!(name: 'Hoth', sector: 1, x: 63, y: 566, credits: 0)
+ilum         = Planet.create!(name: 'Ilum', sector: 1, x: 86, y: 152, credits: 0)
+kamino       = Planet.create!(name: 'Kamino', sector: 3, x: 1457, y: 674, credits: 0)
+kashyyyk     = Planet.create!(name: 'Kashyyyk', sector: 3, x: 1371, y: 210, credits: 0)
+kessel       = Planet.create!(name: 'Kessel', sector: 3, x: 944, y: 681, credits: 0)
+kuat         = Planet.create!(name: 'Kuat', sector: 2, x: 1038, y: 468, credits: 0)
+mandalore    = Planet.create!(name: 'Mandalore', sector: 2, x: 468, y: 499, credits: 0)
+mon_calamari = Planet.create!(name: 'Mon Calamari', sector: 3, x: 1333, y: 413, credits: 0)
+mustafar     = Planet.create!(name: 'Mustafar', sector: 1, x: 158, y: 975, credits: 0)
+naboo        = Planet.create!(name: 'Naboo', sector: 4, x: 491, y: 860, credits: 0)
+nal_hutta    = Planet.create!(name: 'Nal Hutta', sector: 3, x: 1198, y: 654, credits: 0)
+ord_ibanna   = Planet.create!(name: 'Ord Ibanna', sector: 4, x: 327, y: 685, credits: 0)
+polis_massa  = Planet.create!(name: 'Polis Massa', sector: 1, x: 25, y: 802, credits: 0)
+rattatak     = Planet.create!(name: 'Rattatak', sector: 1, x: 462, y: 58, credits: 0)
+ryloth       = Planet.create!(name: 'Ryloth', sector: 4, x: 1514, y: 902, credits: 0)
+tatooine     = Planet.create!(name: 'Tatooine', sector: 4, x: 1341, y: 1062, credits: 0)
+utapau       = Planet.create!(name: 'Utapau', sector: 4, x: 969, y: 1100, credits: 0)
 
 Route.create!([
-  { vector_a: mygeeto, vector_b: yavin, distance: 1 },
-  { vector_a: mygeeto, vector_b: deathstar, distance: 1 },
-  { vector_a: mygeeto, vector_b: coruscant, distance: 1 },
-  { vector_a: yavin, vector_b: rhen_var, distance: 1 },
-  { vector_a: yavin, vector_b: deathstar, distance: 1 },
-  { vector_a: yavin, vector_b: concord_dawn, distance: 1 },
-  { vector_a: rhen_var, vector_b: felucia, distance: 1 },
-  { vector_a: rhen_var, vector_b: concord_dawn, distance: 1 },
-  { vector_a: deathstar, vector_b: coruscant, distance: 1 },
-  { vector_a: coruscant, vector_b: mandalore, distance: 1 },
-  { vector_a: coruscant, vector_b: bespin, distance: 1 },
-  { vector_a: corellia, vector_b: concord_dawn, distance: 1 },
-  { vector_a: corellia, vector_b: kuat, distance: 1 },
-  { vector_a: mandalore, vector_b: corellia, distance: 1 },
-  { vector_a: mandalore, vector_b: deathstar, distance: 1 },
-  { vector_a: concord_dawn, vector_b: felucia, distance: 1 },
-  { vector_a: concord_dawn, vector_b: kessel, distance: 1 },
-  { vector_a: concord_dawn, vector_b: deathstar, distance: 1 },
-  { vector_a: felucia, vector_b: mon_calamari, distance: 1 },
-  { vector_a: felucia, vector_b: kashyyyk, distance: 1 },
-  { vector_a: felucia, vector_b: kessel, distance: 1 },
-  { vector_a: mon_calamari, vector_b: bonadan, distance: 1 },
-  { vector_a: mon_calamari, vector_b: kashyyyk, distance: 1 },
-  { vector_a: endor, vector_b: bespin, distance: 1 },
-  { vector_a: endor, vector_b: hoth, distance: 1 },
-  { vector_a: endor, vector_b: rattatak, distance: 1 },
-  { vector_a: endor, vector_b: ord_ibanna, distance: 1 },
-  { vector_a: endor, vector_b: polis_massa, distance: 1 },
-  { vector_a: rattatak, vector_b: polis_massa, distance: 1 },
-  { vector_a: bespin, vector_b: rattatak, distance: 1 },
-  { vector_a: bespin, vector_b: mandalore, distance: 1 },
-  { vector_a: bespin, vector_b: hoth, distance: 1 },
-  { vector_a: corellia, vector_b: deathstar, distance: 1 },
-  { vector_a: corellia, vector_b: haruun_kal, distance: 1 },
-  { vector_a: kuat, vector_b: kessel, distance: 1 },
-  { vector_a: kessel, vector_b: kashyyyk, distance: 1 },
-  { vector_a: kessel, vector_b: nal_hutta, distance: 1 },
-  { vector_a: kessel, vector_b: corellia, distance: 1 },
-  { vector_a: kashyyyk, vector_b: bonadan, distance: 1 },
-  { vector_a: kashyyyk, vector_b: kamino, distance: 1 },
-  { vector_a: kashyyyk, vector_b: nal_hutta, distance: 1 },
-  { vector_a: ilum, vector_b: rattatak, distance: 1 },
-  { vector_a: ilum, vector_b: coruscant, distance: 1 },
+  { vector_a: endor, vector_b: mandalore, distance: 1 },
+  { vector_a: kuat, vector_b: mon_calamari, distance: 1 },
+  { vector_a: endor, vector_b: ilum, distance: 1 },
   { vector_a: ilum, vector_b: bespin, distance: 1 },
-  { vector_a: hoth, vector_b: haruun_kal, distance: 1 },
+  { vector_a: bespin, vector_b: mandalore, distance: 1 },
+  { vector_a: ilum, vector_b: rattatak, distance: 1 },
+  { vector_a: rattatak, vector_b: bespin, distance: 1 },
+  { vector_a: bespin, vector_b: concord_dawn, distance: 1 },
+  { vector_a: felucia, vector_b: mon_calamari, distance: 1 },
+  { vector_a: felucia, vector_b: bonadan, distance: 1 },
+  { vector_a: bonadan, vector_b: kashyyyk, distance: 1 },
+  { vector_a: kashyyyk, vector_b: mon_calamari, distance: 1 },
+  { vector_a: endor, vector_b: hoth, distance: 1 },
   { vector_a: hoth, vector_b: ord_ibanna, distance: 1 },
-  { vector_a: hoth, vector_b: mandalore, distance: 1 },
-  { vector_a: hoth, vector_b: naboo, distance: 1 },
-  { vector_a: haruun_kal, vector_b: naboo, distance: 1 },
-  { vector_a: haruun_kal, vector_b: mandalore, distance: 1 },
-  { vector_a: haruun_kal, vector_b: geonosis, distance: 1 },
-  { vector_a: haruun_kal, vector_b: kuat, distance: 1 },
-  { vector_a: kuat, vector_b: nal_hutta, distance: 1 },
-  { vector_a: kuat, vector_b: tatooine, distance: 1 },
-  { vector_a: kuat, vector_b: geonosis, distance: 1 },
-  { vector_a: nal_hutta, vector_b: kamino, distance: 1 },
-  { vector_a: nal_hutta, vector_b: tatooine, distance: 1 },
-  { vector_a: bonadan, vector_b: kamino, distance: 1 },
-  { vector_a: mustafar, vector_b: endor, distance: 1 },
-  { vector_a: mustafar, vector_b: polis_massa, distance: 1 },
+  { vector_a: ord_ibanna, vector_b: mandalore, distance: 1 },
+  { vector_a: hoth, vector_b: polis_massa, distance: 1 },
+  { vector_a: polis_massa, vector_b: mustafar, distance: 1 },
   { vector_a: mustafar, vector_b: ord_ibanna, distance: 1 },
-  { vector_a: ord_ibanna, vector_b: naboo, distance: 1 },
-  { vector_a: ord_ibanna, vector_b: dagobah, distance: 1 },
-  { vector_a: naboo, vector_b: geonosis, distance: 1 },
-  { vector_a: naboo, vector_b: utapau, distance: 1 },
-  { vector_a: naboo, vector_b: dagobah, distance: 1 },
+  { vector_a: corellia, vector_b: mandalore, distance: 1 },
+  { vector_a: dagobah, vector_b: naboo, distance: 1 },
+  { vector_a: naboo, vector_b: corellia, distance: 1 },
+  { vector_a: kuat, vector_b: kessel, distance: 1 },
+  { vector_a: kessel, vector_b: nal_hutta, distance: 1 },
+  { vector_a: nal_hutta, vector_b: mon_calamari, distance: 1 },
+  { vector_a: nal_hutta, vector_b: kamino, distance: 1 },
+  { vector_a: kamino, vector_b: mon_calamari, distance: 1 },
+  { vector_a: kessel, vector_b: haruun_kal, distance: 1 },
+  { vector_a: haruun_kal, vector_b: utapau, distance: 1 },
+  { vector_a: utapau, vector_b: geonosis, distance: 1 },
   { vector_a: geonosis, vector_b: tatooine, distance: 1 },
-  { vector_a: geonosis, vector_b: ryloth, distance: 1 },
-  { vector_a: geonosis, vector_b: utapau, distance: 1 },
+  { vector_a: geonosis, vector_b: nal_hutta, distance: 1 },
+  { vector_a: tatooine, vector_b: ryloth, distance: 1 },
+  { vector_a: ryloth, vector_b: kamino, distance: 1 },
+  { vector_a: mandalore, vector_b: coruscant, distance: 1 },
+  { vector_a: coruscant, vector_b: kuat, distance: 1 },
+  { vector_a: dantooine, vector_b: concord_dawn, distance: 1 },
+  { vector_a: concord_dawn, vector_b: coruscant, distance: 1 },
+  { vector_a: coruscant, vector_b: kessel, distance: 1 },
+  { vector_a: haruun_kal, vector_b: naboo, distance: 1 },
+  { vector_a: haruun_kal, vector_b: geonosis, distance: 1 },
+  { vector_a: rattatak, vector_b: dantooine, distance: 1 },
+  { vector_a: dantooine, vector_b: bonadan, distance: 1 },
+  { vector_a: concord_dawn, vector_b: felucia, distance: 1 },
+  { vector_a: mustafar, vector_b: dagobah, distance: 1 },
+  { vector_a: corellia, vector_b: coruscant, distance: 1 },
+  { vector_a: utapau, vector_b: tatooine, distance: 1 },
   { vector_a: dagobah, vector_b: utapau, distance: 1 },
-  { vector_a: utapau, vector_b: ryloth, distance: 1 },
-  { vector_a: ryloth, vector_b: tatooine, distance: 1 }
+  { vector_a: kuat, vector_b: felucia, distance: 1 },
+  { vector_a: ord_ibanna, vector_b: naboo, distance: 1 },
+  { vector_a: corellia, vector_b: haruun_kal, distance: 1 }
 ])
 
 # ==============================================================================
@@ -196,7 +174,7 @@ end
     description: 'Fortaleza orbital pesada Golan III NovaGun (8000 SBD / 3040 RU, baterias pesadas + torpedos)'
   },
   {
-    name: 'Dunari\'s Rest Platform', acronym: 'DUN', type: 'Facility', terrain: 'Space', factions: merc,
+    name: 'Dunaris Rest Platform', acronym: 'DUN', type: 'Facility', terrain: 'Space', factions: merc,
     credits: 1150, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 1600, hull: 1360,
     laser_attack: 8, ion_attack: 2, ordnance_attack: 2,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 4, morale: 82,

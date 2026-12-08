@@ -6,27 +6,25 @@
     </filter>
   </defs>
 
-  <!-- Eixo Horizontal Galáctico -->
-  <polyline points="
-     <%= (@map_x_adjust + 10) * @map_ratio %>,<%= (@map_y_adjust + 650) * @map_ratio %>
-     <%= (@map_x_adjust + 1700) * @map_ratio %>,<%= (@map_y_adjust + 650) * @map_ratio %>"
-     stroke="rgba(56, 189, 248, 0.24)" stroke-width="1" stroke-dasharray="4,4" fill="none" />
+  <% offset_x = 26 %>
+  <% offset_y = 26 %>
 
-  <!-- Eixo Diagonal Superior -->
-  <polyline points="
-     <%= (@map_x_adjust + 1010) * @map_ratio %>,<%= (@map_y_adjust + 10) * @map_ratio %>
-     <%= (@map_x_adjust + 680) * @map_ratio %>,<%= (@map_y_adjust + 650) * @map_ratio %>"
-     stroke="rgba(56, 189, 248, 0.24)" stroke-width="1" stroke-dasharray="4,4" fill="none" />
+  <% (@routes || Route.includes(:vector_a, :vector_b)).each do |route| %>
+    <% next unless route.vector_a && route.vector_b %>
+    <% x1 = (@map_x_adjust + route.vector_a.x + offset_x) * @map_ratio %>
+    <% y1 = (@map_y_adjust + route.vector_a.y + offset_y) * @map_ratio %>
+    <% x2 = (@map_x_adjust + route.vector_b.x + offset_x) * @map_ratio %>
+    <% y2 = (@map_y_adjust + route.vector_b.y + offset_y) * @map_ratio %>
 
-  <!-- Eixo Diagonal Inferior -->
-  <polyline points="
-     <%= (@map_x_adjust + 640) * @map_ratio %>,<%= (@map_y_adjust + 650) * @map_ratio %>
-     <%= (@map_x_adjust + 960) * @map_ratio %>,<%= (@map_y_adjust + 1300) * @map_ratio %>"
-     stroke="rgba(56, 189, 248, 0.24)" stroke-width="1" stroke-dasharray="4,4" fill="none" />
-
-  <!-- Rótulos dos Quadrantes -->
-  <text x="<%= (@map_x_adjust + 615) * @map_ratio %>" y="<%= (@map_y_adjust + 640) * @map_ratio %>" class="sector-label">ALPHA</text>
-  <text x="<%= (@map_x_adjust + 695) * @map_ratio %>" y="<%= (@map_y_adjust + 640) * @map_ratio %>" class="sector-label">BETA</text>
-  <text x="<%= (@map_x_adjust + 585) * @map_ratio %>" y="<%= (@map_y_adjust + 668) * @map_ratio %>" class="sector-label">DELTA</text>
-  <text x="<%= (@map_x_adjust + 660) * @map_ratio %>" y="<%= (@map_y_adjust + 668) * @map_ratio %>" class="sector-label">GAMMA</text>
+    <line
+      x1="<%= x1 %>"
+      y1="<%= y1 %>"
+      x2="<%= x2 %>"
+      y2="<%= y2 %>"
+      stroke="<%= route.wormhole? ? 'rgba(168, 85, 247, 0.32)' : 'rgba(56, 189, 248, 0.24)' %>"
+      stroke-width="1.2"
+      stroke-dasharray="3, 5"
+      stroke-linecap="round"
+    />
+  <% end %>
 </svg>
