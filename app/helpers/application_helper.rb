@@ -60,6 +60,57 @@ module ApplicationHelper
     styles.join(' ')
   end
 
+  def xwsg_fleet_group_style(fleet)
+    squad_color = fleet.squad&.color.presence || '#e2e8f0'
+    styles = ["color: #{squad_color}; display: inline-flex; align-items: center; gap: 4px; line-height: 1.25; vertical-align: middle;"]
+
+    case xwsg_unit_type_for(fleet)
+    when 'Facility'
+      styles << "font-weight: 700; font-size: 11px; border: 1px solid #{squad_color}; border-radius: 3px; padding: 1px 5px; background: rgba(15, 23, 42, 0.92);"
+    when 'CapitalShip'
+      styles << 'font-weight: 700; font-size: 11px; letter-spacing: 0.3px;'
+    when 'Warrior'
+      styles << "font-weight: 700; font-style: italic; font-size: 11px; letter-spacing: 0.4px; text-shadow: 0 0 6px #{squad_color};"
+    when 'Artillery', 'GroundArmy'
+      styles << "font-weight: 600; font-size: 10.5px; border-bottom: 1px dotted #{squad_color}; background: rgba(146, 64, 14, 0.25); padding: 1px 0; border-radius: 2px 2px 0 0;"
+    when 'Infantry', 'Trooper'
+      styles << "font-weight: 500; font-size: 10.5px; border-bottom: 1px dotted #{squad_color}; background: rgba(146, 64, 14, 0.25); padding: 1px 0; border-radius: 2px 2px 0 0;"
+    when 'LightTransport', 'HeavyTransport'
+      styles << 'font-weight: 600; font-size: 10.5px;'
+    else
+      styles << 'font-weight: 500; font-size: 10.5px;'
+    end
+
+    styles.join(' ')
+  end
+
+  def xwsg_fleet_group_header(fleets, quantity_method: :quantity, include_moving: true)
+    first = fleets.first
+    unit_name = first.try(:name) || first.try(:unit)&.name || ''
+    non_groupable = xwsg_non_groupable?(first)
+
+    total_count = if non_groupable
+                    fleets.size
+                  else
+                    fleets.sum { |f| f.try(quantity_method).to_i }
+                  end
+
+    label = non_groupable ? "#{unit_name} (x#{total_count})" : "#{total_count} #{unit_name}"
+
+    moving_count = if include_moving
+                     fleets.select { |f| f.respond_to?(:destination) && f.destination.present? }
+                           .sum { |f| non_groupable ? 1 : f.try(quantity_method).to_i }
+                   else
+                     0
+                   end
+
+    html = +''
+    html << xwsg_unit_icon(first)
+    html << ERB::Util.html_escape(label)
+    html << " <span class='fleet-destination'>➔ #{moving_count}</span>" if moving_count > 0
+    html.html_safe
+  end
+
   def tip(fleet)
     setups = Setup.current
     unit = fleet.try(:unit)
