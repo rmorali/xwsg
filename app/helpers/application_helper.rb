@@ -247,8 +247,6 @@ module ApplicationHelper
     svg_inner = case xwsg_unit_type_for(fleet)
                 when 'Facility'
                   '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3" fill="currentColor"/>'
-                when 'CapitalShip', 'LightTransport', 'HeavyTransport'
-                  '<polygon points="7,4 20,12 7,20" fill="currentColor"/>'
                 when 'Warrior'
                   '<polygon points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6" fill="currentColor"/>'
                 else
