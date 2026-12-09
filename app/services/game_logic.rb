@@ -93,9 +93,8 @@ class GameLogic
       captured_ids_this_turn.concat(applier.captured_fleet_ids)
     end
 
-    # 4. Libera bloqueios do turno anterior que não foram renovados nem capturados neste turno
-    newly_blocked_ids = results.select(&:blocked).map(&:fleet_id).compact + captured_ids_this_turn
-    ids_to_unblock = previously_blocked_ids - newly_blocked_ids.uniq
+    # 4. Libera bloqueios do turno anterior (expiram após 1 rodada completa, salvo se capturada novamente neste turno)
+    ids_to_unblock = previously_blocked_ids - captured_ids_this_turn.uniq
     Fleet.where(id: ids_to_unblock).update_all(blocked: false) if ids_to_unblock.any?
 
     # 5. Recuperação gradual de até 20% por turno (apenas unidades não agrupáveis):

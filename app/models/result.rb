@@ -28,7 +28,7 @@ class Result < ApplicationRecord
 
   def movable?
     return false unless fleet
-    return false if in_production?
+    return false if blocked? || in_production?
     return false unless can_hyperspace?
 
     Route.in_range_for(fleet).any?

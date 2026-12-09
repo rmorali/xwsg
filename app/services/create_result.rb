@@ -32,7 +32,8 @@ class CreateResult
           description: description,
           armament: f.armament,
           shield: current_shield,
-          hull: current_hull
+          hull: current_hull,
+          blocked: f.blocked?
         )
 
         created_by_fleet_id[f.id] = result
