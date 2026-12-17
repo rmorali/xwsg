@@ -96,12 +96,10 @@ Route.create!([
   { vector_a: dagobah, vector_b: utapau, distance: 1 },
   { vector_a: dagobah, vector_b: ord_ibanna, distance: 1 },
   { vector_a: haruun_kal, vector_b: corellia, distance: 1 },
-  { vector_a: haruun_kal, vector_b: kuat, distance: 1 },
-  { vector_a: corellia, vector_b: naboo, distance: 1 },
+  { vector_a: nal_hutta, vector_b: kuat, distance: 1 },
   { vector_a: naboo, vector_b: kuat, distance: 1 },
   { vector_a: concord_dawn, vector_b: felucia, distance: 1 },
   { vector_a: kessel, vector_b: bonadan, distance: 1 },
-  { vector_a: bonadan, vector_b: nal_hutta, distance: 1 },
   { vector_a: nal_hutta, vector_b: tatooine, distance: 1 },
   { vector_a: tatooine, vector_b: kamino, distance: 1 },
   { vector_a: dantooine, vector_b: coruscant, distance: 1 },
@@ -487,6 +485,16 @@ end
 # 3.3 LIGHT TRANSPORTS (type: 'LightTransport')
 # ------------------------------------------------------------------------------
 [
+  {
+    name: 'Probe Droid', acronym: 'PRB', type: 'LightTransport', terrain: 'Space', factions: all,
+    credits: 50, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 100,
+    laser_attack: 0, ion_attack: 0, ordnance_attack: 0,
+    speed: 110, acceleration: 18, maneuverability: 80, armor_class: 1, morale: 100,
+    siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
+    weight: 5, capacity: 0, influence_ratio: 0,
+    groupable: true, carriable: true, armable: false, armory: false,
+    description: 'Unidade de reconhecimento leve com hyperdrive (100 RU, sem escudo nem armamentos).'
+  },
   {
     name: 'Escort Transport', acronym: 'ETR', type: 'LightTransport', terrain: 'Space', factions: reb,
     credits: 300, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 250, hull: 114,
