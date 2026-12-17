@@ -65,10 +65,13 @@ class SetupsController < ApplicationController
       Result.delete_all
       Fleet.delete_all
 
-      # 2. Remove usuários jogadores (mantendo apenas setup@xwsg.com)
+      # 2. Desvincula objetivos dos squads (preservando os registros do seeds)
+      Objective.update_all(squad_id: nil, completed: false)
+
+      # 3. Remove usuários jogadores (mantendo apenas setup@xwsg.com)
       User.where.not(email: 'setup@xwsg.com').delete_all
 
-      # 3. Mantém apenas o primeiro Squad do admin e zera todos os recursos/estados de partida
+      # 4. Mantém apenas o Squad do admin e zera todos os recursos/estados de partida
       if admin_squad.present?
         Squad.where.not(id: admin_squad.id).delete_all
         admin_squad.update_columns(
@@ -76,6 +79,7 @@ class SetupsController < ApplicationController
           metals: 0,
           rare_elements: 0,
           ready: nil,
+          combat_ready: false,
           map_ratio: 100
         )
         admin_user&.update_columns(squad_id: admin_squad.id)
@@ -83,17 +87,17 @@ class SetupsController < ApplicationController
         Squad.delete_all
       end
 
-      # 4. Remove rotas de wormhole geradas na partida e limpa estado dinâmico dos planetas
+      # 5. Remove rotas de wormhole geradas na partida e limpa estado dinâmico dos planetas
       Route.where(wormhole: true).delete_all
       Planet.update_all(credits: 0, domination: nil)
 
-      # 5. Reinicia as sequências do SQLite das tabelas móveis
+      # 6. Reinicia as sequências do SQLite das tabelas móveis
       %w[battle_reports results fleets].each do |table_name|
         ActiveRecord::Base.connection.execute("DELETE FROM sqlite_sequence WHERE name = '#{table_name}'")
       end
       ActiveRecord::Base.connection.execute("DELETE FROM sqlite_sequence WHERE name = 'squads'") if admin_squad.blank?
 
-      # 6. Reinicia o Round com turno zerado (id: 0, phase: strategy)
+      # 7. Reinicia o Round com turno zerado (id: 0, phase: strategy)
       Round.reset!
     end
 
