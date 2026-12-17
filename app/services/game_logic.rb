@@ -12,6 +12,7 @@ class GameLogic
     @round = Round.reset!
     Planet.find_each { |p| p.update(credits: rand(20..100)) }
     SetWormhole.new.create!
+    AssignObjectives.new.assign!
     Squad.find_each do |squad|
       set_initial(squad)
       warp_fleets_for(squad)

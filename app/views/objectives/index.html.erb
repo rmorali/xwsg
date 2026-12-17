@@ -1,0 +1,46 @@
+<% content_for :title, "DIRETRIZES // OBJETIVOS" %>
+
+<div style="padding: 18px 20px; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #e2e8f0; background: #080d18;">
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; border-bottom: 1px solid rgba(56, 189, 248, 0.3); padding-bottom: 10px;">
+    <div>
+      <div style="font-size: 11px; font-family: 'Consolas', monospace; letter-spacing: 1px; color: #38bdf8; text-transform: uppercase;">
+        COMANDO // <%= @squad&.name&.upcase || 'SEM ESQUADRÃO' %>
+      </div>
+      <h2 style="margin: 2px 0 0 0; font-size: 18px; color: #f8fafc; letter-spacing: 0.6px;">
+        OBJETIVOS DA MISSÃO
+      </h2>
+    </div>
+    <span style="font-size: 10px; font-family: 'Consolas', monospace; color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.35); padding: 3px 8px; border-radius: 4px;">
+      CONFIDENCIAL
+    </span>
+  </div>
+
+  <% if @objectives.any? %>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <% @objectives.each do |objective| %>
+        <div style="padding: 14px 16px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(100, 160, 255, 0.25); border-left: 3px solid <%= objective.completed? ? '#4ade80' : '#f59e0b' %>; border-radius: 5px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+            <span style="font-size: 15px; font-weight: 700; color: #f8fafc;">
+              <%= objective.title %>
+            </span>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <span style="font-size: 10px; font-family: 'Consolas', monospace; font-weight: 700; text-transform: uppercase; color: #38bdf8; background: rgba(14, 165, 233, 0.16); border: 1px solid rgba(56, 189, 248, 0.35); padding: 2px 6px; border-radius: 3px;">
+                <%= objective.category %>
+              </span>
+              <span style="font-size: 10px; font-family: 'Consolas', monospace; font-weight: 700; text-transform: uppercase; color: <%= objective.completed? ? '#4ade80' : '#fbbf24' %>;">
+                <%= objective.completed? ? 'CONCLUÍDO' : 'ATIVO' %>
+              </span>
+            </div>
+          </div>
+          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #cbd5e1;">
+            <%= objective.description %>
+          </p>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="padding: 20px; text-align: center; background: rgba(15, 23, 42, 0.65); border: 1px dashed rgba(148, 163, 184, 0.35); border-radius: 5px; color: #94a3b8; font-size: 13px;">
+      Nenhum objetivo designado para este esquadrão nesta partida.
+    </div>
+  <% end %>
+</div>

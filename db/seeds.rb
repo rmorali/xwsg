@@ -1143,3 +1143,191 @@ Setup.create!(
 )
 
 AdminUser.create!(email: 'setup@xwsg.com', password: '123456', password_confirmation: '123456') if Rails.env.development?
+
+# ==============================================================================
+# 5. OBJETIVOS DA PARTIDA (32 PLANETAS / 5 JOGADORES)
+# ==============================================================================
+# Mantidos em category: 'Militar' para sortear 1 objetivo único por Squad.
+# Objetivos com faction preenchida têm prioridade para aquela facção.
+
+emp_faction  = Faction.find_by!(name: 'Empire')
+reb_faction  = Faction.find_by!(name: 'Rebel')
+merc_faction = Faction.find_by!(name: 'Mercenary')
+mand_faction = Faction.find_by!(name: 'Mandalorians')
+
+[
+  # --- 1. EXPANSÃO TERRITORIAL (GERAL) ---
+  {
+    title: 'Expansão Galáctica',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de 10 planetas quaisquer.'
+  },
+  {
+    title: 'Hegemonia Galáctica',
+    category: 'Militar',
+    faction: nil,
+    description: 'Controlar 18 territórios no total, sendo pelo menos 7 espaciais e 7 terrestres.'
+  },
+  {
+    title: 'Nova Ordem Galáctica',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de pelo menos 2 planetas em cada um dos 4 setores (Oeste, Núcleo, Leste e Sul) e de outros 2 planetas adicionais em qualquer setor (total: 10).'
+  },
+  {
+    title: 'Fronteiras do Império',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de 7 planetas e controlar pelo menos 1 domínio (órbita ou solo) em outros 5 planetas diferentes.'
+  },
+
+  # --- 2. CONQUISTA DE SETORES (GERAL) ---
+  {
+    title: 'Soberania do Oeste',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de todo o setor Oeste (Bespin, Endor, Hoth, Ilum, Mustafar, Polis Massa, Rattatak e Yavin IV) e de outros 2 planetas quaisquer.'
+  },
+  {
+    title: 'Soberania do Núcleo',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de todo o setor Núcleo (Bakura, Concord Dawn, Corellia, Coruscant, Dantooine, Haruun Kal, Kuat e Mandalore) e de outros 2 planetas quaisquer.'
+  },
+  {
+    title: 'Soberania do Leste',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de todo o setor Leste (Bonadan, Felucia, Kamino, Kashyyyk, Kessel, Mon Calamari, Nal Hutta e Sullust) e de outros 2 planetas quaisquer.'
+  },
+  {
+    title: 'Soberania do Sul',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de todo o setor Sul (Dagobah, Fondor, Geonosis, Naboo, Ord Ibanna, Ryloth, Tatooine e Utapau) e de outros 2 planetas quaisquer.'
+  },
+
+  # --- 3. SUPREMACIA ESPACIAL & TERRESTRE (GERAL) ---
+  {
+    title: 'Supremacia Naval',
+    category: 'Militar',
+    faction: nil,
+    description: 'Controlar o espaço (órbita) de 12 planetas e o solo de pelo menos 4 planetas.'
+  },
+  {
+    title: 'Bloqueio Galáctico',
+    category: 'Militar',
+    faction: nil,
+    description: 'Controlar o espaço (órbita) de todos os 8 planetas de um setor, além de 4 órbitas em outros setores e 4 solos quaisquer.'
+  },
+  {
+    title: 'Exército de Ocupação',
+    category: 'Militar',
+    faction: nil,
+    description: 'Controlar o solo de 12 planetas e o espaço (órbita) de pelo menos 4 planetas.'
+  },
+  {
+    title: 'Fortaleza Planetária',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de 7 planetas e manter controle terrestre em outros 5 planetas (mesmo sob bloqueio orbital).'
+  },
+
+  # --- 4. ESTRATÉGICOS (GERAL) ---
+  {
+    title: 'Complexo Industrial',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de Kuat, Corellia, Mon Calamari, Geonosis e Kamino, além de outros 3 planetas quaisquer (total: 8).'
+  },
+  {
+    title: 'Poder Político',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de Coruscant, Naboo, Mandalore e Nal Hutta, além de outros 4 planetas quaisquer (total: 8).'
+  },
+  {
+    title: 'Monopólio de Recursos',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de Ilum, Bespin, Kessel, Mustafar e Ord Ibanna, além de outros 3 planetas quaisquer (total: 8).'
+  },
+  {
+    title: 'Senhor da Orla Exterior',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de Tatooine, Ryloth, Nal Hutta, Kessel, Utapau e Felucia, além de outros 2 planetas quaisquer (total: 8).'
+  },
+
+  # --- 5. GUERRA & DESAFIOS TÁTICOS (GERAL) ---
+  {
+    title: 'Guerra em Duas Frentes',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de 4 planetas em um setor, 4 planetas em outro setor e 1 planeta extra em qualquer lugar (total: 9).'
+  },
+  {
+    title: 'Inimigo Jurado',
+    category: 'Militar',
+    faction: nil,
+    description: 'Eliminar completamente um esquadrão adversário sorteado e obter domínio absoluto de pelo menos 6 planetas. (Se outro jogador eliminá-lo primeiro, o objetivo passa a ser domínio absoluto de 10 planetas.)'
+  },
+  {
+    title: 'Flagship Galáctica',
+    category: 'Militar',
+    faction: nil,
+    description: 'Construir ou possuir uma Capital Ship de nível máximo da sua facção estacionada em um planeta sob seu domínio absoluto e obter domínio absoluto de outros 6 planetas (total: 7).'
+  },
+  {
+    title: 'Conselho de Mestres',
+    category: 'Militar',
+    faction: nil,
+    description: 'Manter 2 Warriors de Rank 3 ativos simultaneamente no mapa e obter domínio absoluto de 7 planetas.'
+  },
+  {
+    title: 'Guardião dos Portais',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de todos os planetas que possuam um Wormhole ativo na partida e de outros 4 planetas quaisquer.'
+  },
+  {
+    title: 'Eixo Transversal',
+    category: 'Militar',
+    faction: nil,
+    description: 'Obter domínio absoluto de uma cadeia contínua (conectada por rotas) de 8 planetas atravessando pelo menos 3 setores diferentes.'
+  },
+
+  # --- 6. EXCLUSIVOS POR FACÇÃO ---
+  {
+    title: 'Supressão Imperial',
+    category: 'Militar',
+    faction: emp_faction,
+    description: 'Eliminar todos os esquadrões da Aliança Rebelde OU obter domínio absoluto de 11 planetas.'
+  },
+  {
+    title: 'Restauração da República',
+    category: 'Militar',
+    faction: reb_faction,
+    description: 'Obter domínio absoluto de Coruscant e de outros 8 planetas quaisquer (total: 9).'
+  },
+  {
+    title: 'Rede do Submundo',
+    category: 'Militar',
+    faction: merc_faction,
+    description: 'Obter domínio absoluto de Tatooine, Nal Hutta e Kessel, manter 1 Bounty Hunter (Rank 3) ativo e obter domínio absoluto de outros 4 planetas quaisquer (total: 7).'
+  },
+  {
+    title: 'Ascensão Mandaloriana',
+    category: 'Militar',
+    faction: mand_faction,
+    description: 'Obter domínio absoluto de Mandalore e de outros 8 planetas quaisquer (total: 9).'
+  }
+].each do |data|
+  Objective.find_or_create_by!(title: data[:title]) do |obj|
+    obj.category = data[:category]
+    obj.faction = data[:faction]
+    obj.description = data[:description]
+    obj.active = true
+  end
+end

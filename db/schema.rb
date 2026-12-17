@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_234401) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_014306) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -78,6 +78,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_234401) do
     t.index ["planet_id"], name: "index_fleets_on_planet_id"
     t.index ["squad_id"], name: "index_fleets_on_squad_id"
     t.index ["unit_id"], name: "index_fleets_on_unit_id"
+  end
+
+  create_table "objectives", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "category", default: "Militar", null: false
+    t.text "description", null: false
+    t.integer "faction_id"
+    t.integer "squad_id"
+    t.boolean "completed", default: false, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category", "active"], name: "index_objectives_on_category_and_active"
+    t.index ["faction_id"], name: "index_objectives_on_faction_id"
+    t.index ["squad_id"], name: "index_objectives_on_squad_id"
   end
 
   create_table "planets", force: :cascade do |t|
@@ -228,4 +243,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_234401) do
   add_foreign_key "fleets", "planets"
   add_foreign_key "fleets", "squads"
   add_foreign_key "fleets", "units"
+  add_foreign_key "objectives", "factions"
+  add_foreign_key "objectives", "squads"
 end

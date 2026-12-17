@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   resources :planets, only: [:index, :show]
   resources :units, only: [:index]
   resources :narratives, only: [:index]
+  resources :objectives, only: [:index]
 
   resources :results do
     collection do

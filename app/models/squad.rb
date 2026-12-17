@@ -20,6 +20,7 @@ class Squad < ApplicationRecord
   has_many :users
   has_many :messages
   has_many :battle_reports, dependent: :destroy
+  has_many :objectives, dependent: :nullify
 
   def debit_credits(value)
     update(credits: credits - value) if value <= credits
