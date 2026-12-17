@@ -1150,7 +1150,7 @@ Setup.create!(
   manual_combats_enabled: true
 )
 
-AdminUser.create!(email: 'admin@xwsg.com', password: '123456', password_confirmation: '123456') if Rails.env.development?
+AdminUser.create!(email: 'setup@xwsg.com', password: '123456', password_confirmation: '123456') if Rails.env.development?
 
 # ==============================================================================
 # 5. OBJETIVOS DA PARTIDA (32 PLANETAS / 5 JOGADORES)
