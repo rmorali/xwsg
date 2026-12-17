@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_132722) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_234401) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -82,7 +82,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_132722) do
 
   create_table "planets", force: :cascade do |t|
     t.string "name"
-    t.integer "sector"
+    t.string "sector"
     t.integer "population", limit: 8
     t.integer "credits"
     t.string "domination"

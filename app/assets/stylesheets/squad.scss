@@ -505,6 +505,39 @@
   pointer-events: none;
 }
 
+/* Camada 0: Divisão dos Setores Galácticos (Voronoi dissolvido) */
+.sector-regions,
+.sector-boundaries,
+.sector-labels {
+  pointer-events: none;
+}
+
+.sector-region {
+  fill-opacity: 0.038;
+  stroke-width: 0.6;
+  stroke-opacity: 0.038;
+}
+
+.sector-boundary-line {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.26);
+  stroke-width: 1.15;
+  stroke-dasharray: 8 6;
+  stroke-linecap: round;
+}
+
+.sector-label {
+  fill: rgba(148, 163, 184, 0.22);
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  user-select: none;
+  pointer-events: none;
+}
+
 .galaxy-route-corridor {
   stroke: rgba(56, 189, 248, 0.055);
   stroke-width: 6;
@@ -663,14 +696,6 @@
     transform: rotate(0deg) scale(0.98);
     stroke-opacity: 0.25;
   }
-}
-
-.sector-label {
-  fill: rgba(56, 189, 248, 0.45);
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
 }
 
 .planet-wormhole {

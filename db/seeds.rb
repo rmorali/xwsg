@@ -15,91 +15,97 @@ Squad.create!(name: 'BOT', color: 'yellow', faction: faction, ai: true, ai_level
 User.create!(email: 'setup@xwsg.com', password: '123456', squad: Squad.first)
 
 # ==============================================================================
-# 2. MAPA GALÁCTICO (PLAYTEST LINEAR BETA - JSON V2)
+# 2. MAPA GALÁCTICO (DIMITRY GAMBIT - 32 PLANETAS)
 # ==============================================================================
 # Offset mantido: x + 49, y + 130
-# Setores: 1 = Oeste | 2 = Núcleo/Personalizado | 3 = Leste | 4 = Sul
+# Escala aplicada: +40% (1.4x) ancorada em min_x=52, min_y=149
+# Setores (string): 'Oeste' | 'Núcleo' | 'Leste' | 'Sul'
 
-bespin       = Planet.create!(name: 'Bespin', sector: 1, x: 427, y: 262, credits: 0)
-bonadan      = Planet.create!(name: 'Bonadan', sector: 3, x: 1119, y: 73, credits: 0)
-concord_dawn = Planet.create!(name: 'Concord Dawn', sector: 2, x: 710, y: 265, credits: 0)
-corellia     = Planet.create!(name: 'Corellia', sector: 2, x: 659, y: 679, credits: 0)
-coruscant    = Planet.create!(name: 'Coruscant', sector: 2, x: 763, y: 490, credits: 0)
-dagobah      = Planet.create!(name: 'Dagobah', sector: 1, x: 474, y: 1100, credits: 0)
-dantooine    = Planet.create!(name: 'Dantooine', sector: 2, x: 753, y: 54, credits: 0)
-endor        = Planet.create!(name: 'Endor', sector: 1, x: 188, y: 387, credits: 0)
-felucia      = Planet.create!(name: 'Felucia', sector: 3, x: 979, y: 257, credits: 0)
-geonosis     = Planet.create!(name: 'Geonosis', sector: 4, x: 1152, y: 915, credits: 0)
-haruun_kal   = Planet.create!(name: 'Haruun Kal', sector: 2, x: 796, y: 891, credits: 0)
-hoth         = Planet.create!(name: 'Hoth', sector: 1, x: 63, y: 566, credits: 0)
-ilum         = Planet.create!(name: 'Ilum', sector: 1, x: 86, y: 152, credits: 0)
-kamino       = Planet.create!(name: 'Kamino', sector: 3, x: 1457, y: 674, credits: 0)
-kashyyyk     = Planet.create!(name: 'Kashyyyk', sector: 3, x: 1371, y: 210, credits: 0)
-kessel       = Planet.create!(name: 'Kessel', sector: 3, x: 944, y: 681, credits: 0)
-kuat         = Planet.create!(name: 'Kuat', sector: 2, x: 1038, y: 468, credits: 0)
-mandalore    = Planet.create!(name: 'Mandalore', sector: 2, x: 468, y: 499, credits: 0)
-mon_calamari = Planet.create!(name: 'Mon Calamari', sector: 3, x: 1333, y: 413, credits: 0)
-mustafar     = Planet.create!(name: 'Mustafar', sector: 1, x: 158, y: 975, credits: 0)
-naboo        = Planet.create!(name: 'Naboo', sector: 4, x: 491, y: 860, credits: 0)
-nal_hutta    = Planet.create!(name: 'Nal Hutta', sector: 3, x: 1198, y: 654, credits: 0)
-ord_ibanna   = Planet.create!(name: 'Ord Ibanna', sector: 4, x: 327, y: 685, credits: 0)
-polis_massa  = Planet.create!(name: 'Polis Massa', sector: 1, x: 25, y: 802, credits: 0)
-rattatak     = Planet.create!(name: 'Rattatak', sector: 1, x: 462, y: 58, credits: 0)
-ryloth       = Planet.create!(name: 'Ryloth', sector: 4, x: 1514, y: 902, credits: 0)
-tatooine     = Planet.create!(name: 'Tatooine', sector: 4, x: 1341, y: 1062, credits: 0)
-utapau       = Planet.create!(name: 'Utapau', sector: 4, x: 969, y: 1100, credits: 0)
+bakura       = Planet.create!(name: 'Bakura', sector: 'Núcleo', x: 1019, y: 422, credits: 0)
+bespin       = Planet.create!(name: 'Bespin', sector: 'Oeste', x: 382, y: 225, credits: 0)
+bonadan      = Planet.create!(name: 'Bonadan', sector: 'Leste', x: 1395, y: 657, credits: 0)
+concord_dawn = Planet.create!(name: 'Concord Dawn', sector: 'Núcleo', x: 928, y: 254, credits: 0)
+corellia     = Planet.create!(name: 'Corellia', sector: 'Núcleo', x: 777, y: 510, credits: 0)
+coruscant    = Planet.create!(name: 'Coruscant', sector: 'Núcleo', x: 728, y: 314, credits: 0)
+dagobah      = Planet.create!(name: 'Dagobah', sector: 'Sul', x: 371, y: 1056, credits: 0)
+dantooine    = Planet.create!(name: 'Dantooine', sector: 'Núcleo', x: 674, y: 149, credits: 0)
+endor        = Planet.create!(name: 'Endor', sector: 'Oeste', x: 371, y: 446, credits: 0)
+felucia      = Planet.create!(name: 'Felucia', sector: 'Leste', x: 1182, y: 220, credits: 0)
+fondor       = Planet.create!(name: 'Fondor', sector: 'Sul', x: 760, y: 933, credits: 0)
+geonosis     = Planet.create!(name: 'Geonosis', sector: 'Sul', x: 986, y: 817, credits: 0)
+haruun_kal   = Planet.create!(name: 'Haruun Kal', sector: 'Núcleo', x: 563, y: 622, credits: 0)
+hoth         = Planet.create!(name: 'Hoth', sector: 'Oeste', x: 350, y: 757, credits: 0)
+ilum         = Planet.create!(name: 'Ilum', sector: 'Oeste', x: 142, y: 254, credits: 0)
+kamino       = Planet.create!(name: 'Kamino', sector: 'Leste', x: 1420, y: 944, credits: 0)
+kashyyyk     = Planet.create!(name: 'Kashyyyk', sector: 'Leste', x: 1378, y: 437, credits: 0)
+kessel       = Planet.create!(name: 'Kessel', sector: 'Leste', x: 1185, y: 436, credits: 0)
+kuat         = Planet.create!(name: 'Kuat', sector: 'Núcleo', x: 994, y: 619, credits: 0)
+mandalore    = Planet.create!(name: 'Mandalore', sector: 'Núcleo', x: 563, y: 428, credits: 0)
+mon_calamari = Planet.create!(name: 'Mon Calamari', sector: 'Leste', x: 1399, y: 234, credits: 0)
+mustafar     = Planet.create!(name: 'Mustafar', sector: 'Oeste', x: 114, y: 986, credits: 0)
+naboo        = Planet.create!(name: 'Naboo', sector: 'Sul', x: 763, y: 771, credits: 0)
+nal_hutta    = Planet.create!(name: 'Nal Hutta', sector: 'Leste', x: 1154, y: 696, credits: 0)
+ord_ibanna   = Planet.create!(name: 'Ord Ibanna', sector: 'Sul', x: 536, y: 806, credits: 0)
+polis_massa  = Planet.create!(name: 'Polis Massa', sector: 'Oeste', x: 55, y: 741, credits: 0)
+rattatak     = Planet.create!(name: 'Rattatak', sector: 'Oeste', x: 52, y: 475, credits: 0)
+ryloth       = Planet.create!(name: 'Ryloth', sector: 'Sul', x: 902, y: 1122, credits: 0)
+sullust      = Planet.create!(name: 'Sullust', sector: 'Leste', x: 1570, y: 738, credits: 0)
+tatooine     = Planet.create!(name: 'Tatooine', sector: 'Sul', x: 1185, y: 1045, credits: 0)
+utapau       = Planet.create!(name: 'Utapau', sector: 'Sul', x: 637, y: 1101, credits: 0)
+yavin_iv     = Planet.create!(name: 'Yavin IV', sector: 'Oeste', x: 200, y: 593, credits: 0)
 
 Route.create!([
-  { vector_a: endor, vector_b: mandalore, distance: 1 },
-  { vector_a: kuat, vector_b: mon_calamari, distance: 1 },
-  { vector_a: endor, vector_b: ilum, distance: 1 },
-  { vector_a: ilum, vector_b: bespin, distance: 1 },
-  { vector_a: bespin, vector_b: mandalore, distance: 1 },
   { vector_a: ilum, vector_b: rattatak, distance: 1 },
-  { vector_a: rattatak, vector_b: bespin, distance: 1 },
-  { vector_a: bespin, vector_b: concord_dawn, distance: 1 },
-  { vector_a: felucia, vector_b: mon_calamari, distance: 1 },
-  { vector_a: felucia, vector_b: bonadan, distance: 1 },
-  { vector_a: bonadan, vector_b: kashyyyk, distance: 1 },
-  { vector_a: kashyyyk, vector_b: mon_calamari, distance: 1 },
-  { vector_a: endor, vector_b: hoth, distance: 1 },
-  { vector_a: hoth, vector_b: ord_ibanna, distance: 1 },
-  { vector_a: ord_ibanna, vector_b: mandalore, distance: 1 },
-  { vector_a: hoth, vector_b: polis_massa, distance: 1 },
+  { vector_a: ilum, vector_b: bespin, distance: 1 },
+  { vector_a: rattatak, vector_b: endor, distance: 1 },
+  { vector_a: rattatak, vector_b: polis_massa, distance: 1 },
+  { vector_a: bespin, vector_b: endor, distance: 1 },
   { vector_a: polis_massa, vector_b: mustafar, distance: 1 },
-  { vector_a: mustafar, vector_b: ord_ibanna, distance: 1 },
-  { vector_a: corellia, vector_b: mandalore, distance: 1 },
-  { vector_a: dagobah, vector_b: naboo, distance: 1 },
-  { vector_a: naboo, vector_b: corellia, distance: 1 },
-  { vector_a: kuat, vector_b: kessel, distance: 1 },
-  { vector_a: kessel, vector_b: nal_hutta, distance: 1 },
-  { vector_a: nal_hutta, vector_b: mon_calamari, distance: 1 },
-  { vector_a: nal_hutta, vector_b: kamino, distance: 1 },
-  { vector_a: kamino, vector_b: mon_calamari, distance: 1 },
-  { vector_a: kessel, vector_b: haruun_kal, distance: 1 },
-  { vector_a: haruun_kal, vector_b: utapau, distance: 1 },
-  { vector_a: utapau, vector_b: geonosis, distance: 1 },
-  { vector_a: geonosis, vector_b: tatooine, distance: 1 },
-  { vector_a: geonosis, vector_b: nal_hutta, distance: 1 },
-  { vector_a: tatooine, vector_b: ryloth, distance: 1 },
-  { vector_a: ryloth, vector_b: kamino, distance: 1 },
-  { vector_a: mandalore, vector_b: coruscant, distance: 1 },
-  { vector_a: coruscant, vector_b: kuat, distance: 1 },
-  { vector_a: dantooine, vector_b: concord_dawn, distance: 1 },
-  { vector_a: concord_dawn, vector_b: coruscant, distance: 1 },
-  { vector_a: coruscant, vector_b: kessel, distance: 1 },
-  { vector_a: haruun_kal, vector_b: naboo, distance: 1 },
-  { vector_a: haruun_kal, vector_b: geonosis, distance: 1 },
-  { vector_a: rattatak, vector_b: dantooine, distance: 1 },
-  { vector_a: dantooine, vector_b: bonadan, distance: 1 },
-  { vector_a: concord_dawn, vector_b: felucia, distance: 1 },
+  { vector_a: polis_massa, vector_b: hoth, distance: 1 },
+  { vector_a: endor, vector_b: hoth, distance: 1 },
+  { vector_a: hoth, vector_b: dagobah, distance: 1 },
   { vector_a: mustafar, vector_b: dagobah, distance: 1 },
-  { vector_a: corellia, vector_b: coruscant, distance: 1 },
-  { vector_a: utapau, vector_b: tatooine, distance: 1 },
-  { vector_a: dagobah, vector_b: utapau, distance: 1 },
-  { vector_a: kuat, vector_b: felucia, distance: 1 },
+  { vector_a: coruscant, vector_b: mandalore, distance: 1 },
+  { vector_a: coruscant, vector_b: concord_dawn, distance: 1 },
+  { vector_a: concord_dawn, vector_b: bakura, distance: 1 },
+  { vector_a: concord_dawn, vector_b: corellia, distance: 1 },
+  { vector_a: mandalore, vector_b: corellia, distance: 1 },
+  { vector_a: mandalore, vector_b: haruun_kal, distance: 1 },
+  { vector_a: corellia, vector_b: kuat, distance: 1 },
+  { vector_a: haruun_kal, vector_b: naboo, distance: 1 },
+  { vector_a: felucia, vector_b: mon_calamari, distance: 1 },
+  { vector_a: felucia, vector_b: kessel, distance: 1 },
+  { vector_a: mon_calamari, vector_b: kashyyyk, distance: 1 },
+  { vector_a: kessel, vector_b: kashyyyk, distance: 1 },
+  { vector_a: kashyyyk, vector_b: bonadan, distance: 1 },
+  { vector_a: bonadan, vector_b: kamino, distance: 1 },
+  { vector_a: kessel, vector_b: nal_hutta, distance: 1 },
+  { vector_a: nal_hutta, vector_b: kamino, distance: 1 },
   { vector_a: ord_ibanna, vector_b: naboo, distance: 1 },
-  { vector_a: corellia, vector_b: haruun_kal, distance: 1 }
+  { vector_a: ord_ibanna, vector_b: utapau, distance: 1 },
+  { vector_a: naboo, vector_b: geonosis, distance: 1 },
+  { vector_a: geonosis, vector_b: tatooine, distance: 1 },
+  { vector_a: geonosis, vector_b: ryloth, distance: 1 },
+  { vector_a: utapau, vector_b: ryloth, distance: 1 },
+  { vector_a: ryloth, vector_b: tatooine, distance: 1 },
+  { vector_a: bakura, vector_b: kuat, distance: 1 },
+  { vector_a: kamino, vector_b: sullust, distance: 1 },
+  { vector_a: ryloth, vector_b: fondor, distance: 1 },
+  { vector_a: bespin, vector_b: coruscant, distance: 1 },
+  { vector_a: endor, vector_b: mandalore, distance: 1 },
+  { vector_a: dagobah, vector_b: utapau, distance: 1 },
+  { vector_a: dagobah, vector_b: ord_ibanna, distance: 1 },
+  { vector_a: haruun_kal, vector_b: corellia, distance: 1 },
+  { vector_a: haruun_kal, vector_b: kuat, distance: 1 },
+  { vector_a: corellia, vector_b: naboo, distance: 1 },
+  { vector_a: naboo, vector_b: kuat, distance: 1 },
+  { vector_a: concord_dawn, vector_b: felucia, distance: 1 },
+  { vector_a: kessel, vector_b: bonadan, distance: 1 },
+  { vector_a: bonadan, vector_b: nal_hutta, distance: 1 },
+  { vector_a: nal_hutta, vector_b: tatooine, distance: 1 },
+  { vector_a: tatooine, vector_b: kamino, distance: 1 },
+  { vector_a: dantooine, vector_b: coruscant, distance: 1 },
+  { vector_a: yavin_iv, vector_b: hoth, distance: 1 }
 ])
 
 # ==============================================================================
@@ -165,7 +171,7 @@ end
   },
   {
     name: 'Golan III Station', acronym: 'G/3', type: 'Facility', terrain: 'Space', factions: emp,
-    credits: 3950, producing_time: 4, hyperdrive: 0, free_jump: false, shield: 8000, hull: 3040,
+    credits: 3950, producing_time: 3, hyperdrive: 0, free_jump: false, shield: 8000, hull: 3040,
     laser_attack: 22, ion_attack: 24, ordnance_attack: 12,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -205,7 +211,7 @@ end
   },
   {
     name: 'Azzameen Fortress Base', acronym: 'AZZ', type: 'Facility', terrain: 'Space', factions: mand,
-    credits: 1850, producing_time: 3, hyperdrive: 0, free_jump: false, shield: 1920, hull: 1664,
+    credits: 1850, producing_time: 2, hyperdrive: 0, free_jump: false, shield: 1920, hull: 1664,
     laser_attack: 16, ion_attack: 6, ordnance_attack: 8,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 95,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -314,7 +320,7 @@ end
   },
   {
     name: 'MC80 HomeOne Cruiser', acronym: 'MC80A', type: 'CapitalShip', terrain: 'Space', factions: reb,
-    credits: 6625, producing_time: 5, hyperdrive: 1, free_jump: true, shield: 9600, hull: 5400,
+    credits: 5950, producing_time: 4, hyperdrive: 1, free_jump: true, shield: 9600, hull: 5400,
     laser_attack: 75, ion_attack: 25, ordnance_attack: 16,
     speed: 15, acceleration: 3, maneuverability: 8, armor_class: 5, morale: 95,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -394,7 +400,7 @@ end
   },
   {
     name: 'Super Star Destroyer', acronym: 'SSD', type: 'CapitalShip', terrain: 'Space', factions: emp,
-    credits: 8450, producing_time: 5, hyperdrive: 1, free_jump: true, shield: 12000, hull: 7500,
+    credits: 8450, producing_time: 4, hyperdrive: 1, free_jump: true, shield: 12000, hull: 7500,
     laser_attack: 95, ion_attack: 30, ordnance_attack: 24,
     speed: 12, acceleration: 2, maneuverability: 5, armor_class: 5, morale: 98,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -461,6 +467,16 @@ end
     weight: 100, capacity: 600, influence_ratio: 3,
     groupable: false, carriable: false, armable: false, armory: true,
     description: 'Cruzador Pesado MC80a capturado (22 MGLT, 3200 SBD / 1900 RU, 30 lasers + 10 íons)'
+  },
+  {
+    name: 'Lucrehulk Bedlam', acronym: 'LH-B', type: 'CapitalShip', terrain: 'Space', factions: mand_merc,
+    credits: 6400, producing_time: 4, hyperdrive: 1, free_jump: true, shield: 10500, hull: 4200,
+    laser_attack: 32, ion_attack: 10, ordnance_attack: 8,
+    speed: 11, acceleration: 2, maneuverability: 4, armor_class: 3, morale: 68,
+    siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
+    weight: 100, capacity: 600, influence_ratio: 3,
+    groupable: true, carriable: false, armable: false, armory: false,
+    description: 'Cruzador de controle/suporte Lucrehulk dos Bedlam (altos escudos e grande capacidade, mas menor poder de fogo e casco mais vulnerável)'
   }
 ].each do |data|
   factions = data.delete(:factions)
@@ -652,7 +668,7 @@ end
   },
   {
     name: 'TIE Defender', acronym: 'T/D', type: 'Fighter', terrain: 'Space', factions: emp,
-    credits: 140, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 20,
+    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 100, hull: 20,
     laser_attack: 4, ion_attack: 2, ordnance_attack: 0,
     speed: 144, acceleration: 21, maneuverability: 112, armor_class: 1, morale: 90,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -781,7 +797,7 @@ end
   },
   {
     name: 'Proton Torpedoes', acronym: 'PT', type: 'Armament', terrain: 'Space', factions: all,
-    credits: 6, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
+    credits: 12, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
     laser_attack: 0, ion_attack: 0, ordnance_attack: 15,
     speed: 110, acceleration: 0, maneuverability: 30, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -791,7 +807,7 @@ end
   },
   {
     name: 'Ion Pulse Torpedoes', acronym: 'IPT', type: 'Armament', terrain: 'Space', factions: reb,
-    credits: 7, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
+    credits: 18, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
     laser_attack: 0, ion_attack: 0, ordnance_attack: 20,
     speed: 130, acceleration: 0, maneuverability: 30, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -811,7 +827,7 @@ end
   },
   {
     name: 'Proton Torpedoes + Counter', acronym: 'PT+Ct', type: 'Armament', terrain: 'Space', factions: all,
-    credits: 8, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
+    credits: 14, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
     laser_attack: 0, ion_attack: 0, ordnance_attack: 15,
     speed: 110, acceleration: 0, maneuverability: 30, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -821,7 +837,7 @@ end
   },
   {
     name: 'Ion Pulse Torpedoes + Counter', acronym: 'IPT+Ct', type: 'Armament', terrain: 'Space', factions: reb,
-    credits: 9, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
+    credits: 20, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
     laser_attack: 0, ion_attack: 0, ordnance_attack: 20,
     speed: 130, acceleration: 0, maneuverability: 30, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -848,85 +864,132 @@ end
 # 3.6 WARRIORS (type: 'Warrior')
 # ------------------------------------------------------------------------------
 [
+  # --- REBELDES ---
   {
     name: 'Jedi Master', acronym: 'JEDM', type: 'Warrior', terrain: 'Ground', factions: reb,
-    credits: 290, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 630,
+    credits: 725, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 820,
     laser_attack: 22, ion_attack: 0, ordnance_attack: 0,
     speed: 62, acceleration: 16, maneuverability: 94, armor_class: 1, morale: 100,
-    siege_power: 6, force_power: 92, command_bonus: 25, rank: 2,
+    siege_power: 6, force_power: 92, command_bonus: 25, rank: 3,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
-    description: 'Mestre (Rank 2): Inspiração (+25% moral/defesa às tropas aliadas); bloqueio avançado'
+    description: 'Mestre (Rank 3): Inspiração (+25% moral/defesa às tropas aliadas); bloqueio avançado'
   },
   {
     name: 'Jedi Knight', acronym: 'JEDK', type: 'Warrior', terrain: 'Ground', factions: reb,
-    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 500,
+    credits: 500, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 650,
     laser_attack: 16, ion_attack: 0, ordnance_attack: 0,
     speed: 60, acceleration: 15, maneuverability: 90, armor_class: 1, morale: 92,
-    siege_power: 4, force_power: 72, command_bonus: 15, rank: 1,
+    siege_power: 4, force_power: 72, command_bonus: 15, rank: 2,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
-    description: 'Aprendiz (Rank 1): (+15% moral aliada); ágil contra infantaria e sabotagem'
+    description: 'Cavaleiro (Rank 2): (+15% moral aliada); ágil contra infantaria e sabotagem'
   },
   {
-    name: 'Sith Lord', acronym: 'SITH', type: 'Warrior', terrain: 'Ground', factions: emp,
-    credits: 290, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 680,
-    laser_attack: 26, ion_attack: 0, ordnance_attack: 0,
-    speed: 64, acceleration: 16, maneuverability: 92, armor_class: 1, morale: 100,
-    siege_power: 8, force_power: 95, command_bonus: 20, rank: 2,
+    name: 'Padawan', acronym: 'PADW', type: 'Warrior', terrain: 'Ground', factions: reb,
+    credits: 425, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 550,
+    laser_attack: 13, ion_attack: 0, ordnance_attack: 0,
+    speed: 58, acceleration: 14, maneuverability: 84, armor_class: 1, morale: 85,
+    siege_power: 3, force_power: 60, command_bonus: 10, rank: 1,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
-    description: 'Mestre (Rank 2): Terror (-20 moral aos inimigos); letal em duelos e sabotagem'
+    description: 'Iniciado (Rank 1): (+10% moral aliada); apoio ágil contra infantaria e sabotagem leve'
+  },
+
+  # --- IMPÉRIO ---
+  {
+    name: 'Sith Lord', acronym: 'SITH', type: 'Warrior', terrain: 'Ground', factions: emp,
+    credits: 725, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 880,
+    laser_attack: 26, ion_attack: 0, ordnance_attack: 0,
+    speed: 64, acceleration: 16, maneuverability: 92, armor_class: 1, morale: 100,
+    siege_power: 8, force_power: 95, command_bonus: 20, rank: 3,
+    weight: 1, capacity: 0, influence_ratio: 5,
+    groupable: false, carriable: true, armable: false, armory: false,
+    description: 'Mestre (Rank 3): Terror (-20 moral aos inimigos); letal em duelos e sabotagem'
   },
   {
     name: 'Darth', acronym: 'DRTH', type: 'Warrior', terrain: 'Ground', factions: emp,
-    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 530,
+    credits: 500, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 685,
     laser_attack: 20, ion_attack: 0, ordnance_attack: 0,
     speed: 62, acceleration: 15, maneuverability: 88, armor_class: 1, morale: 92,
-    siege_power: 5, force_power: 75, command_bonus: 12, rank: 1,
+    siege_power: 5, force_power: 75, command_bonus: 12, rank: 2,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
-    description: 'Aprendiz (Rank 1): Executor Sith (-12 moral aos inimigos); caçador de tropas em solo'
+    description: 'Executor (Rank 2): Executor Sith (-12 moral aos inimigos); caçador de tropas em solo'
   },
   {
-    name: 'Dark Master', acronym: 'DKMS', type: 'Warrior', terrain: 'Ground', factions: merc,
-    credits: 270, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 600,
+    name: 'Sith Acolyte', acronym: 'SACL', type: 'Warrior', terrain: 'Ground', factions: emp,
+    credits: 425, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 585,
+    laser_attack: 17, ion_attack: 0, ordnance_attack: 0,
+    speed: 60, acceleration: 14, maneuverability: 82, armor_class: 1, morale: 85,
+    siege_power: 4, force_power: 64, command_bonus: 8, rank: 1,
+    weight: 1, capacity: 0, influence_ratio: 5,
+    groupable: false, carriable: true, armable: false, armory: false,
+    description: 'Acólito (Rank 1): Discípulo Sith (-8 moral aos inimigos); agressivo em combate terrestre'
+  },
+
+  # --- MERCENÁRIOS ---
+  {
+    name: 'Bounty Hunter', acronym: 'BNTH', type: 'Warrior', terrain: 'Ground', factions: merc,
+    credits: 675, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 780,
     laser_attack: 23, ion_attack: 0, ordnance_attack: 2,
     speed: 62, acceleration: 15, maneuverability: 90, armor_class: 1, morale: 96,
-    siege_power: 9, force_power: 80, command_bonus: 15, rank: 2,
+    siege_power: 9, force_power: 80, command_bonus: 15, rank: 3,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
-    description: 'Mestre (Rank 2): Mestre Sombrio; especialista em sabotagem de naves/instalações e Força'
+    description: 'Mestre (Rank 3): Caçador de Recompensas com arsenal tático e jetpack; anti-infantaria'
   },
   {
-    name: 'Dark Knight', acronym: 'DKKN', type: 'Warrior', terrain: 'Ground', factions: merc,
-    credits: 180, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 480,
+    name: 'Top Smugler', acronym: 'TPSM', type: 'Warrior', terrain: 'Ground', factions: merc,
+    credits: 450, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 625,
     laser_attack: 17, ion_attack: 0, ordnance_attack: 2,
     speed: 60, acceleration: 15, maneuverability: 86, armor_class: 1, morale: 88,
-    siege_power: 6, force_power: 58, command_bonus: 8, rank: 1,
+    siege_power: 6, force_power: 58, command_bonus: 8, rank: 2,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
-    description: 'Aprendiz (Rank 1): Cavaleiro Sombrio; infiltração furtiva e bloqueio de instalações'
+    description: 'Especialista (Rank 2): Cavaleiro Sombrio; infiltração furtiva e bloqueio de instalações'
   },
+  {
+    name: 'Outlaw', acronym: 'OTLW', type: 'Warrior', terrain: 'Ground', factions: merc,
+    credits: 380, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 540,
+    laser_attack: 14, ion_attack: 0, ordnance_attack: 1,
+    speed: 58, acceleration: 14, maneuverability: 80, armor_class: 1, morale: 82,
+    siege_power: 5, force_power: 48, command_bonus: 5, rank: 1,
+    weight: 1, capacity: 0, influence_ratio: 5,
+    groupable: false, carriable: true, armable: false, armory: false,
+    description: 'Fora-da-Lei (Rank 1): Oportunista furtivo; sabotagem rápida e bloqueio de baixo custo'
+  },
+
+  # --- MANDALORIANOS ---
   {
     name: 'Mandalor Assassin', acronym: 'MDAS', type: 'Warrior', terrain: 'Ground', factions: mand,
-    credits: 270, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 50, hull: 600,
+    credits: 675, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 50, hull: 780,
     laser_attack: 18, ion_attack: 0, ordnance_attack: 12,
-    speed: 68, acceleration: 17, maneuverability: 90, armor_class: 2, morale: 98,
-    siege_power: 9, force_power: 0, command_bonus: 15, rank: 2,
+    speed: 66, acceleration: 17, maneuverability: 90, armor_class: 2, morale: 98,
+    siege_power: 9, force_power: 0, command_bonus: 15, rank: 3,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
-    description: 'Mestre (Rank 2): Armadura Beskar pura + Jetpack; caçador de Mestres Jedi/Sith e sabotador'
+    description: 'Mestre (Rank 3): Armadura Beskar pura + Jetpack; caçador de Mestres Jedi/Sith e sabotador'
   },
   {
-    name: 'Bounty Hunter', acronym: 'BNTH', type: 'Warrior', terrain: 'Ground', factions: mand,
-    credits: 180, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 50, hull: 480,
+    name: 'Mandalor', acronym: 'MDOR', type: 'Warrior', terrain: 'Ground', factions: mand,
+    credits: 450, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 50, hull: 625,
     laser_attack: 14, ion_attack: 0, ordnance_attack: 8,
     speed: 64, acceleration: 16, maneuverability: 85, armor_class: 2, morale: 90,
-    siege_power: 6, force_power: 0, command_bonus: 8, rank: 1,
+    siege_power: 6, force_power: 0, command_bonus: 8, rank: 2,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
-    description: 'Aprendiz (Rank 1): Caçador de Recompensas com arsenal tático e jetpack; anti-infantaria'
+    description: 'Veterano (Rank 2): Caçador de Recompensas com arsenal tático e jetpack; anti-infantaria'
+  },
+  {
+    name: 'Foundling', acronym: 'FNDL', type: 'Warrior', terrain: 'Ground', factions: mand,
+    credits: 380, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 40, hull: 535,
+    laser_attack: 12, ion_attack: 0, ordnance_attack: 6,
+    speed: 62, acceleration: 15, maneuverability: 80, armor_class: 2, morale: 84,
+    siege_power: 5, force_power: 0, command_bonus: 5, rank: 1,
+    weight: 1, capacity: 0, influence_ratio: 5,
+    groupable: false, carriable: true, armable: false, armory: false,
+    description: 'Iniciado (Rank 1): Beskar leve + arsenal compacto; apoio anti-infantaria e patrulha'
   }
 ].each do |data|
   factions = data.delete(:factions)
@@ -978,7 +1041,7 @@ end
     description: 'Infantry: Tropa de assalto padrão do Império com armadura plastoide'
   },
   {
-    name: 'Storm Commando', acronym: 'SCMD', type: 'Infantry', terrain: 'Ground', factions: emp,
+    name: 'Dark Trooper', acronym: 'DTRP', type: 'Infantry', terrain: 'Ground', factions: emp,
     credits: 8, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 18,
     laser_attack: 3, ion_attack: 0, ordnance_attack: 3,
     speed: 17, acceleration: 4, maneuverability: 40, armor_class: 2, morale: 75,
@@ -1067,10 +1130,10 @@ end
 # ==============================================================================
 Setup.create!(
   planet_income_ratio: 20,
-  initial_credits: 8000,
+  initial_credits: 9000,
   initial_planets: 2,
   initial_wormholes: 3,
-  minimum_fleet_for_dominate: 10000,
+  minimum_fleet_for_dominate: 12000,
   minimum_fleet_for_build: 1,
   builder_unit: 'CapitalShip',
   upgrade_cost: 1500,

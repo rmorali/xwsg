@@ -22,7 +22,9 @@
   <% end %>
 
   <!-- NÓ DO PLANETA (IMAGEM + ÓRBITA + TELEMETRIA) -->
-  <div class="planet-node <%= 'is-builder' if can_produce %> <%= aura[:classes] %>" style="left:<%= pos_x %>px; top:<%= pos_y %>px; <%= aura[:style] %>">
+  <div class="planet-node <%= 'is-builder' if can_produce %> <%= aura[:classes] %>"
+       data-sector="<%= planet.sector.to_s.strip %>"
+       style="left:<%= pos_x %>px; top:<%= pos_y %>px; <%= aura[:style] %>">
     
     <!-- Cabeçalho do Planeta (Nome + Economia) -->
     <div class="planet-header">

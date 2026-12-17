@@ -3,6 +3,180 @@
   var mapBackgroundSyncInFlight = false;
   var mapBackgroundSyncQueued = false;
   var FLEET_GROUPS_STORAGE_KEY = 'xwsg_expanded_fleet_groups';
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  var SECTOR_PALETTE = {
+    'NÚCLEO': '#38bdf8',
+    'NUCLEO': '#38bdf8',
+    'OESTE':  '#a855f7',
+    'LESTE':  '#34d399',
+    'SUL':    '#f59e0b'
+  };
+
+  function getSectorColor(sectorName) {
+    var key = (sectorName || '').trim().toUpperCase();
+    return SECTOR_PALETTE[key] || '#94a3b8';
+  }
+
+  // ==========================================================================
+  // DIVISÃO DOS SETORES GALÁCTICOS (VORONOI DISSOLVIDO)
+  // ==========================================================================
+
+  function clipPolygonByHalfPlane(edges, a, b, c, neighborIdx) {
+    if (!edges.length) return [];
+
+    function evalDist(p) {
+      return a * p.x + b * p.y - c;
+    }
+
+    function intersect(p1, p2, d1, d2) {
+      var t = d1 / (d1 - d2);
+      return {
+        x: p1.x + (p2.x - p1.x) * t,
+        y: p1.y + (p2.y - p1.y) * t
+      };
+    }
+
+    var result = [];
+    var exitPoint = null;
+    var entryPoint = null;
+
+    for (var i = 0; i < edges.length; i++) {
+      var edge = edges[i];
+      var p1 = edge.p1;
+      var p2 = edge.p2;
+      var d1 = evalDist(p1);
+      var d2 = evalDist(p2);
+      var in1 = d1 <= 1e-6;
+      var in2 = d2 <= 1e-6;
+
+      if (in1 && in2) {
+        result.push({ p1: p1, p2: p2, neighbor: edge.neighbor });
+      } else if (in1 && !in2) {
+        exitPoint = intersect(p1, p2, d1, d2);
+        result.push({ p1: p1, p2: exitPoint, neighbor: edge.neighbor });
+      } else if (!in1 && in2) {
+        entryPoint = intersect(p1, p2, d1, d2);
+        if (exitPoint) {
+          result.push({ p1: exitPoint, p2: entryPoint, neighbor: neighborIdx });
+          exitPoint = null;
+        }
+        result.push({ p1: entryPoint, p2: p2, neighbor: edge.neighbor });
+      }
+    }
+
+    // Se o segmento que fecha a borda do meio-plano só se conectou ao dar a volta
+    if (result.length > 0) {
+      var last = result[result.length - 1];
+      var first = result[0];
+      var gap = Math.hypot(last.p2.x - first.p1.x, last.p2.y - first.p1.y);
+      if (gap > 1e-3) {
+        result.push({ p1: last.p2, p2: first.p1, neighbor: neighborIdx });
+      }
+    }
+
+    return result;
+  }
+
+  function renderSectorDivisions(svg, sites, vbWidth, vbHeight) {
+    var regionsGroup = svg.querySelector('.sector-regions');
+    var boundariesGroup = svg.querySelector('.sector-boundaries');
+    var labelsGroup = svg.querySelector('.sector-labels');
+    if (!regionsGroup || !boundariesGroup || !labelsGroup) return;
+
+    regionsGroup.innerHTML = '';
+    boundariesGroup.innerHTML = '';
+    labelsGroup.innerHTML = '';
+
+    var validSites = sites.filter(function (s) {
+      return s.sector && s.sector.length > 0;
+    });
+    if (validSites.length < 2) return;
+
+    var baseRect = [
+      { p1: { x: 0, y: 0 }, p2: { x: vbWidth, y: 0 }, neighbor: -1 },
+      { p1: { x: vbWidth, y: 0 }, p2: { x: vbWidth, y: vbHeight }, neighbor: -1 },
+      { p1: { x: vbWidth, y: vbHeight }, p2: { x: 0, y: vbHeight }, neighbor: -1 },
+      { p1: { x: 0, y: vbHeight }, p2: { x: 0, y: 0 }, neighbor: -1 }
+    ];
+
+    var drawnEdges = {};
+    var sectorSums = {};
+
+    for (var i = 0; i < validSites.length; i++) {
+      var si = validSites[i];
+      var key = si.sector.toUpperCase();
+      if (!sectorSums[key]) {
+        sectorSums[key] = { label: key, sumX: 0, sumY: 0, count: 0 };
+      }
+      sectorSums[key].sumX += si.x;
+      sectorSums[key].sumY += si.y;
+      sectorSums[key].count += 1;
+
+      var cellEdges = baseRect.slice();
+
+      for (var j = 0; j < validSites.length; j++) {
+        if (i === j) continue;
+        var sj = validSites[j];
+        var a = sj.x - si.x;
+        var b = sj.y - si.y;
+        var c = (sj.x * sj.x + sj.y * sj.y - si.x * si.x - si.y * si.y) / 2;
+        cellEdges = clipPolygonByHalfPlane(cellEdges, a, b, c, j);
+        if (!cellEdges.length) break;
+      }
+
+      if (!cellEdges.length) continue;
+
+      var color = getSectorColor(si.sector);
+
+      // Preenchimento translúcido da célula (sem costura entre vizinhos)
+      var pointsStr = cellEdges.map(function (e) {
+        return e.p1.x.toFixed(1) + ',' + e.p1.y.toFixed(1);
+      }).join(' ');
+
+      var poly = document.createElementNS(SVG_NS, 'polygon');
+      poly.setAttribute('class', 'sector-region');
+      poly.setAttribute('points', pointsStr);
+      poly.setAttribute('fill', color);
+      poly.setAttribute('stroke', color);
+      regionsGroup.appendChild(poly);
+
+      // Desenha apenas as arestas que separam planetas de setores diferentes
+      for (var k = 0; k < cellEdges.length; k++) {
+        var edge = cellEdges[k];
+        if (edge.neighbor < 0) continue;
+
+        var other = validSites[edge.neighbor];
+        if (other.sector.toUpperCase() === key) continue;
+
+        var edgeKey = i < edge.neighbor ? (i + '-' + edge.neighbor) : (edge.neighbor + '-' + i);
+        if (drawnEdges[edgeKey]) continue;
+        drawnEdges[edgeKey] = true;
+
+        var line = document.createElementNS(SVG_NS, 'line');
+        line.setAttribute('class', 'sector-boundary-line');
+        line.setAttribute('x1', edge.p1.x.toFixed(1));
+        line.setAttribute('y1', edge.p1.y.toFixed(1));
+        line.setAttribute('x2', edge.p2.x.toFixed(1));
+        line.setAttribute('y2', edge.p2.y.toFixed(1));
+        boundariesGroup.appendChild(line);
+      }
+    }
+
+    // Marca d'água dos nomes no centro visual de cada setor
+    Object.keys(sectorSums).forEach(function (sectorKey) {
+      var info = sectorSums[sectorKey];
+      var cx = info.sumX / info.count;
+      var cy = info.sumY / info.count;
+
+      var text = document.createElementNS(SVG_NS, 'text');
+      text.setAttribute('class', 'sector-label');
+      text.setAttribute('x', cx.toFixed(1));
+      text.setAttribute('y', cy.toFixed(1));
+      text.textContent = info.label;
+      labelsGroup.appendChild(text);
+    });
+  }
 
   // ==========================================================================
   // ALINHAMENTO DAS ROTAS GALÁCTICAS E ARCOS DE WORMHOLE AO CENTRO DOS PLANETAS
@@ -49,6 +223,8 @@
     var scaleY = vbHeight / svgRect.height;
 
     var centers = {};
+    var sectorSites = [];
+
     document.querySelectorAll('.planets .planet-node').forEach(function (node) {
       var nameEl = node.querySelector('.planet-name');
       var orbEl = node.querySelector('.planet-orb-wrapper') || node.querySelector('.planet-img') || node;
@@ -57,13 +233,20 @@
       var orbRect = orbEl.getBoundingClientRect();
       if (!orbRect.width || !orbRect.height) return;
 
-      centers[nameEl.textContent.trim().toUpperCase()] = {
-        x: ((orbRect.left + orbRect.width / 2) - svgRect.left) * scaleX,
-        y: ((orbRect.top + orbRect.height / 2) - svgRect.top) * scaleY
-      };
+      var cx = ((orbRect.left + orbRect.width / 2) - svgRect.left) * scaleX;
+      var cy = ((orbRect.top + orbRect.height / 2) - svgRect.top) * scaleY;
+
+      centers[nameEl.textContent.trim().toUpperCase()] = { x: cx, y: cy };
+      sectorSites.push({
+        x: cx,
+        y: cy,
+        sector: (node.dataset.sector || '').trim()
+      });
     });
 
     if (Object.keys(centers).length === 0) return;
+
+    renderSectorDivisions(svg, sectorSites, vbWidth, vbHeight);
 
     svg.querySelectorAll('line[data-planet-a][data-planet-b]').forEach(function (line) {
       var a = centers[line.dataset.planetA];
