@@ -486,8 +486,8 @@ end
 # ------------------------------------------------------------------------------
 [
   {
-    name: 'Probe Droid', acronym: 'PRB', type: 'LightTransport', terrain: 'Space', factions: all,
-    credits: 50, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 100,
+    name: 'Probe Droid', acronym: 'PRB', type: 'Recon', terrain: 'Space', factions: all,
+    credits: 100, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 100,
     laser_attack: 0, ion_attack: 0, ordnance_attack: 0,
     speed: 110, acceleration: 18, maneuverability: 80, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
