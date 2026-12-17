@@ -39,6 +39,8 @@ module ApplicationHelper
       styles << 'font-weight: 700; font-size: 11px; letter-spacing: 0.3px;'
     when 'Warrior'
       styles << "font-weight: 700; font-style: italic; font-size: 11px; letter-spacing: 0.4px; text-shadow: 0 0 6px #{squad_color};"
+    when 'Recon'
+      styles << 'font-weight: 500; font-size: 10.5px; font-style: italic; opacity: 0.92; border-bottom: 1px dashed rgba(56, 189, 248, 0.75);'
     when 'Artillery', 'GroundArmy'
       styles << "font-weight: 600; font-size: 10.5px; border-bottom: 1px dotted #{squad_color}; background: rgba(146, 64, 14, 0.25); padding: 1px 0; border-radius: 2px 2px 0 0;"
     when 'Infantry', 'Trooper'
@@ -71,6 +73,8 @@ module ApplicationHelper
       styles << 'font-weight: 700; font-size: 11px; letter-spacing: 0.3px;'
     when 'Warrior'
       styles << "font-weight: 700; font-style: italic; font-size: 11px; letter-spacing: 0.4px; text-shadow: 0 0 6px #{squad_color};"
+    when 'Recon'
+      styles << 'font-weight: 500; font-size: 10.5px; font-style: italic; opacity: 0.92; border-bottom: 1px dashed rgba(56, 189, 248, 0.75);'
     when 'Artillery', 'GroundArmy'
       styles << "font-weight: 600; font-size: 10.5px; border-bottom: 1px dotted #{squad_color}; background: rgba(146, 64, 14, 0.25); padding: 1px 0; border-radius: 2px 2px 0 0;"
     when 'Infantry', 'Trooper'
@@ -249,6 +253,8 @@ module ApplicationHelper
                   '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3" fill="currentColor"/>'
                 when 'Warrior'
                   '<polygon points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6" fill="currentColor"/>'
+                when 'Recon'
+                  '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>'
                 else
                   nil
                 end
@@ -399,7 +405,7 @@ module ApplicationHelper
 
     items << xwsg_stat_cell('Carga', used_cap ? "#{used_cap}/#{capacity}t" : "#{capacity}t") if capacity.to_i > 0
     items << xwsg_stat_cell('Hyperdrive', "Classe #{hyperdrive}") if hyperdrive > 0
-    items << xwsg_stat_cell('Peso', "#{weight}t") if weight > 0 && %w[Fighter Interceptor Bomber Warrior Infantry Artillery Trooper GroundArmy].include?(u_type)
+    items << xwsg_stat_cell('Peso', "#{weight}t") if weight > 0 && %w[Fighter Interceptor Bomber Recon Warrior Infantry Artillery Trooper GroundArmy].include?(u_type)
 
     items
   end
@@ -431,6 +437,8 @@ module ApplicationHelper
       'Abordagem / Captura de Fábricas'
     when 'Facility'
       'Produção / Treinamento de Unidades'
+    when 'Recon'
+      'Reconhecimento / Vigilância de Setor'
     end
   end
 
@@ -490,6 +498,7 @@ module ApplicationHelper
       'Interceptor'    => 'INTERCEPTADOR',
       'Fighter'        => 'CAÇA',
       'Bomber'         => 'BOMBARDEIRO',
+      'Recon'          => 'RECONHECIMENTO',
       'Infantry'       => 'INFANTARIA',
       'Cavalry'        => 'CAVALARIA',
       'Artillery'      => 'ARTILHARIA',
