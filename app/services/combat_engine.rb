@@ -4,7 +4,6 @@
 # MOTOR DE COMBATE TÁTICO EM MEMÓRIA — XWSG
 # ==============================================================================
 class CombatEngine
-  HEAVY_TYPES        = %w[CapitalShip Facility Artillery].freeze
   SPACE_TYPES        = %w[Facility CapitalShip LightTransport Interceptor Fighter Bomber].freeze
   MOBILE_SPACE_TYPES = %w[CapitalShip LightTransport Interceptor Fighter Bomber].freeze
   GROUND_TYPES       = %w[Warrior Infantry Artillery].freeze
@@ -13,19 +12,22 @@ class CombatEngine
   ANTI_CAPITAL_TYPES = %w[Bomber CapitalShip Facility].freeze
   CAPTURABLE_TYPES   = %w[Facility CapitalShip].freeze
 
-  MAX_HEAVY_WAVE   = 5
-  MAX_LIGHT_WAVE   = 15
-  REINFORCE_RATIO  = 0.70
-  MAX_VOLLEYS      = 500
+  MAX_VOLLEYS        = 500
 
   LASER_BASE_MULT    = 5.0
   ION_BASE_MULT      = 6.5
   ORDNANCE_BASE_MULT = 12.0
 
+  ORDNANCE_CLEAVE_RATIO       = 0.25
+  ORDNANCE_CLEAVE_MAX_TARGETS = 2
+  SIEGE_CLEAVE_RATIO          = 0.30
+  SIEGE_CLEAVE_MAX_TARGETS    = 2
+
   VALID_ION_MODES        = %w[destroy disable].freeze
   VALID_POST_SPACE       = %w[none block capture].freeze
   VALID_WARRIOR_FOCUS    = %w[all embarked ground].freeze
   VALID_RETREAT_POLICIES = %w[standard immediate on_loss_threshold fight_to_death].freeze
+  VALID_FIRE_MODES       = %w[spread focus].freeze
 
   TARGET_FOCAL_GROUPS = {
     'Interceptor' => [
@@ -76,7 +78,7 @@ class CombatEngine
     :laser_attack, :ion_attack, :ordnance_attack, :has_countermeasure,
     :ordnance_charges, :maneuverability, :speed, :acceleration,
     :armor_class, :morale, :siege_power, :force_power, :command_bonus, :rank,
-    :faction_name, :state, :captor_id, :volleys_under_fire, :in_active_wave,
+    :faction_name, :state, :captor_id, :volleys_under_fire, :used_special_action,
     keyword_init: true
   ) do
     def alive?
@@ -93,14 +95,6 @@ class CombatEngine
 
     def mobile_space_ship?
       MOBILE_SPACE_TYPES.include?(type)
-    end
-
-    def heavy?
-      HEAVY_TYPES.include?(type)
-    end
-
-    def wave_cap
-      heavy? ? MAX_HEAVY_WAVE : MAX_LIGHT_WAVE
     end
 
     def hp_total
@@ -143,10 +137,6 @@ class CombatEngine
     directives = sanitize_directives(raw_directives, planet_results)
 
     combatants = expand_combatants(planet_results)
-
-    unless manual_flags[:ground]
-      resolve_stage_0_warriors!(combatants, directives, distance_km)
-    end
 
     unless manual_flags[:space]
       resolve_stage_1_space!(combatants, directives, distance_km, ground_locked: manual_flags[:ground])
@@ -240,7 +230,7 @@ class CombatEngine
           state: :alive,
           captor_id: nil,
           volleys_under_fire: 0,
-          in_active_wave: false
+          used_special_action: false
         )
       end
     end
@@ -288,6 +278,7 @@ class CombatEngine
       warrior_focus = VALID_WARRIOR_FOCUS.include?(entry['warrior_focus'].to_s) ? entry['warrior_focus'].to_s : 'all'
       retreat_policy = VALID_RETREAT_POLICIES.include?(entry['retreat_policy'].to_s) ? entry['retreat_policy'].to_s : 'standard'
       retreat_loss_pct = entry['retreat_loss_pct'].present? ? entry['retreat_loss_pct'].to_i.clamp(10, 95) : 50
+      fire_mode = VALID_FIRE_MODES.include?(entry['fire_mode'].to_s) ? entry['fire_mode'].to_s : 'spread'
 
       sanitized[sq_id] = {
         squad_id: sq_id,
@@ -300,7 +291,8 @@ class CombatEngine
         retreat_policy: retreat_policy,
         retreat_loss_pct: retreat_loss_pct,
         protect_result_ids: protect_ids,
-        hold_ordnance_for_types: hold_types
+        hold_ordnance_for_types: hold_types,
+        fire_mode: fire_mode
       }
     end
 
@@ -319,102 +311,37 @@ class CombatEngine
       retreat_policy: 'standard',
       retreat_loss_pct: 50,
       protect_result_ids: [],
-      hold_ordnance_for_types: []
+      hold_ordnance_for_types: [],
+      fire_mode: 'spread'
     }
   end
 
   # ----------------------------------------------------------------------------
-  # ESTÁGIO 0 — INFILTRAÇÃO E WARRIORS
-  # ----------------------------------------------------------------------------
-
-  def resolve_stage_0_warriors!(combatants, directives, distance_km)
-    warriors = combatants.select { |c| c.type == 'Warrior' && c.active_combatant? }
-    return if warriors.empty?
-
-    wave_tracker = {}
-    MAX_VOLLEYS.times do |volley_idx|
-      volley_num = volley_idx + 1
-      active_warriors = combatants.select { |c| c.type == 'Warrior' && c.active_combatant? }
-      break if active_warriors.empty?
-
-      refresh_waves!(active_warriors, directives, wave_tracker)
-      wave_shooters = active_warriors.select(&:in_active_wave)
-      break if wave_shooters.empty?
-
-      any_valid_target = wave_shooters.any? do |w|
-        stage_0_targets_for(w, combatants, directives[w.squad_id]).any?
-      end
-      break unless any_valid_target
-
-      process_retreats!(wave_shooters, combatants, directives, volley_num, interdictor_present: false)
-      wave_shooters = active_warriors.select { |c| c.active_combatant? && c.in_active_wave }
-      break if wave_shooters.empty?
-
-      execute_simultaneous_volley!(
-        shooters: wave_shooters,
-        all_combatants: combatants,
-        directives: directives,
-        volley_num: volley_num,
-        distance_km: distance_km,
-        stage: :stage_0
-      )
-    end
-  end
-
-  def stage_0_targets_for(warrior, combatants, directive)
-    focus = directive[:warrior_focus]
-    combatants.select do |t|
-      next false unless t.alive? && t.squad_id != warrior.squad_id
-      next false unless t.terrain == 'Ground'
-
-      if t.type == 'Warrior'
-        true
-      elsif focus == 'embarked'
-        !t.carrier_result_id.nil?
-      elsif focus == 'ground'
-        t.carrier_result_id.nil?
-      else
-        !t.carrier_result_id.nil?
-      end
-    end
-  end
-
-  # ----------------------------------------------------------------------------
-  # ESTÁGIO 1 — ESPAÇO, BLOQUEIO DE FACILITY E CAPTURA COM INVASÃO
+  # ESTÁGIO 1 — ESPAÇO (100% DAS UNIDADES ATIVAS, SEM ONDAS)
   # ----------------------------------------------------------------------------
 
   def resolve_stage_1_space!(combatants, directives, distance_km, ground_locked:)
-    wave_tracker = {}
-
     MAX_VOLLEYS.times do |volley_idx|
       volley_num = volley_idx + 1
       space_units = combatants.select { |c| c.terrain == 'Space' && c.carrier_result_id.nil? && c.alive? }
       active_space = space_units.select(&:active_combatant?)
 
-      # Continua até restar apenas 1 Squad vivo no espaço (exceto se a ordem for bloquear a Facility)
       break if active_space.map(&:squad_id).uniq.size <= 1
-      break if facility_blockade_ready?(active_space, directives)
+      break if facility_blockade_ready?(active_space, combatants, directives)
 
-      refresh_waves!(active_space, directives, wave_tracker)
-      wave_shooters = active_space.select(&:in_active_wave)
-      break if wave_shooters.empty?
-
-      any_target = wave_shooters.any? do |s|
+      any_target = active_space.any? do |s|
         candidate_enemies_for(s, combatants, directives, :stage_1).any?
       end
       break unless any_target
 
       process_retreats_by_squad!(space_units, combatants, directives, volley_num, domain: :space)
 
-      active_space = combatants.select { |c| c.terrain == 'Space' && c.carrier_result_id.nil? && c.active_combatant? }
+      active_space = combatants.select { |c| c.terrain == 'Space' && c.carrier_result_id.nil? && c.alive? && c.active_combatant? }
       break if active_space.map(&:squad_id).uniq.size <= 1
-      break if facility_blockade_ready?(active_space, directives)
-
-      wave_shooters = active_space.select(&:in_active_wave)
-      break if wave_shooters.empty?
+      break if facility_blockade_ready?(active_space, combatants, directives)
 
       execute_simultaneous_volley!(
-        shooters: wave_shooters,
+        shooters: active_space,
         all_combatants: combatants,
         directives: directives,
         volley_num: volley_num,
@@ -426,42 +353,43 @@ class CombatEngine
     resolve_post_space_disembark_and_boarding!(combatants, directives, distance_km: distance_km, ground_locked: ground_locked)
   end
 
-  # Única exceção para encerrar o combate espacial com mais de 1 Squad vivo:
-  # o vencedor ordenou bloquear (`block`) e o inimigo possui apenas Facility(ies) restante(s).
-  def facility_blockade_ready?(active_space, directives)
+  def facility_blockade_ready?(active_space, combatants, directives)
     squads_with_active = active_space.map(&:squad_id).uniq
     return false unless squads_with_active.size == 2
 
     squads_with_active.any? do |winner_sq|
       dir = directives[winner_sq] || default_directive(winner_sq)
-      next false unless dir[:post_space_action] == 'block'
-
       my_mobile = active_space.select { |c| c.squad_id == winner_sq && c.mobile_space_ship? }
       next false if my_mobile.empty?
 
       enemy_active = active_space.reject { |c| c.squad_id == winner_sq }
       next false if enemy_active.empty?
 
-      specific_ids = dir[:capture_target_result_ids]
-      enemy_active.all? do |e|
-        e.type == 'Facility' && (specific_ids.empty? || specific_ids.include?(e.result_id))
+      enemy_only_facilities = enemy_active.all? { |e| e.type == 'Facility' }
+      next false unless enemy_only_facilities
+
+      my_capital_ships = my_mobile.select { |c| c.type == 'CapitalShip' }
+      auto_blockade = my_capital_ships.any? && !squad_has_capture_force?(winner_sq, combatants)
+      next true if auto_blockade
+
+      if dir[:post_space_action] == 'block'
+        specific_ids = dir[:capture_target_result_ids]
+        next enemy_active.all? { |e| specific_ids.empty? || specific_ids.include?(e.result_id) }
       end
+
+      false
     end
   end
 
+  # Warriors livres podem bloquear ou capturar APENAS 1 alvo espacial (CapitalShip ou Facility) por turno
   def resolve_warrior_infiltration_captures!(combatants, directives, distance_km)
     directives.each do |sq_id, dir|
-      next unless dir[:post_space_action] == 'capture'
+      next unless %w[capture block].include?(dir[:post_space_action])
 
-      infiltrators = combatants.select do |c|
-        c.squad_id == sq_id && c.type == 'Warrior' && c.active_combatant?
+      available_warriors = combatants.select do |c|
+        c.squad_id == sq_id && c.type == 'Warrior' && c.active_combatant? && !c.used_special_action
       end
-      next if infiltrators.empty?
-
-      enemy_warriors_alive = combatants.any? do |c|
-        c.squad_id != sq_id && c.type == 'Warrior' && c.active_combatant?
-      end
-      next if enemy_warriors_alive
+      next if available_warriors.empty?
 
       specific_ids = dir[:capture_target_result_ids]
       candidate_targets = combatants.select do |t|
@@ -472,24 +400,34 @@ class CombatEngine
       next if candidate_targets.empty?
 
       candidate_targets.each do |target|
-        alive_infiltrators = infiltrators.select(&:active_combatant?)
-        break if alive_infiltrators.empty?
+        warrior = available_warriors.find { |w| w.active_combatant? && !w.used_special_action }
+        break unless warrior
+
+        if dir[:post_space_action] == 'block'
+          target.blocked = true
+          warrior.used_special_action = true
+          next
+        end
 
         enemy_garrison = combatants.select { |c| c.carrier_result_id == target.result_id && c.alive? }
         invasion_won = if enemy_garrison.empty?
                          true
                        else
                          resolve_boarding_invasion!(
-                           attackers: alive_infiltrators,
+                           attackers: [warrior],
                            defenders: enemy_garrison,
                            directives: directives,
                            distance_km: distance_km
                          )
                        end
 
+        warrior.used_special_action = true
+
         if invasion_won
           target.state = :captured
           target.captor_id = sq_id
+          target.blocked = true
+        else
           target.blocked = true
         end
       end
@@ -503,8 +441,16 @@ class CombatEngine
       next if carrier_units.empty?
 
       if carrier_units.all? { |c| c.state == :blasted }
-        ejected_count = (passengers.size * 0.50).floor
-        passengers.each_with_index do |p, idx|
+        warriors, others = passengers.partition { |p| p.type == 'Warrior' }
+
+        # Warriors embarcados SEMPRE desembarcam se o transporte for destruído antes de sua atuação
+        unless ground_locked
+          warriors.each { |w| w.carrier_result_id = nil }
+        end
+
+        # Demais unidades embarcadas: escape pods de 50% arredondando para cima (.ceil)
+        ejected_count = (others.size * 0.50).ceil
+        others.each_with_index do |p, idx|
           if idx < ejected_count && !ground_locked
             p.carrier_result_id = nil
           else
@@ -534,16 +480,24 @@ class CombatEngine
       c.alive? && c.squad_id == winner_squad_id && winner_carrier_ids.include?(c.carrier_result_id)
     end
 
-    disembarked_winner_warriors = combatants.select do |c|
-      c.active_combatant? && c.squad_id == winner_squad_id && c.type == 'Warrior' && c.carrier_result_id.nil?
-    end
-
     remaining_enemy_structures = combatants.select do |c|
       c.terrain == 'Space' && c.carrier_result_id.nil? && c.alive? &&
         c.squad_id != winner_squad_id && c.capturable_or_blockable?
     end
 
-    if %w[block capture].include?(action) && remaining_enemy_structures.any?
+    enemy_alive_space = combatants.select do |c|
+      c.terrain == 'Space' && c.carrier_result_id.nil? && c.alive? && c.squad_id != winner_squad_id
+    end
+    enemy_only_facilities = enemy_alive_space.any? && enemy_alive_space.all? { |e| e.type == 'Facility' }
+    auto_facility_blockade = enemy_only_facilities &&
+                             alive_capital_ships.any? &&
+                             !squad_has_capture_force?(winner_squad_id, combatants)
+
+    if auto_facility_blockade
+      remaining_enemy_structures.select { |t| t.type == 'Facility' }.each do |target|
+        target.blocked = true
+      end
+    elsif %w[block capture].include?(action) && remaining_enemy_structures.any?
       remaining_enemy_structures.each do |target|
         next if specific_ids.any? && !specific_ids.include?(target.result_id)
 
@@ -551,7 +505,7 @@ class CombatEngine
           attempt_boarding_capture!(
             target: target,
             winner_squad_id: winner_squad_id,
-            embarked_winner_troops: embarked_winner_troops + disembarked_winner_warriors,
+            embarked_winner_troops: embarked_winner_troops,
             alive_capital_ships: alive_capital_ships,
             combatants: combatants,
             directives: directives,
@@ -571,7 +525,9 @@ class CombatEngine
   def attempt_boarding_capture!(target:, winner_squad_id:, embarked_winner_troops:, alive_capital_ships:, combatants:, directives:, distance_km:)
     return unless target.capturable_or_blockable?
 
-    boarding_pool = embarked_winner_troops.select { |c| c.active_combatant? && GROUND_TYPES.include?(c.type) }
+    boarding_pool = embarked_winner_troops.select do |c|
+      c.active_combatant? && GROUND_TYPES.include?(c.type) && !(c.type == 'Warrior' && c.used_special_action)
+    end
     enemy_garrison = combatants.select { |c| c.carrier_result_id == target.result_id && c.alive? }
 
     if boarding_pool.empty?
@@ -590,6 +546,8 @@ class CombatEngine
                      )
                    end
 
+    boarding_pool.select { |c| c.type == 'Warrior' }.each { |w| w.used_special_action = true }
+
     if invasion_won
       target.state = :captured
       target.captor_id = winner_squad_id
@@ -599,11 +557,8 @@ class CombatEngine
     end
   end
 
+  # Combate interno de abordagem dentro de CapitalShip ou Facility (100% unidade x unidade)
   def resolve_boarding_invasion!(attackers:, defenders:, directives:, distance_km:)
-    all_boarding = attackers + defenders
-    all_boarding.each { |c| c.in_active_wave = false }
-    wave_tracker = {}
-
     MAX_VOLLEYS.times do |_volley_idx|
       active_atk = attackers.select(&:active_combatant?)
       active_def = defenders.select(&:active_combatant?)
@@ -612,47 +567,41 @@ class CombatEngine
       return false if active_atk.empty?
 
       active_both = active_atk + active_def
-      refresh_waves!(active_both, directives, wave_tracker)
-      wave_shooters = active_both.select(&:in_active_wave)
-      break if wave_shooters.empty?
-
-      cmd_bonus_by_squad = wave_shooters.group_by(&:squad_id).transform_values do |list|
+      cmd_bonus_by_squad = active_both.group_by(&:squad_id).transform_values do |list|
         list.map(&:command_bonus).max.to_i > 0 ? 1.05 : 1.0
       end
 
-      ordered_shooters = wave_shooters.sort_by { |s| [-(s.speed + s.acceleration), s.uid] }
-      volley_attacks = ordered_shooters.filter_map do |shooter|
-        enemies = active_both.select { |t| t.alive? && t.squad_id != shooter.squad_id }
-        next if enemies.empty?
+      ordered_shooters = order_shooters(active_both, directives)
+      shots_received = Hash.new(0)
 
-        {
-          shooter: shooter,
-          enemies: enemies,
-          cmd_mult: cmd_bonus_by_squad[shooter.squad_id] || 1.0
-        }
-      end
+      ordered_shooters.each do |shooter|
+        next unless shooter.active_combatant?
 
-      volley_attacks.each do |atk|
-        shooter = atk[:shooter]
         directive = directives[shooter.squad_id] || default_directive(shooter.squad_id)
-        alive_enemies = atk[:enemies].select(&:alive?)
+        alive_enemies = active_both.select { |t| t.alive? && t.squad_id != shooter.squad_id }
         next if alive_enemies.empty?
 
-        ordered_targets = sort_targets_for_shooter(
+        target = pick_single_target(
           shooter: shooter,
           enemies: alive_enemies,
           directive: directive,
           use_ordnance: false,
-          directives: directives
+          directives: directives,
+          shots_received: shots_received
         )
+        next unless target
 
-        apply_shooter_damage_to_targets!(
+        shots_received[target.uid] += 1
+        splash_candidates = alive_enemies.reject { |e| e.uid == target.uid }
+        apply_shooter_damage_to_target!(
           shooter: shooter,
-          targets: ordered_targets,
+          target: target,
           use_ordnance: false,
-          cmd_mult: atk[:cmd_mult],
+          cmd_mult: cmd_bonus_by_squad[shooter.squad_id] || 1.0,
           directive: directive,
-          distance_km: [distance_km, 3].min
+          distance_km: [distance_km, 3].min,
+          splash_candidates: splash_candidates,
+          ion_only_disable: false
         )
       end
     end
@@ -661,12 +610,10 @@ class CombatEngine
   end
 
   # ----------------------------------------------------------------------------
-  # ESTÁGIO 2 — SOLO (GROUND)
+  # ESTÁGIO 2 — SOLO (GROUND: WARRIOR + INFANTRY + ARTILLERY DESEMBARCADOS)
   # ----------------------------------------------------------------------------
 
   def resolve_stage_2_ground!(combatants, directives, distance_km)
-    wave_tracker = {}
-
     MAX_VOLLEYS.times do |volley_idx|
       volley_num = volley_idx + 1
       ground_units = combatants.select { |c| c.terrain == 'Ground' && c.carrier_result_id.nil? && c.alive? }
@@ -674,66 +621,19 @@ class CombatEngine
 
       break if active_ground.map(&:squad_id).uniq.size <= 1
 
-      refresh_waves!(active_ground, directives, wave_tracker)
-      wave_shooters = active_ground.select(&:in_active_wave)
-      break if wave_shooters.empty?
-
       process_retreats_by_squad!(ground_units, combatants, directives, volley_num, domain: :ground)
 
-      active_ground = combatants.select { |c| c.terrain == 'Ground' && c.carrier_result_id.nil? && c.active_combatant? }
+      active_ground = combatants.select { |c| c.terrain == 'Ground' && c.carrier_result_id.nil? && c.alive? && c.active_combatant? }
       break if active_ground.map(&:squad_id).uniq.size <= 1
 
-      wave_shooters = active_ground.select(&:in_active_wave)
-      break if wave_shooters.empty?
-
       execute_simultaneous_volley!(
-        shooters: wave_shooters,
+        shooters: active_ground,
         all_combatants: combatants,
         directives: directives,
         volley_num: volley_num,
         distance_km: distance_km,
         stage: :stage_2
       )
-    end
-  end
-
-  # ----------------------------------------------------------------------------
-  # GESTÃO DE ONDAS POR (SQUAD, UNIT) E REFORÇOS (70% DE ATRITO)
-  # ----------------------------------------------------------------------------
-
-  def refresh_waves!(active_units, directives, wave_tracker)
-    active_units.group_by { |c| [c.squad_id, c.unit_id] }.each do |key, pool|
-      sq_id = key[0]
-      cap = pool.first.wave_cap
-      tracker = wave_tracker[key] ||= { initial_wave_size: 0 }
-
-      current_in_wave = pool.select(&:in_active_wave)
-      if current_in_wave.empty?
-        ordered = order_pool_for_entry(pool, directives[sq_id])
-        selected = ordered.first(cap)
-        selected.each { |c| c.in_active_wave = true }
-        tracker[:initial_wave_size] = selected.size
-      else
-        losses = tracker[:initial_wave_size] - current_in_wave.size
-        threshold = (tracker[:initial_wave_size] * REINFORCE_RATIO).ceil
-        if losses >= [threshold, 1].max && current_in_wave.size < cap
-          reserves = order_pool_for_entry(pool.reject(&:in_active_wave), directives[sq_id])
-          needed = cap - current_in_wave.size
-          reinforcements = reserves.first(needed)
-          reinforcements.each { |c| c.in_active_wave = true }
-          tracker[:initial_wave_size] = current_in_wave.size + reinforcements.size
-        end
-      end
-    end
-  end
-
-  def order_pool_for_entry(pool, directive)
-    prio_ids = directive ? directive[:entry_priority_result_ids] : []
-    pool.sort_by do |c|
-      idx = prio_ids.index(c.result_id)
-      prio_rank = idx.nil? ? 999 : idx
-      armed_rank = c.ordnance_attack > 0 ? 0 : 1
-      [prio_rank, armed_rank, c.result_id, c.uid]
     end
   end
 
@@ -759,7 +659,8 @@ class CombatEngine
       policy = directive[:retreat_policy]
       next if policy == 'fight_to_death'
 
-      all_squad_domain = all_combatants.select { |c| c.squad_id == sq_id && c.terrain == (domain == :space ? 'Space' : 'Ground') }
+      target_terrain = domain == :space ? 'Space' : 'Ground'
+      all_squad_domain = all_combatants.select { |c| c.squad_id == sq_id && c.terrain == target_terrain && c.carrier_result_id.nil? }
       initial_count = all_squad_domain.size
       lost_count = all_squad_domain.count { |c| %i[blasted captured].include?(c.state) || c.blocked }
       loss_ratio = initial_count > 0 ? (lost_count.to_f / initial_count) : 0.0
@@ -781,30 +682,13 @@ class CombatEngine
 
       active_squad_units.select(&:can_flee).each do |unit|
         required_volleys = policy == 'immediate' ? 0 : (unit.speed >= 80 ? 2 : 3)
-        if unit.volleys_under_fire >= required_volleys
-          unit.state = :fled
-          unit.in_active_wave = false
-        end
+        unit.state = :fled if unit.volleys_under_fire >= required_volleys
       end
     end
   end
 
-  def process_retreats!(wave_shooters, _all_combatants, directives, _volley_num, interdictor_present:)
-    return if interdictor_present
-
-    wave_shooters.each do |unit|
-      next unless unit.can_flee && unit.active_combatant?
-
-      directive = directives[unit.squad_id] || default_directive(unit.squad_id)
-      next unless directive[:retreat_policy] == 'immediate'
-
-      unit.state = :fled
-      unit.in_active_wave = false
-    end
-  end
-
   # ----------------------------------------------------------------------------
-  # EXECUÇÃO DE VOLEIO SIMULTÂNEO E GRUPOS FOCAIS DE ALVO
+  # EXECUÇÃO DE VOLEIO INDIVIDUALIZADO (UNIDADE x UNIDADE, SPREAD OU FOCUS)
   # ----------------------------------------------------------------------------
 
   def execute_simultaneous_volley!(shooters:, all_combatants:, directives:, volley_num:, distance_km:, stage:)
@@ -812,8 +696,9 @@ class CombatEngine
       list.map(&:command_bonus).max.to_i > 0 ? 1.05 : 1.0
     end
 
-    ordered_shooters = shooters.sort_by { |s| [-(s.speed + s.acceleration), s.uid] }
+    ordered_shooters = order_shooters(shooters, directives)
     volley_attacks = []
+    shots_received = Hash.new(0)
 
     ordered_shooters.each do |shooter|
       enemies = candidate_enemies_for(shooter, all_combatants, directives, stage)
@@ -826,68 +711,130 @@ class CombatEngine
       use_ordnance = false
       if shooter.ordnance_charges > 0 && shooter.ordnance_attack > 0
         hold_types = directive[:hold_ordnance_for_types]
-        if hold_types.empty?
-          use_ordnance = (volley_num == 1)
-        else
-          use_ordnance = squad_enemies.any? { |e| hold_types.include?(e.type) }
-        end
+        use_ordnance = hold_types.empty? ? (volley_num == 1) : squad_enemies.any? { |e| hold_types.include?(e.type) }
       end
+
+      target = pick_single_target(
+        shooter: shooter,
+        enemies: squad_enemies,
+        directive: directive,
+        use_ordnance: use_ordnance,
+        directives: directives,
+        shots_received: shots_received
+      )
+      next unless target
+
+      ion_only = (stage == :stage_1) &&
+                 capture_disable_mode_for?(shooter.squad_id, all_combatants, directives) &&
+                 capture_target?(target, directive)
+
+      use_ordnance = false if ion_only
+
+      shots_received[target.uid] += 1
+      shooter.ordnance_charges -= 1 if use_ordnance
 
       volley_attacks << {
         shooter: shooter,
-        enemy_squad_id: primary_enemy_squad,
+        target: target,
+        splash_candidates: squad_enemies.reject { |e| e.uid == target.uid },
         use_ordnance: use_ordnance,
-        cmd_mult: cmd_bonus_by_squad[shooter.squad_id] || 1.0
+        cmd_mult: cmd_bonus_by_squad[shooter.squad_id] || 1.0,
+        ion_only_disable: ion_only
       }
-
-      shooter.ordnance_charges -= 1 if use_ordnance
     end
 
     volley_attacks.each do |atk|
       shooter = atk[:shooter]
+      target  = atk[:target]
+      next unless target.alive?
+
       directive = directives[shooter.squad_id] || default_directive(shooter.squad_id)
-      enemies = candidate_enemies_for(shooter, all_combatants, directives, stage)
-                .select { |e| e.squad_id == atk[:enemy_squad_id] }
-      next if enemies.empty?
-
-      ordered_targets = sort_targets_for_shooter(
+      apply_shooter_damage_to_target!(
         shooter: shooter,
-        enemies: enemies,
-        directive: directive,
-        use_ordnance: atk[:use_ordnance],
-        directives: directives
-      )
-
-      apply_shooter_damage_to_targets!(
-        shooter: shooter,
-        targets: ordered_targets,
+        target: target,
         use_ordnance: atk[:use_ordnance],
         cmd_mult: atk[:cmd_mult],
         directive: directive,
-        distance_km: distance_km
+        distance_km: distance_km,
+        splash_candidates: atk[:splash_candidates],
+        ion_only_disable: atk[:ion_only_disable]
       )
+    end
+  end
+
+  def order_shooters(shooters, directives)
+    shooters.sort_by do |s|
+      dir = directives[s.squad_id] || default_directive(s.squad_id)
+      prio_ids = dir[:entry_priority_result_ids]
+      idx = prio_ids.index(s.result_id)
+      prio_rank = idx.nil? ? 999 : idx
+      [prio_rank, -(s.speed + s.acceleration), s.uid]
+    end
+  end
+
+  # Ordem de captura com tropas embarcadas ou Warrior presente:
+  # o alvo deve ser desabilitado apenas com íons e ignorado pelas demais unidades.
+  def squad_has_capture_force?(squad_id, all_combatants)
+    has_warrior = all_combatants.any? do |c|
+      c.squad_id == squad_id && c.type == 'Warrior' && c.active_combatant? && !c.used_special_action
+    end
+    return true if has_warrior
+
+    active_carrier_ids = all_combatants.select do |c|
+      c.squad_id == squad_id && c.terrain == 'Space' && c.carrier_result_id.nil? &&
+        c.active_combatant? && %w[CapitalShip LightTransport].include?(c.type)
+    end.map(&:result_id).uniq
+
+    all_combatants.any? do |c|
+      c.squad_id == squad_id && c.alive? && GROUND_TYPES.include?(c.type) &&
+        active_carrier_ids.include?(c.carrier_result_id)
+    end
+  end
+
+  def capture_disable_mode_for?(squad_id, all_combatants, directives)
+    dir = directives[squad_id] || default_directive(squad_id)
+    dir[:post_space_action] == 'capture' && squad_has_capture_force?(squad_id, all_combatants)
+  end
+
+  def capture_target?(target, directive)
+    return false unless target.capturable_or_blockable?
+
+    specific_ids = directive[:capture_target_result_ids]
+    specific_ids.empty? || specific_ids.include?(target.result_id)
+  end
+
+  def squad_has_active_ion_units?(squad_id, all_combatants)
+    all_combatants.any? do |c|
+      c.squad_id == squad_id && c.terrain == 'Space' && c.carrier_result_id.nil? &&
+        c.active_combatant? && c.ion_attack > 0
     end
   end
 
   def candidate_enemies_for(shooter, all_combatants, directives, stage)
     case stage
-    when :stage_0
-      stage_0_targets_for(shooter, all_combatants, directives[shooter.squad_id] || default_directive(shooter.squad_id))
     when :stage_1
       directive = directives[shooter.squad_id] || default_directive(shooter.squad_id)
       action = directive[:post_space_action]
-      specific_ids = directive[:capture_target_result_ids]
+      disable_for_capture = capture_disable_mode_for?(shooter.squad_id, all_combatants, directives)
+      has_ion_allies = squad_has_active_ion_units?(shooter.squad_id, all_combatants)
 
       all_combatants.select do |t|
         next false unless t.terrain == 'Space' && t.carrier_result_id.nil? && t.alive? && t.squad_id != shooter.squad_id
         next false if action == 'block' && t.type == 'Facility' && t.blocked
 
-        if action == 'capture' && specific_ids.any? && specific_ids.include?(t.result_id)
+        if disable_for_capture && capture_target?(t, directive)
+          # Alvo já desabilitado: todas as unidades ignoram para abordagem/captura
+          next false if t.blocked
+
+          # Se há escolta inimiga fora dos alvos de captura, poupa o alvo até limpar a escolta
           other_active = all_combatants.any? do |o|
             o.terrain == 'Space' && o.carrier_result_id.nil? && o.active_combatant? &&
-              o.squad_id == t.squad_id && !specific_ids.include?(o.result_id)
+              o.squad_id == t.squad_id && !capture_target?(o, directive)
           end
           next false if other_active
+
+          # Somente unidades com ion_attack engajam o alvo de captura; as demais ignoram
+          next false if has_ion_allies && shooter.ion_attack <= 0
         end
 
         true
@@ -907,35 +854,41 @@ class CombatEngine
     end.first
   end
 
-  def sort_targets_for_shooter(shooter:, enemies:, directive:, use_ordnance:, directives:)
+  def pick_single_target(shooter:, enemies:, directive:, use_ordnance:, directives:, shots_received:)
+    return nil if enemies.empty?
+
+    ordered = sort_targets_for_shooter(
+      shooter: shooter,
+      enemies: enemies,
+      directive: directive,
+      use_ordnance: use_ordnance,
+      directives: directives,
+      shots_received: shots_received
+    )
+    ordered.first
+  end
+
+  def sort_targets_for_shooter(shooter:, enemies:, directive:, use_ordnance:, directives:, shots_received:)
     custom_order = directive[:target_priority_types]
     focal_groups = build_focal_groups_for(shooter: shooter, custom_order: custom_order, use_ordnance: use_ordnance)
+    fire_mode = directive[:fire_mode] || 'spread'
 
     enemy_sq = enemies.first.squad_id
     enemy_dir = directives[enemy_sq] || default_directive(enemy_sq)
     protected_ids = enemy_dir[:protect_result_ids]
     has_active_escorts = protected_ids.any? && enemies.any? { |e| %w[Interceptor Fighter].include?(e.type) && e.active_combatant? }
 
-    chosen_type_by_band = {}
-    focal_groups.each_with_index do |band_types, band_idx|
-      present_types = band_types.select { |t| enemies.any? { |e| e.type == t } }
-      chosen_type_by_band[band_idx] = present_types.sample if present_types.size > 1
-    end
-
     enemies.sort_by do |t|
       band_idx = focal_groups.index { |band| band.include?(t.type) } || 99
-      within_band_rank = if chosen_type_by_band[band_idx]
-                           (t.type == chosen_type_by_band[band_idx]) ? 0 : 1
-                         else
-                           band_types = focal_groups[band_idx] || []
-                           band_types.index(t.type) || 99
-                         end
-
       escort_penalty = (has_active_escorts && protected_ids.include?(t.result_id)) ? 2 : 0
       active_rank = t.active_combatant? ? 0 : 1
-      damage_rank = t.hp_total
 
-      [band_idx + escort_penalty, within_band_rank, active_rank, damage_rank, t.result_id, t.uid]
+      if fire_mode == 'focus'
+        [band_idx + escort_penalty, active_rank, t.hp_total, t.result_id, t.uid]
+      else
+        # Modo spread (padrão): distribui os disparos unidade x unidade dentro da banda prioritária
+        [band_idx + escort_penalty, active_rank, shots_received[t.uid], t.hp_total, t.result_id, t.uid]
+      end
     end
   end
 
@@ -956,99 +909,124 @@ class CombatEngine
   end
 
   # ----------------------------------------------------------------------------
-  # CÁLCULO DE DANO, DISTÂNCIA, ÍONS (BLOQUEIO AO ZERAR SHIELD) E RESISTÊNCIA
+  # CÁLCULO DE DANO (1x1 PARA LASER/ÍON + CLEAVE DE 25% ORDNANCE E 30% SIEGE)
   # ----------------------------------------------------------------------------
 
-  def apply_shooter_damage_to_targets!(shooter:, targets:, use_ordnance:, cmd_mult:, directive:, distance_km:)
+  def apply_shooter_damage_to_target!(shooter:, target:, use_ordnance:, cmd_mult:, directive:, distance_km:, splash_candidates: [], ion_only_disable: false)
+    return unless target&.alive?
+
     vet_mult = 1.0 + ([shooter.level - 1, 0].max * 0.03).clamp(0.0, 0.30)
     dist_mods = distance_modifiers_for(shooter: shooter, distance_km: distance_km)
-    ion_mode = directive[:ion_mode]
+    ion_mode = ion_only_disable ? 'disable' : directive[:ion_mode]
 
-    raw_laser = shooter.laser_attack * LASER_BASE_MULT * rand(0.95..1.05) * vet_mult * cmd_mult * dist_mods[:laser]
+    raw_laser = ion_only_disable ? 0.0 : (shooter.laser_attack * LASER_BASE_MULT * rand(0.95..1.05) * vet_mult * cmd_mult * dist_mods[:laser])
     raw_ion   = shooter.ion_attack * ION_BASE_MULT * rand(0.95..1.05) * vet_mult * cmd_mult
-    raw_ord   = use_ordnance ? (shooter.ordnance_attack * ORDNANCE_BASE_MULT * rand(0.95..1.05) * vet_mult * cmd_mult * dist_mods[:ordnance]) : 0.0
+    raw_ord   = (!ion_only_disable && use_ordnance) ? (shooter.ordnance_attack * ORDNANCE_BASE_MULT * rand(0.95..1.05) * vet_mult * cmd_mult * dist_mods[:ordnance]) : 0.0
 
-    rem_laser = raw_laser
-    rem_ion   = raw_ion
-    rem_ord   = raw_ord
+    target.volleys_under_fire += 1
+    preserve_for_capture = should_preserve_target_hull?(target, directive)
 
-    targets.each do |target|
-      break if rem_laser <= 0.1 && rem_ion <= 0.1 && rem_ord <= 0.1
-      next unless target.alive?
+    evasion = compute_evasion(shooter: shooter, target: target, is_ordnance: false, distance_km: distance_km)
+    ord_evasion = compute_evasion(shooter: shooter, target: target, is_ordnance: true, distance_km: distance_km)
 
-      target.volleys_under_fire += 1
-      preserve_for_capture = should_preserve_target_hull?(target, directive)
+    if raw_ord > 0.1
+      eff_ord = [raw_ord * (1.0 - ord_evasion), 0.0].max
+      apply_hull_shield_damage!(target: target, damage: eff_ord, preserve_hull: preserve_for_capture)
 
-      evasion = compute_evasion(shooter: shooter, target: target, is_ordnance: false, distance_km: distance_km)
-      ord_evasion = compute_evasion(shooter: shooter, target: target, is_ordnance: true, distance_km: distance_km)
+      apply_ordnance_cleave!(
+        primary_target: target,
+        splash_damage: eff_ord * ORDNANCE_CLEAVE_RATIO,
+        candidates: splash_candidates,
+        directive: directive
+      )
+    end
 
-      if rem_ord > 0.1
-        eff_ord = [rem_ord * (1.0 - ord_evasion), 0.0].max
-        apply_hull_shield_damage!(target: target, damage: eff_ord, preserve_hull: preserve_for_capture)
-        rem_ord = 0.0
-      end
+    if raw_ion > 0.1 && target.alive?
+      eff_ion = [raw_ion * (1.0 - evasion), 0.0].max
 
-      if rem_ion > 0.1 && target.alive?
-        eff_ion = [rem_ion * (1.0 - evasion), 0.0].max
-        rem_ion = 0.0
+      if target.shield > 0
+        absorbed = [target.shield.to_f, eff_ion].min
+        target.shield = [target.shield - absorbed.round, 0].max
+        leftover_ion = eff_ion - absorbed
 
-        if target.shield > 0
-          absorbed = [target.shield.to_f, eff_ion].min
-          target.shield = [target.shield - absorbed.round, 0].max
-          leftover_ion = eff_ion - absorbed
-
-          if target.shield <= 0
-            if ion_mode == 'disable' && target.capturable_or_blockable? && target.hull > 0
-              target.blocked = true
-              target.in_active_wave = false
-            elsif leftover_ion > 0
-              apply_hull_shield_damage!(target: target, damage: leftover_ion * 0.50, preserve_hull: preserve_for_capture)
-            end
+        if target.shield <= 0
+          if ion_mode == 'disable' && target.capturable_or_blockable? && target.hull > 0
+            target.blocked = true
+          elsif leftover_ion > 0 && !ion_only_disable
+            apply_hull_shield_damage!(target: target, damage: leftover_ion * 0.50, preserve_hull: preserve_for_capture)
           end
-        elsif ion_mode == 'disable' && target.capturable_or_blockable? && target.hull > 0
-          target.blocked = true
-          target.in_active_wave = false
-        else
-          apply_hull_shield_damage!(target: target, damage: eff_ion * 0.50, preserve_hull: preserve_for_capture)
         end
+      elsif ion_mode == 'disable' && target.capturable_or_blockable? && target.hull > 0
+        target.blocked = true
+      elsif !ion_only_disable
+        apply_hull_shield_damage!(target: target, damage: eff_ion * 0.50, preserve_hull: preserve_for_capture)
+      end
+    end
+
+    if raw_laser > 0.1 && target.alive?
+      return if ion_mode == 'disable' && target.blocked
+
+      laser_mult = 1.0
+
+      if ANTI_CAPITAL_TYPES.include?(target.type) && !ANTI_CAPITAL_TYPES.include?(shooter.type)
+        laser_mult *= 0.25
       end
 
-      if rem_laser > 0.1 && target.alive?
-        next if ion_mode == 'disable' && target.blocked
+      if shooter.type == 'Warrior' && target.type == 'Warrior' && shooter.force_power > target.force_power
+        force_diff = shooter.force_power - target.force_power
+        laser_mult += (force_diff * 0.0025).clamp(0.0, 0.25)
+      end
 
-        laser_mult = 1.0
+      siege_bonus = 0.0
+      if target.terrain == 'Ground' && shooter.siege_power > 0 && target.armor_class >= 2
+        siege_bonus = shooter.siege_power * 1.5
+      end
 
-        if ANTI_CAPITAL_TYPES.include?(target.type) && !ANTI_CAPITAL_TYPES.include?(shooter.type)
-          laser_mult *= 0.25
-        end
+      net_laser = [raw_laser * laser_mult * (1.0 - evasion) + siege_bonus, 0.0].max
+      apply_hull_shield_damage!(target: target, damage: net_laser, preserve_hull: preserve_for_capture)
 
-        if shooter.type == 'Warrior' && target.type == 'Warrior' && shooter.force_power > target.force_power
-          force_diff = shooter.force_power - target.force_power
-          laser_mult += (force_diff * 0.0025).clamp(0.0, 0.25)
-        end
-
-        siege_bonus = 0.0
-        if target.terrain == 'Ground' && shooter.siege_power > 0 && target.armor_class >= 2
-          siege_bonus = shooter.siege_power * 1.5
-        end
-
-        net_laser = [rem_laser * laser_mult * (1.0 - evasion) + siege_bonus, 0.0].max
-        hp_before = effective_hp_with_armor(target)
-        apply_hull_shield_damage!(target: target, damage: net_laser, preserve_hull: preserve_for_capture)
-
-        if !target.alive? && net_laser > hp_before
-          excess_ratio = (net_laser - hp_before) / [net_laser, 1.0].max
-          rem_laser *= excess_ratio
-        else
-          rem_laser = 0.0
-        end
+      if siege_bonus > 0.0
+        apply_siege_cleave!(
+          splash_damage: siege_bonus * SIEGE_CLEAVE_RATIO,
+          candidates: splash_candidates,
+          directive: directive
+        )
       end
     end
   end
 
-  def effective_hp_with_armor(target)
-    armor_factor = 1.0 + ([target.armor_class, 0].max * 0.03)
-    target.shield.to_f + (target.hull.to_f * armor_factor)
+  def apply_ordnance_cleave!(primary_target:, splash_damage:, candidates:, directive:)
+    return if splash_damage <= 0.1 || candidates.blank?
+
+    alive_secondary = candidates.select { |c| c.alive? && c.uid != primary_target.uid }
+    return if alive_secondary.empty?
+
+    targets = alive_secondary.sort_by do |c|
+      same_type_rank = (c.type == primary_target.type) ? 0 : 1
+      [same_type_rank, c.hp_total, c.uid]
+    end.first(ORDNANCE_CLEAVE_MAX_TARGETS)
+
+    targets.each do |sec_target|
+      preserve = should_preserve_target_hull?(sec_target, directive)
+      apply_hull_shield_damage!(target: sec_target, damage: splash_damage, preserve_hull: preserve)
+    end
+  end
+
+  def apply_siege_cleave!(splash_damage:, candidates:, directive:)
+    return if splash_damage <= 0.1 || candidates.blank?
+
+    alive_ground_secondary = candidates.select { |c| c.alive? && c.terrain == 'Ground' }
+    return if alive_ground_secondary.empty?
+
+    targets = alive_ground_secondary.sort_by do |c|
+      type_rank = %w[Infantry Artillery].include?(c.type) ? 0 : 1
+      [type_rank, c.hp_total, c.uid]
+    end.first(SIEGE_CLEAVE_MAX_TARGETS)
+
+    targets.each do |sec_target|
+      preserve = should_preserve_target_hull?(sec_target, directive)
+      apply_hull_shield_damage!(target: sec_target, damage: splash_damage, preserve_hull: preserve)
+    end
   end
 
   def should_preserve_target_hull?(target, directive)
@@ -1113,7 +1091,6 @@ class CombatEngine
     if target.hull <= 0
       target.hull = 0
       target.shield = 0
-      target.in_active_wave = false
       target.state = :blasted
     end
   end
@@ -1213,7 +1190,7 @@ class CombatEngine
     t = unit&.terrain.to_s.strip
     return 'Space' if t.casecmp('Space').zero?
     return 'Ground' if t.casecmp('Ground').zero?
-    return 'Ground' if %w[Warrior Infantry Artillery].include?(unit&.type)
+    return 'Ground' if GROUND_TYPES.include?(unit&.type)
 
     'Space'
   end

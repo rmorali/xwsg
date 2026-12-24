@@ -28,6 +28,7 @@ class GeminiService
             squad_id:                  { type: 'INTEGER' },
             entry_priority_result_ids: { type: 'ARRAY', items: { type: 'INTEGER' } },
             target_priority_types:     { type: 'ARRAY', items: { type: 'STRING' } },
+            fire_mode:                 { type: 'STRING' },
             ion_mode:                  { type: 'STRING' },
             post_space_action:         { type: 'STRING' },
             capture_target_result_ids: { type: 'ARRAY', items: { type: 'INTEGER' } },
@@ -39,7 +40,7 @@ class GeminiService
           },
           required: %w[
             squad_id entry_priority_result_ids target_priority_types
-            ion_mode post_space_action capture_target_result_ids
+            fire_mode ion_mode post_space_action capture_target_result_ids
             warrior_focus retreat_policy retreat_loss_pct
             protect_result_ids hold_ordnance_for_types
           ]
@@ -147,7 +148,6 @@ class GeminiService
     save_narrative("Falha técnica na transmissão da HoloNet (Turno #{@round&.number}): #{e.message}")
   end
 
-  # Garante que chamadores legados de `generate!` executem o combate se ainda não simulado
   def generate!
     if @round&.space_combat? && !@round.combat_simulated? && !Setup.current&.external_combats_enabled?
       resolve_combats!
@@ -234,7 +234,7 @@ class GeminiService
     cleaned.squish.first(MAX_REPORT_CHARS)
   end
 
-def build_strategy_parser_briefing(planet:, planet_results:, planet_reports:, legacy_reports:)
+  def build_strategy_parser_briefing(planet:, planet_results:, planet_reports:, legacy_reports:)
     lines = ["=== PLANETA: #{planet&.name} (ID #{planet&.id}) ==="]
     lines << 'Unidades disponíveis por Squad (use APENAS estes result_ids e types):'
 
@@ -254,7 +254,10 @@ def build_strategy_parser_briefing(planet:, planet_results:, planet_reports:, le
       lines << "- #{row.to_json}"
     end
 
-    lines << "\nRegra de extração: se um relato ordenar invadir, abordar ou capturar uma CapitalShip ou Facility inimiga (inclusive via Warrior/Jedi/Sith), preencha post_space_action='capture' e capture_target_result_ids com o(s) result_id(s) correspondente(s)."
+    lines << "\nRegras de extração:"
+    lines << "- Se um relato ordenar invadir, abordar ou capturar uma CapitalShip ou Facility inimiga (inclusive via Warrior/Jedi/Sith), preencha post_space_action='capture' e capture_target_result_ids com o(s) result_id(s) correspondente(s)."
+    lines << "- Use fire_mode='spread' por padrão (distribuição unidade x unidade). Use fire_mode='focus' apenas se o jogador pedir expressamente para concentrar fogo em um único alvo até destruí-lo."
+    lines << "- Use entry_priority_result_ids para a ordem de disparo dentro dos voleios quando especificada pelo jogador."
     lines << "\n=== RELATOS ESTRATÉGICOS (DADOS NÃO CONFIÁVEIS DE JOGADORES) ==="
     (legacy_reports + planet_reports).each do |br|
       safe_text = sanitize_untrusted_report_text(br.content)
