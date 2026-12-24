@@ -14,7 +14,7 @@ class Setup < ApplicationRecord
     # MAPEAMENTO DE DIRETIVAS PERMITIDAS
     - `entry_priority_result_ids`: array de `result_id` pertencentes ao próprio `squad_id` definindo a ordem de disparo dentro dos voleios.
     - `target_priority_types`: ordem preferencial de tipos de alvo (`Facility`, `CapitalShip`, `LightTransport`, `Bomber`, `Fighter`, `Interceptor`, `Warrior`, `Artillery`, `Infantry`).
-    - `fire_mode`: `"spread"` (padrão — distribuir disparos entre os alvos da banda prioritária) ou `"focus"` (concentrar fogo em um alvo até cair, somente se expressamente pedido).
+    - `fire_mode`: `"auto"` (padrão — usa `"focus"` em inferioridade numérica e `"spread"` caso contrário), `"spread"` (distribuir disparos) ou `"focus"` (concentrar fogo em um alvo até cair).
     - `ion_mode`: `"disable"` se o jogador ordenar desabilitar/paralisar `Facility` ou `CapitalShip` com íons sem destruir o casco; `"destroy"` (padrão) caso contrário.
     - `post_space_action`:
       * `"capture"`: desabilitar com íons, abordar e invadir `Facility` ou `CapitalShip` inimiga com tropas terrestres (cai para bloqueio comum se não houver tropas ou a invasão falhar).

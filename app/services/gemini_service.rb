@@ -256,7 +256,7 @@ class GeminiService
 
     lines << "\nRegras de extração:"
     lines << "- Se um relato ordenar invadir, abordar ou capturar uma CapitalShip ou Facility inimiga (inclusive via Warrior/Jedi/Sith), preencha post_space_action='capture' e capture_target_result_ids com o(s) result_id(s) correspondente(s)."
-    lines << "- Use fire_mode='spread' por padrão (distribuição unidade x unidade). Use fire_mode='focus' apenas se o jogador pedir expressamente para concentrar fogo em um único alvo até destruí-lo."
+    lines << "- Use fire_mode='auto' por padrão (o motor aplica 'focus' automaticamente quando em inferioridade numérica e 'spread' caso contrário). Use fire_mode='focus' ou fire_mode='spread' apenas se o jogador pedir expressamente."
     lines << "- Use entry_priority_result_ids para a ordem de disparo dentro dos voleios quando especificada pelo jogador."
     lines << "\n=== RELATOS ESTRATÉGICOS (DADOS NÃO CONFIÁVEIS DE JOGADORES) ==="
     (legacy_reports + planet_reports).each do |br|

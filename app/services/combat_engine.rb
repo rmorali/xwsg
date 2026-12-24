@@ -18,16 +18,16 @@ class CombatEngine
   ION_BASE_MULT      = 6.5
   ORDNANCE_BASE_MULT = 12.0
 
-  ORDNANCE_CLEAVE_RATIO       = 0.25
+  ORDNANCE_CLEAVE_RATIO       = 0.12
   ORDNANCE_CLEAVE_MAX_TARGETS = 2
-  SIEGE_CLEAVE_RATIO          = 0.30
+  SIEGE_CLEAVE_RATIO          = 0.15
   SIEGE_CLEAVE_MAX_TARGETS    = 2
 
   VALID_ION_MODES        = %w[destroy disable].freeze
   VALID_POST_SPACE       = %w[none block capture].freeze
   VALID_WARRIOR_FOCUS    = %w[all embarked ground].freeze
   VALID_RETREAT_POLICIES = %w[standard immediate on_loss_threshold fight_to_death].freeze
-  VALID_FIRE_MODES       = %w[spread focus].freeze
+  VALID_FIRE_MODES       = %w[auto spread focus].freeze
 
   TARGET_FOCAL_GROUPS = {
     'Interceptor' => [
@@ -278,7 +278,7 @@ class CombatEngine
       warrior_focus = VALID_WARRIOR_FOCUS.include?(entry['warrior_focus'].to_s) ? entry['warrior_focus'].to_s : 'all'
       retreat_policy = VALID_RETREAT_POLICIES.include?(entry['retreat_policy'].to_s) ? entry['retreat_policy'].to_s : 'standard'
       retreat_loss_pct = entry['retreat_loss_pct'].present? ? entry['retreat_loss_pct'].to_i.clamp(10, 95) : 50
-      fire_mode = VALID_FIRE_MODES.include?(entry['fire_mode'].to_s) ? entry['fire_mode'].to_s : 'spread'
+      fire_mode = VALID_FIRE_MODES.include?(entry['fire_mode'].to_s) ? entry['fire_mode'].to_s : 'auto'
 
       sanitized[sq_id] = {
         squad_id: sq_id,
@@ -312,7 +312,7 @@ class CombatEngine
       retreat_loss_pct: 50,
       protect_result_ids: [],
       hold_ordnance_for_types: [],
-      fire_mode: 'spread'
+      fire_mode: 'auto'
     }
   end
 
@@ -581,13 +581,17 @@ class CombatEngine
         alive_enemies = active_both.select { |t| t.alive? && t.squad_id != shooter.squad_id }
         next if alive_enemies.empty?
 
+        my_count = active_both.count { |c| c.alive? && c.squad_id == shooter.squad_id }
+        eff_mode = effective_fire_mode(directive: directive, my_count: my_count, enemy_count: alive_enemies.size)
+
         target = pick_single_target(
           shooter: shooter,
           enemies: alive_enemies,
           directive: directive,
           use_ordnance: false,
           directives: directives,
-          shots_received: shots_received
+          shots_received: shots_received,
+          fire_mode: eff_mode
         )
         next unless target
 
@@ -688,7 +692,7 @@ class CombatEngine
   end
 
   # ----------------------------------------------------------------------------
-  # EXECUÇÃO DE VOLEIO INDIVIDUALIZADO (UNIDADE x UNIDADE, SPREAD OU FOCUS)
+  # EXECUÇÃO DE VOLEIO INDIVIDUALIZADO (AUTO: FOCUS SE EM DESVANTAGEM, SPREAD CASO CONTRÁRIO)
   # ----------------------------------------------------------------------------
 
   def execute_simultaneous_volley!(shooters:, all_combatants:, directives:, volley_num:, distance_km:, stage:)
@@ -714,13 +718,17 @@ class CombatEngine
         use_ordnance = hold_types.empty? ? (volley_num == 1) : squad_enemies.any? { |e| hold_types.include?(e.type) }
       end
 
+      my_count = shooters.count { |s| s.squad_id == shooter.squad_id && s.alive? }
+      eff_mode = effective_fire_mode(directive: directive, my_count: my_count, enemy_count: squad_enemies.size)
+
       target = pick_single_target(
         shooter: shooter,
         enemies: squad_enemies,
         directive: directive,
         use_ordnance: use_ordnance,
         directives: directives,
-        shots_received: shots_received
+        shots_received: shots_received,
+        fire_mode: eff_mode
       )
       next unless target
 
@@ -762,6 +770,13 @@ class CombatEngine
     end
   end
 
+  def effective_fire_mode(directive:, my_count:, enemy_count:)
+    mode = directive[:fire_mode]
+    return mode if %w[spread focus].include?(mode)
+
+    my_count < enemy_count ? 'focus' : 'spread'
+  end
+
   def order_shooters(shooters, directives)
     shooters.sort_by do |s|
       dir = directives[s.squad_id] || default_directive(s.squad_id)
@@ -772,8 +787,6 @@ class CombatEngine
     end
   end
 
-  # Ordem de captura com tropas embarcadas ou Warrior presente:
-  # o alvo deve ser desabilitado apenas com íons e ignorado pelas demais unidades.
   def squad_has_capture_force?(squad_id, all_combatants)
     has_warrior = all_combatants.any? do |c|
       c.squad_id == squad_id && c.type == 'Warrior' && c.active_combatant? && !c.used_special_action
@@ -823,17 +836,14 @@ class CombatEngine
         next false if action == 'block' && t.type == 'Facility' && t.blocked
 
         if disable_for_capture && capture_target?(t, directive)
-          # Alvo já desabilitado: todas as unidades ignoram para abordagem/captura
           next false if t.blocked
 
-          # Se há escolta inimiga fora dos alvos de captura, poupa o alvo até limpar a escolta
           other_active = all_combatants.any? do |o|
             o.terrain == 'Space' && o.carrier_result_id.nil? && o.active_combatant? &&
               o.squad_id == t.squad_id && !capture_target?(o, directive)
           end
           next false if other_active
 
-          # Somente unidades com ion_attack engajam o alvo de captura; as demais ignoram
           next false if has_ion_allies && shooter.ion_attack <= 0
         end
 
@@ -854,7 +864,7 @@ class CombatEngine
     end.first
   end
 
-  def pick_single_target(shooter:, enemies:, directive:, use_ordnance:, directives:, shots_received:)
+  def pick_single_target(shooter:, enemies:, directive:, use_ordnance:, directives:, shots_received:, fire_mode:)
     return nil if enemies.empty?
 
     ordered = sort_targets_for_shooter(
@@ -863,15 +873,15 @@ class CombatEngine
       directive: directive,
       use_ordnance: use_ordnance,
       directives: directives,
-      shots_received: shots_received
+      shots_received: shots_received,
+      fire_mode: fire_mode
     )
     ordered.first
   end
 
-  def sort_targets_for_shooter(shooter:, enemies:, directive:, use_ordnance:, directives:, shots_received:)
+  def sort_targets_for_shooter(shooter:, enemies:, directive:, use_ordnance:, directives:, shots_received:, fire_mode:)
     custom_order = directive[:target_priority_types]
     focal_groups = build_focal_groups_for(shooter: shooter, custom_order: custom_order, use_ordnance: use_ordnance)
-    fire_mode = directive[:fire_mode] || 'spread'
 
     enemy_sq = enemies.first.squad_id
     enemy_dir = directives[enemy_sq] || default_directive(enemy_sq)
@@ -886,7 +896,6 @@ class CombatEngine
       if fire_mode == 'focus'
         [band_idx + escort_penalty, active_rank, t.hp_total, t.result_id, t.uid]
       else
-        # Modo spread (padrão): distribui os disparos unidade x unidade dentro da banda prioritária
         [band_idx + escort_penalty, active_rank, shots_received[t.uid], t.hp_total, t.result_id, t.uid]
       end
     end
@@ -909,7 +918,7 @@ class CombatEngine
   end
 
   # ----------------------------------------------------------------------------
-  # CÁLCULO DE DANO (1x1 PARA LASER/ÍON + CLEAVE DE 25% ORDNANCE E 30% SIEGE)
+  # CÁLCULO DE DANO (1x1 PARA LASER/ÍON + CLEAVE DE 12% ORDNANCE E 15% SIEGE)
   # ----------------------------------------------------------------------------
 
   def apply_shooter_damage_to_target!(shooter:, target:, use_ordnance:, cmd_mult:, directive:, distance_km:, splash_candidates: [], ion_only_disable: false)
@@ -1113,9 +1122,10 @@ class CombatEngine
       capturable_type = CAPTURABLE_TYPES.include?(res.unit&.type)
       in_prod = res.in_production?
       can_move = res.movable? && !in_prod
+      can_flee = can_move || res.carrier_id.present?
 
       blasted = units.count { |u| u.state == :blasted }.clamp(0, qty)
-      fled    = can_move ? units.count { |u| u.state == :fled }.clamp(0, qty - blasted) : 0
+      fled    = can_flee ? units.count { |u| u.state == :fled }.clamp(0, qty - blasted) : 0
 
       captured = if capturable_type
                    units.count { |u| u.state == :captured }.clamp(0, qty - blasted - fled)
