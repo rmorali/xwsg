@@ -15,59 +15,61 @@ Squad.create!(name: 'BOT', color: 'yellow', faction: faction, ai: true, ai_level
 User.create!(email: 'setup@xwsg.com', password: '123456', squad: Squad.first)
 
 # ==============================================================================
-# 2. MAPA GALÁCTICO (DIMITRY GAMBIT - 32 PLANETAS)
+# 2. MAPA GALÁCTICO (DIMITRY MORALI GAMBIT - 36 PLANETAS / 9 POR SETOR)
 # ==============================================================================
-# Offset mantido: x + 49, y + 130
-# Escala aplicada: +40% (1.4x) ancorada em min_x=52, min_y=149
+# Offset aplicado sobre dimitry-morali-gambit-36-planetas.json: x + 49, y + 259
+# Escala aplicada: +15% (1.15x) ancorada em min_x=52, min_y=149
+# Faixa resultante: x (52..1686), y (149..1337)
 # Setores (string): 'Oeste' | 'Núcleo' | 'Leste' | 'Sul'
 
-bakura       = Planet.create!(name: 'Bakura', sector: 'Núcleo', x: 1019, y: 422, credits: 0)
-bespin       = Planet.create!(name: 'Bespin', sector: 'Oeste', x: 382, y: 225, credits: 0)
-bonadan      = Planet.create!(name: 'Bonadan', sector: 'Leste', x: 1395, y: 657, credits: 0)
-concord_dawn = Planet.create!(name: 'Concord Dawn', sector: 'Núcleo', x: 928, y: 254, credits: 0)
-corellia     = Planet.create!(name: 'Corellia', sector: 'Núcleo', x: 777, y: 510, credits: 0)
-coruscant    = Planet.create!(name: 'Coruscant', sector: 'Núcleo', x: 728, y: 314, credits: 0)
-dagobah      = Planet.create!(name: 'Dagobah', sector: 'Sul', x: 371, y: 1056, credits: 0)
-dantooine    = Planet.create!(name: 'Dantooine', sector: 'Núcleo', x: 674, y: 149, credits: 0)
-endor        = Planet.create!(name: 'Endor', sector: 'Oeste', x: 371, y: 446, credits: 0)
-felucia      = Planet.create!(name: 'Felucia', sector: 'Leste', x: 1182, y: 220, credits: 0)
-fondor       = Planet.create!(name: 'Fondor', sector: 'Sul', x: 760, y: 933, credits: 0)
-geonosis     = Planet.create!(name: 'Geonosis', sector: 'Sul', x: 986, y: 817, credits: 0)
-haruun_kal   = Planet.create!(name: 'Haruun Kal', sector: 'Núcleo', x: 563, y: 622, credits: 0)
-hoth         = Planet.create!(name: 'Hoth', sector: 'Oeste', x: 350, y: 757, credits: 0)
-ilum         = Planet.create!(name: 'Ilum', sector: 'Oeste', x: 142, y: 254, credits: 0)
-kamino       = Planet.create!(name: 'Kamino', sector: 'Leste', x: 1420, y: 944, credits: 0)
-kashyyyk     = Planet.create!(name: 'Kashyyyk', sector: 'Leste', x: 1378, y: 437, credits: 0)
-kessel       = Planet.create!(name: 'Kessel', sector: 'Leste', x: 1185, y: 436, credits: 0)
-kuat         = Planet.create!(name: 'Kuat', sector: 'Núcleo', x: 994, y: 619, credits: 0)
-mandalore    = Planet.create!(name: 'Mandalore', sector: 'Núcleo', x: 563, y: 428, credits: 0)
-mon_calamari = Planet.create!(name: 'Mon Calamari', sector: 'Leste', x: 1399, y: 234, credits: 0)
-mustafar     = Planet.create!(name: 'Mustafar', sector: 'Oeste', x: 114, y: 986, credits: 0)
-naboo        = Planet.create!(name: 'Naboo', sector: 'Sul', x: 763, y: 771, credits: 0)
-nal_hutta    = Planet.create!(name: 'Nal Hutta', sector: 'Leste', x: 1154, y: 696, credits: 0)
-ord_ibanna   = Planet.create!(name: 'Ord Ibanna', sector: 'Sul', x: 536, y: 806, credits: 0)
-polis_massa  = Planet.create!(name: 'Polis Massa', sector: 'Oeste', x: 55, y: 741, credits: 0)
-rattatak     = Planet.create!(name: 'Rattatak', sector: 'Oeste', x: 52, y: 475, credits: 0)
-ryloth       = Planet.create!(name: 'Ryloth', sector: 'Sul', x: 902, y: 1122, credits: 0)
-sullust      = Planet.create!(name: 'Sullust', sector: 'Leste', x: 1570, y: 738, credits: 0)
-tatooine     = Planet.create!(name: 'Tatooine', sector: 'Sul', x: 1185, y: 1045, credits: 0)
-utapau       = Planet.create!(name: 'Utapau', sector: 'Sul', x: 637, y: 1101, credits: 0)
-yavin_iv     = Planet.create!(name: 'Yavin IV', sector: 'Oeste', x: 200, y: 593, credits: 0)
+alderaan      = Planet.create!(name: 'Alderaan', sector: 'Oeste', x: 178, y: 1237, credits: 0)
+aleen         = Planet.create!(name: 'Aleen', sector: 'Leste', x: 1431, y: 880, credits: 0)
+bespin        = Planet.create!(name: 'Bespin', sector: 'Oeste', x: 451, y: 397, credits: 0)
+bonadan       = Planet.create!(name: 'Bonadan', sector: 'Leste', x: 1686, y: 693, credits: 0)
+concord_dawn  = Planet.create!(name: 'Concord Dawn', sector: 'Núcleo', x: 994, y: 425, credits: 0)
+corellia      = Planet.create!(name: 'Corellia', sector: 'Núcleo', x: 844, y: 581, credits: 0)
+coruscant     = Planet.create!(name: 'Coruscant', sector: 'Núcleo', x: 741, y: 319, credits: 0)
+dagobah       = Planet.create!(name: 'Dagobah', sector: 'Sul', x: 468, y: 1146, credits: 0)
+dantooine     = Planet.create!(name: 'Dantooine', sector: 'Núcleo', x: 574, y: 149, credits: 0)
+endor         = Planet.create!(name: 'Endor', sector: 'Núcleo', x: 497, y: 641, credits: 0)
+felucia       = Planet.create!(name: 'Felucia', sector: 'Leste', x: 1196, y: 373, credits: 0)
+fondor        = Planet.create!(name: 'Fondor', sector: 'Sul', x: 864, y: 1277, credits: 0)
+geonosis      = Planet.create!(name: 'Geonosis', sector: 'Sul', x: 1100, y: 944, credits: 0)
+haruun_kal    = Planet.create!(name: 'Haruun Kal', sector: 'Núcleo', x: 674, y: 748, credits: 0)
+hoth          = Planet.create!(name: 'Hoth', sector: 'Oeste', x: 437, y: 807, credits: 0)
+ilum          = Planet.create!(name: 'Ilum', sector: 'Oeste', x: 279, y: 256, credits: 0)
+kamino        = Planet.create!(name: 'Kamino', sector: 'Leste', x: 1568, y: 1066, credits: 0)
+kashyyyk      = Planet.create!(name: 'Kashyyyk', sector: 'Leste', x: 1446, y: 500, credits: 0)
+kessel        = Planet.create!(name: 'Kessel', sector: 'Núcleo', x: 1190, y: 580, credits: 0)
+kintan        = Planet.create!(name: 'Kintan', sector: 'Oeste', x: 76, y: 463, credits: 0)
+kothlis       = Planet.create!(name: 'Kothlis', sector: 'Sul', x: 657, y: 1337, credits: 0)
+kuat          = Planet.create!(name: 'Kuat', sector: 'Núcleo', x: 1012, y: 754, credits: 0)
+mandalore     = Planet.create!(name: 'Mandalore', sector: 'Núcleo', x: 653, y: 502, credits: 0)
+mon_calamari  = Planet.create!(name: 'Mon Calamari', sector: 'Leste', x: 1357, y: 216, credits: 0)
+mustafar      = Planet.create!(name: 'Mustafar', sector: 'Oeste', x: 273, y: 970, credits: 0)
+naboo         = Planet.create!(name: 'Naboo', sector: 'Sul', x: 818, y: 910, credits: 0)
+nal_hutta     = Planet.create!(name: 'Nal Hutta', sector: 'Leste', x: 1212, y: 771, credits: 0)
+ord_ibanna    = Planet.create!(name: 'Ord Ibanna', sector: 'Sul', x: 614, y: 938, credits: 0)
+polis_massa   = Planet.create!(name: 'Polis Massa', sector: 'Oeste', x: 137, y: 754, credits: 0)
+rattatak      = Planet.create!(name: 'Rattatak', sector: 'Oeste', x: 282, y: 580, credits: 0)
+ryloth        = Planet.create!(name: 'Ryloth', sector: 'Sul', x: 920, y: 1086, credits: 0)
+sullust       = Planet.create!(name: 'Sullust', sector: 'Leste', x: 1429, y: 711, credits: 0)
+tatooine      = Planet.create!(name: 'Tatooine', sector: 'Sul', x: 1257, y: 1176, credits: 0)
+terminus      = Planet.create!(name: 'Terminus', sector: 'Leste', x: 1632, y: 387, credits: 0)
+utapau        = Planet.create!(name: 'Utapau', sector: 'Sul', x: 675, y: 1125, credits: 0)
+yavin_iv      = Planet.create!(name: 'Yavin IV', sector: 'Oeste', x: 52, y: 995, credits: 0)
 
 Route.create!([
-  { vector_a: ilum, vector_b: rattatak, distance: 1 },
   { vector_a: ilum, vector_b: bespin, distance: 1 },
   { vector_a: rattatak, vector_b: endor, distance: 1 },
   { vector_a: rattatak, vector_b: polis_massa, distance: 1 },
   { vector_a: bespin, vector_b: endor, distance: 1 },
-  { vector_a: polis_massa, vector_b: mustafar, distance: 1 },
   { vector_a: polis_massa, vector_b: hoth, distance: 1 },
   { vector_a: endor, vector_b: hoth, distance: 1 },
   { vector_a: hoth, vector_b: dagobah, distance: 1 },
   { vector_a: mustafar, vector_b: dagobah, distance: 1 },
   { vector_a: coruscant, vector_b: mandalore, distance: 1 },
   { vector_a: coruscant, vector_b: concord_dawn, distance: 1 },
-  { vector_a: concord_dawn, vector_b: bakura, distance: 1 },
   { vector_a: concord_dawn, vector_b: corellia, distance: 1 },
   { vector_a: mandalore, vector_b: corellia, distance: 1 },
   { vector_a: mandalore, vector_b: haruun_kal, distance: 1 },
@@ -75,7 +77,6 @@ Route.create!([
   { vector_a: haruun_kal, vector_b: naboo, distance: 1 },
   { vector_a: felucia, vector_b: mon_calamari, distance: 1 },
   { vector_a: felucia, vector_b: kessel, distance: 1 },
-  { vector_a: mon_calamari, vector_b: kashyyyk, distance: 1 },
   { vector_a: kessel, vector_b: kashyyyk, distance: 1 },
   { vector_a: kashyyyk, vector_b: bonadan, distance: 1 },
   { vector_a: bonadan, vector_b: kamino, distance: 1 },
@@ -88,22 +89,35 @@ Route.create!([
   { vector_a: geonosis, vector_b: ryloth, distance: 1 },
   { vector_a: utapau, vector_b: ryloth, distance: 1 },
   { vector_a: ryloth, vector_b: tatooine, distance: 1 },
-  { vector_a: bakura, vector_b: kuat, distance: 1 },
-  { vector_a: kamino, vector_b: sullust, distance: 1 },
-  { vector_a: ryloth, vector_b: fondor, distance: 1 },
   { vector_a: bespin, vector_b: coruscant, distance: 1 },
   { vector_a: endor, vector_b: mandalore, distance: 1 },
   { vector_a: dagobah, vector_b: utapau, distance: 1 },
-  { vector_a: dagobah, vector_b: ord_ibanna, distance: 1 },
   { vector_a: haruun_kal, vector_b: corellia, distance: 1 },
-  { vector_a: nal_hutta, vector_b: kuat, distance: 1 },
+  { vector_a: haruun_kal, vector_b: kuat, distance: 1 },
+  { vector_a: haruun_kal, vector_b: ord_ibanna, distance: 1 },
   { vector_a: naboo, vector_b: kuat, distance: 1 },
   { vector_a: concord_dawn, vector_b: felucia, distance: 1 },
-  { vector_a: kessel, vector_b: bonadan, distance: 1 },
+  { vector_a: kuat, vector_b: kessel, distance: 1 },
+  { vector_a: kessel, vector_b: concord_dawn, distance: 1 },
   { vector_a: nal_hutta, vector_b: tatooine, distance: 1 },
   { vector_a: tatooine, vector_b: kamino, distance: 1 },
+  { vector_a: dagobah, vector_b: alderaan, distance: 1 },
+  { vector_a: alderaan, vector_b: yavin_iv, distance: 1 },
+  { vector_a: ryloth, vector_b: fondor, distance: 1 },
+  { vector_a: fondor, vector_b: kothlis, distance: 1 },
+  { vector_a: kashyyyk, vector_b: terminus, distance: 1 },
+  { vector_a: rattatak, vector_b: kintan, distance: 1 },
+  { vector_a: sullust, vector_b: aleen, distance: 1 },
+  { vector_a: bonadan, vector_b: sullust, distance: 1 },
+  { vector_a: nal_hutta, vector_b: sullust, distance: 1 },
+  { vector_a: polis_massa, vector_b: yavin_iv, distance: 1 },
+  { vector_a: ilum, vector_b: kintan, distance: 1 },
+  { vector_a: mustafar, vector_b: yavin_iv, distance: 1 },
+  { vector_a: ilum, vector_b: rattatak, distance: 1 },
+  { vector_a: tatooine, vector_b: fondor, distance: 1 },
   { vector_a: dantooine, vector_b: coruscant, distance: 1 },
-  { vector_a: yavin_iv, vector_b: hoth, distance: 1 }
+  { vector_a: hoth, vector_b: ord_ibanna, distance: 1 },
+  { vector_a: geonosis, vector_b: nal_hutta, distance: 1 }
 ])
 
 # ==============================================================================
@@ -1153,7 +1167,7 @@ Setup.create!(
 AdminUser.create!(email: 'setup@xwsg.com', password: '123456', password_confirmation: '123456') if Rails.env.development?
 
 # ==============================================================================
-# 5. OBJETIVOS DA PARTIDA (32 PLANETAS / 5 JOGADORES)
+# 5. OBJETIVOS DA PARTIDA (36 PLANETAS / 9 POR SETOR / 5 JOGADORES)
 # ==============================================================================
 # Mantidos em category: 'Militar' para sortear 1 objetivo único por Squad.
 # Objetivos com faction preenchida têm prioridade para aquela facção.
@@ -1169,25 +1183,25 @@ mand_faction = Faction.find_by!(name: 'Mandalorians')
     title: 'Expansão Galáctica',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de 10 planetas quaisquer.'
+    description: 'Obter domínio absoluto de 11 planetas quaisquer.'
   },
   {
     title: 'Hegemonia Galáctica',
     category: 'Militar',
     faction: nil,
-    description: 'Controlar 18 territórios no total, sendo pelo menos 7 espaciais e 7 terrestres.'
+    description: 'Controlar 20 territórios no total, sendo pelo menos 8 espaciais e 8 terrestres.'
   },
   {
     title: 'Nova Ordem Galáctica',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de pelo menos 2 planetas em cada um dos 4 setores (Oeste, Núcleo, Leste e Sul) e de outros 2 planetas adicionais em qualquer setor (total: 10).'
+    description: 'Obter domínio absoluto de pelo menos 2 planetas em cada um dos 4 setores (Oeste, Núcleo, Leste e Sul) e de outros 3 planetas adicionais em qualquer setor (total: 11).'
   },
   {
     title: 'Fronteiras do Império',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de 7 planetas e controlar pelo menos 1 domínio (órbita ou solo) em outros 5 planetas diferentes.'
+    description: 'Obter domínio absoluto de 8 planetas e controlar pelo menos 1 domínio (órbita ou solo) em outros 5 planetas diferentes.'
   },
 
   # --- 2. CONQUISTA DE SETORES (GERAL) ---
@@ -1195,25 +1209,25 @@ mand_faction = Faction.find_by!(name: 'Mandalorians')
     title: 'Soberania do Oeste',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de todo o setor Oeste (Bespin, Endor, Hoth, Ilum, Mustafar, Polis Massa, Rattatak e Yavin IV) e de outros 2 planetas quaisquer.'
+    description: 'Obter domínio absoluto de todo o setor Oeste (Alderaan, Bespin, Hoth, Ilum, Kintan, Mustafar, Polis Massa, Rattatak e Yavin IV) e de outros 2 planetas quaisquer (total: 11).'
   },
   {
     title: 'Soberania do Núcleo',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de todo o setor Núcleo (Bakura, Concord Dawn, Corellia, Coruscant, Dantooine, Haruun Kal, Kuat e Mandalore) e de outros 2 planetas quaisquer.'
+    description: 'Obter domínio absoluto de todo o setor Núcleo (Concord Dawn, Corellia, Coruscant, Dantooine, Endor, Haruun Kal, Kessel, Kuat e Mandalore) e de outros 2 planetas quaisquer (total: 11).'
   },
   {
     title: 'Soberania do Leste',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de todo o setor Leste (Bonadan, Felucia, Kamino, Kashyyyk, Kessel, Mon Calamari, Nal Hutta e Sullust) e de outros 2 planetas quaisquer.'
+    description: 'Obter domínio absoluto de todo o setor Leste (Aleen, Bonadan, Felucia, Kamino, Kashyyyk, Mon Calamari, Nal Hutta, Sullust e Terminus) e de outros 2 planetas quaisquer (total: 11).'
   },
   {
     title: 'Soberania do Sul',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de todo o setor Sul (Dagobah, Fondor, Geonosis, Naboo, Ord Ibanna, Ryloth, Tatooine e Utapau) e de outros 2 planetas quaisquer.'
+    description: 'Obter domínio absoluto de todo o setor Sul (Dagobah, Fondor, Geonosis, Kothlis, Naboo, Ord Ibanna, Ryloth, Tatooine e Utapau) e de outros 2 planetas quaisquer (total: 11).'
   },
 
   # --- 3. SUPREMACIA ESPACIAL & TERRESTRE (GERAL) ---
@@ -1221,25 +1235,25 @@ mand_faction = Faction.find_by!(name: 'Mandalorians')
     title: 'Supremacia Naval',
     category: 'Militar',
     faction: nil,
-    description: 'Controlar o espaço (órbita) de 12 planetas e o solo de pelo menos 4 planetas.'
+    description: 'Controlar o espaço (órbita) de 13 planetas e o solo de pelo menos 5 planetas.'
   },
   {
     title: 'Bloqueio Galáctico',
     category: 'Militar',
     faction: nil,
-    description: 'Controlar o espaço (órbita) de todos os 8 planetas de um setor, além de 4 órbitas em outros setores e 4 solos quaisquer.'
+    description: 'Controlar o espaço (órbita) de todos os 9 planetas de um setor, além de 4 órbitas em outros setores e 5 solos quaisquer.'
   },
   {
     title: 'Exército de Ocupação',
     category: 'Militar',
     faction: nil,
-    description: 'Controlar o solo de 12 planetas e o espaço (órbita) de pelo menos 4 planetas.'
+    description: 'Controlar o solo de 13 planetas e o espaço (órbita) de pelo menos 5 planetas.'
   },
   {
     title: 'Fortaleza Planetária',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de 7 planetas e manter controle terrestre em outros 5 planetas (mesmo sob bloqueio orbital).'
+    description: 'Obter domínio absoluto de 8 planetas e manter controle terrestre em outros 5 planetas (mesmo sob bloqueio orbital).'
   },
 
   # --- 4. ESTRATÉGICOS (GERAL) ---
@@ -1247,25 +1261,25 @@ mand_faction = Faction.find_by!(name: 'Mandalorians')
     title: 'Complexo Industrial',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de Kuat, Corellia, Mon Calamari, Geonosis e Kamino, além de outros 3 planetas quaisquer (total: 8).'
+    description: 'Obter domínio absoluto de Kuat, Corellia, Mon Calamari, Geonosis e Kamino, além de outros 4 planetas quaisquer (total: 9).'
   },
   {
     title: 'Poder Político',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de Coruscant, Naboo, Mandalore e Nal Hutta, além de outros 4 planetas quaisquer (total: 8).'
+    description: 'Obter domínio absoluto de Coruscant, Naboo, Mandalore e Nal Hutta, além de outros 5 planetas quaisquer (total: 9).'
   },
   {
     title: 'Monopólio de Recursos',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de Ilum, Bespin, Kessel, Mustafar e Ord Ibanna, além de outros 3 planetas quaisquer (total: 8).'
+    description: 'Obter domínio absoluto de Ilum, Bespin, Kessel, Mustafar e Ord Ibanna, além de outros 4 planetas quaisquer (total: 9).'
   },
   {
     title: 'Senhor da Orla Exterior',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de Tatooine, Ryloth, Nal Hutta, Kessel, Utapau e Felucia, além de outros 2 planetas quaisquer (total: 8).'
+    description: 'Obter domínio absoluto de Tatooine, Ryloth, Nal Hutta, Kessel, Utapau e Felucia, além de outros 3 planetas quaisquer (total: 9).'
   },
 
   # --- 5. GUERRA & DESAFIOS TÁTICOS (GERAL) ---
@@ -1273,37 +1287,37 @@ mand_faction = Faction.find_by!(name: 'Mandalorians')
     title: 'Guerra em Duas Frentes',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de 4 planetas em um setor, 4 planetas em outro setor e 1 planeta extra em qualquer lugar (total: 9).'
+    description: 'Obter domínio absoluto de 4 planetas em um setor, 4 planetas em outro setor e 2 planetas extras em qualquer lugar (total: 10).'
   },
   {
     title: 'Inimigo Jurado',
     category: 'Militar',
     faction: nil,
-    description: 'Eliminar completamente um esquadrão adversário sorteado e obter domínio absoluto de pelo menos 6 planetas. (Se outro jogador eliminá-lo primeiro, o objetivo passa a ser domínio absoluto de 10 planetas.)'
+    description: 'Eliminar completamente um esquadrão adversário sorteado e obter domínio absoluto de pelo menos 7 planetas. (Se outro jogador eliminá-lo primeiro, o objetivo passa a ser domínio absoluto de 11 planetas.)'
   },
   {
     title: 'Flagship Galáctica',
     category: 'Militar',
     faction: nil,
-    description: 'Construir ou possuir uma Capital Ship de nível máximo da sua facção estacionada em um planeta sob seu domínio absoluto e obter domínio absoluto de outros 6 planetas (total: 7).'
+    description: 'Construir ou possuir uma Capital Ship de nível máximo da sua facção estacionada em um planeta sob seu domínio absoluto e obter domínio absoluto de outros 7 planetas (total: 8).'
   },
   {
     title: 'Conselho de Mestres',
     category: 'Militar',
     faction: nil,
-    description: 'Manter 2 Warriors de Rank 3 ativos simultaneamente no mapa e obter domínio absoluto de 7 planetas.'
+    description: 'Manter 2 Warriors de Rank 3 ativos simultaneamente no mapa e obter domínio absoluto de 8 planetas.'
   },
   {
     title: 'Guardião dos Portais',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de todos os planetas que possuam um Wormhole ativo na partida e de outros 4 planetas quaisquer.'
+    description: 'Obter domínio absoluto de todos os planetas que possuam um Wormhole ativo na partida e de outros 5 planetas quaisquer.'
   },
   {
     title: 'Eixo Transversal',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de uma cadeia contínua (conectada por rotas) de 8 planetas atravessando pelo menos 3 setores diferentes.'
+    description: 'Obter domínio absoluto de uma cadeia contínua (conectada por rotas) de 9 planetas atravessando pelo menos 3 setores diferentes.'
   },
 
   # --- 6. EXCLUSIVOS POR FACÇÃO ---
@@ -1311,25 +1325,25 @@ mand_faction = Faction.find_by!(name: 'Mandalorians')
     title: 'Supressão Imperial',
     category: 'Militar',
     faction: emp_faction,
-    description: 'Eliminar todos os esquadrões da Aliança Rebelde OU obter domínio absoluto de 11 planetas.'
+    description: 'Eliminar todos os esquadrões da Aliança Rebelde OU obter domínio absoluto de 12 planetas.'
   },
   {
     title: 'Restauração da República',
     category: 'Militar',
     faction: reb_faction,
-    description: 'Obter domínio absoluto de Coruscant e de outros 8 planetas quaisquer (total: 9).'
+    description: 'Obter domínio absoluto de Coruscant e de outros 9 planetas quaisquer (total: 10).'
   },
   {
     title: 'Rede do Submundo',
     category: 'Militar',
     faction: merc_faction,
-    description: 'Obter domínio absoluto de Tatooine, Nal Hutta e Kessel, manter 1 Bounty Hunter (Rank 3) ativo e obter domínio absoluto de outros 4 planetas quaisquer (total: 7).'
+    description: 'Obter domínio absoluto de Tatooine, Nal Hutta e Kessel, manter 1 Bounty Hunter (Rank 3) ativo e obter domínio absoluto de outros 5 planetas quaisquer (total: 8).'
   },
   {
     title: 'Ascensão Mandaloriana',
     category: 'Militar',
     faction: mand_faction,
-    description: 'Obter domínio absoluto de Mandalore e de outros 8 planetas quaisquer (total: 9).'
+    description: 'Obter domínio absoluto de Mandalore e de outros 9 planetas quaisquer (total: 10).'
   }
 ].each do |data|
   Objective.find_or_create_by!(title: data[:title]) do |obj|
