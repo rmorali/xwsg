@@ -875,7 +875,7 @@ end
   # --- REBELDES ---
   {
     name: 'Jedi Master', acronym: 'JEDM', type: 'Warrior', terrain: 'Ground', factions: reb,
-    credits: 725, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 820,
+    credits: 725, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 400,
     laser_attack: 22, ion_attack: 0, ordnance_attack: 0,
     speed: 62, acceleration: 16, maneuverability: 94, armor_class: 1, morale: 100,
     siege_power: 6, force_power: 92, command_bonus: 25, rank: 3,
@@ -885,7 +885,7 @@ end
   },
   {
     name: 'Jedi Knight', acronym: 'JEDK', type: 'Warrior', terrain: 'Ground', factions: reb,
-    credits: 500, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 650,
+    credits: 500, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 300,
     laser_attack: 16, ion_attack: 0, ordnance_attack: 0,
     speed: 60, acceleration: 15, maneuverability: 90, armor_class: 1, morale: 92,
     siege_power: 4, force_power: 72, command_bonus: 15, rank: 2,
@@ -895,7 +895,7 @@ end
   },
   {
     name: 'Padawan', acronym: 'PADW', type: 'Warrior', terrain: 'Ground', factions: reb,
-    credits: 425, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 550,
+    credits: 425, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 200,
     laser_attack: 13, ion_attack: 0, ordnance_attack: 0,
     speed: 58, acceleration: 14, maneuverability: 84, armor_class: 1, morale: 85,
     siege_power: 3, force_power: 60, command_bonus: 10, rank: 1,
@@ -907,7 +907,7 @@ end
   # --- IMPÉRIO ---
   {
     name: 'Sith Lord', acronym: 'SITH', type: 'Warrior', terrain: 'Ground', factions: emp,
-    credits: 725, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 880,
+    credits: 725, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 400,
     laser_attack: 26, ion_attack: 0, ordnance_attack: 0,
     speed: 64, acceleration: 16, maneuverability: 92, armor_class: 1, morale: 100,
     siege_power: 8, force_power: 95, command_bonus: 20, rank: 3,
@@ -917,7 +917,7 @@ end
   },
   {
     name: 'Darth', acronym: 'DRTH', type: 'Warrior', terrain: 'Ground', factions: emp,
-    credits: 500, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 685,
+    credits: 500, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 300,
     laser_attack: 20, ion_attack: 0, ordnance_attack: 0,
     speed: 62, acceleration: 15, maneuverability: 88, armor_class: 1, morale: 92,
     siege_power: 5, force_power: 75, command_bonus: 12, rank: 2,
@@ -926,8 +926,8 @@ end
     description: 'Executor (Rank 2): Executor Sith (-12 moral aos inimigos); caçador de tropas em solo'
   },
   {
-    name: 'Sith Acolyte', acronym: 'SACL', type: 'Warrior', terrain: 'Ground', factions: emp,
-    credits: 425, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 585,
+    name: 'Acolyte', acronym: 'ACLT', type: 'Warrior', terrain: 'Ground', factions: emp,
+    credits: 425, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 200,
     laser_attack: 17, ion_attack: 0, ordnance_attack: 0,
     speed: 60, acceleration: 14, maneuverability: 82, armor_class: 1, morale: 85,
     siege_power: 4, force_power: 64, command_bonus: 8, rank: 1,
@@ -939,7 +939,7 @@ end
   # --- MERCENÁRIOS ---
   {
     name: 'Bounty Hunter', acronym: 'BNTH', type: 'Warrior', terrain: 'Ground', factions: merc,
-    credits: 675, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 780,
+    credits: 675, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 400,
     laser_attack: 23, ion_attack: 0, ordnance_attack: 2,
     speed: 62, acceleration: 15, maneuverability: 90, armor_class: 1, morale: 96,
     siege_power: 9, force_power: 80, command_bonus: 15, rank: 3,
@@ -948,8 +948,8 @@ end
     description: 'Mestre (Rank 3): Caçador de Recompensas com arsenal tático e jetpack; anti-infantaria'
   },
   {
-    name: 'Top Smugler', acronym: 'TPSM', type: 'Warrior', terrain: 'Ground', factions: merc,
-    credits: 450, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 625,
+    name: 'Top Smuggler', acronym: 'TPSM', type: 'Warrior', terrain: 'Ground', factions: merc,
+    credits: 450, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 300,
     laser_attack: 17, ion_attack: 0, ordnance_attack: 2,
     speed: 60, acceleration: 15, maneuverability: 86, armor_class: 1, morale: 88,
     siege_power: 6, force_power: 58, command_bonus: 8, rank: 2,
@@ -959,7 +959,7 @@ end
   },
   {
     name: 'Outlaw', acronym: 'OTLW', type: 'Warrior', terrain: 'Ground', factions: merc,
-    credits: 380, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 540,
+    credits: 380, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 200,
     laser_attack: 14, ion_attack: 0, ordnance_attack: 1,
     speed: 58, acceleration: 14, maneuverability: 80, armor_class: 1, morale: 82,
     siege_power: 5, force_power: 48, command_bonus: 5, rank: 1,
@@ -971,8 +971,8 @@ end
   # --- MANDALORIANOS ---
   {
     name: 'Mandalor Assassin', acronym: 'MDAS', type: 'Warrior', terrain: 'Ground', factions: mand,
-    credits: 675, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 50, hull: 780,
-    laser_attack: 18, ion_attack: 0, ordnance_attack: 12,
+    credits: 725, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 40, hull: 400,
+    laser_attack: 18, ion_attack: 0, ordnance_attack: 4,
     speed: 66, acceleration: 17, maneuverability: 90, armor_class: 2, morale: 98,
     siege_power: 9, force_power: 0, command_bonus: 15, rank: 3,
     weight: 1, capacity: 0, influence_ratio: 5,
@@ -980,9 +980,9 @@ end
     description: 'Mestre (Rank 3): Armadura Beskar pura + Jetpack; caçador de Mestres Jedi/Sith e sabotador'
   },
   {
-    name: 'Mandalor', acronym: 'MDOR', type: 'Warrior', terrain: 'Ground', factions: mand,
-    credits: 450, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 50, hull: 625,
-    laser_attack: 14, ion_attack: 0, ordnance_attack: 8,
+    name: 'True Mandalor', acronym: 'TMDR', type: 'Warrior', terrain: 'Ground', factions: mand,
+    credits: 500, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 40, hull: 300,
+    laser_attack: 14, ion_attack: 0, ordnance_attack: 2,
     speed: 64, acceleration: 16, maneuverability: 85, armor_class: 2, morale: 90,
     siege_power: 6, force_power: 0, command_bonus: 8, rank: 2,
     weight: 1, capacity: 0, influence_ratio: 5,
@@ -991,8 +991,8 @@ end
   },
   {
     name: 'Foundling', acronym: 'FNDL', type: 'Warrior', terrain: 'Ground', factions: mand,
-    credits: 380, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 40, hull: 535,
-    laser_attack: 12, ion_attack: 0, ordnance_attack: 6,
+    credits: 425, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 20, hull: 200,
+    laser_attack: 12, ion_attack: 0, ordnance_attack: 1,
     speed: 62, acceleration: 15, maneuverability: 80, armor_class: 2, morale: 84,
     siege_power: 5, force_power: 0, command_bonus: 5, rank: 1,
     weight: 1, capacity: 0, influence_ratio: 5,
