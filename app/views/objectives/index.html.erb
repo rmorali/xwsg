@@ -1,46 +1,126 @@
 <% content_for :title, "DIRETRIZES // OBJETIVOS" %>
 
-<div style="padding: 18px 20px; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #e2e8f0; background: #080d18;">
-  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; border-bottom: 1px solid rgba(56, 189, 248, 0.3); padding-bottom: 10px;">
+<%
+  faction_slugs = {
+    'Empire'       => 'empire',
+    'Rebel'        => 'rebel',
+    'Mercenary'    => 'mercenary',
+    'Mandalorians' => 'mandalorians'
+  }
+%>
+
+<div class="objectives-page">
+  <!-- Cabeçalho -->
+  <div class="objectives-header">
     <div>
-      <div style="font-size: 11px; font-family: 'Consolas', monospace; letter-spacing: 1px; color: #38bdf8; text-transform: uppercase;">
+      <div class="objectives-eyebrow">
         COMANDO // <%= @squad&.name&.upcase || 'SEM ESQUADRÃO' %>
       </div>
-      <h2 style="margin: 2px 0 0 0; font-size: 18px; color: #f8fafc; letter-spacing: 0.6px;">
-        OBJETIVOS DA MISSÃO
-      </h2>
+      <h2 class="objectives-title">OBJETIVOS DA MISSÃO</h2>
     </div>
-    <span style="font-size: 10px; font-family: 'Consolas', monospace; color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.35); padding: 3px 8px; border-radius: 4px;">
-      CONFIDENCIAL
-    </span>
+    <span class="objectives-badge-confidential">CONFIDENCIAL</span>
   </div>
 
+  <!-- 1. Objetivo designado ao Squad -->
   <% if @objectives.any? %>
-    <div style="display: flex; flex-direction: column; gap: 12px;">
+    <div class="objectives-assigned-list">
       <% @objectives.each do |objective| %>
-        <div style="padding: 14px 16px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(100, 160, 255, 0.25); border-left: 3px solid <%= objective.completed? ? '#4ade80' : '#f59e0b' %>; border-radius: 5px;">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
-            <span style="font-size: 15px; font-weight: 700; color: #f8fafc;">
-              <%= objective.title %>
-            </span>
-            <div style="display: flex; gap: 6px; align-items: center;">
-              <span style="font-size: 10px; font-family: 'Consolas', monospace; font-weight: 700; text-transform: uppercase; color: #38bdf8; background: rgba(14, 165, 233, 0.16); border: 1px solid rgba(56, 189, 248, 0.35); padding: 2px 6px; border-radius: 3px;">
-                <%= objective.category %>
-              </span>
-              <span style="font-size: 10px; font-family: 'Consolas', monospace; font-weight: 700; text-transform: uppercase; color: <%= objective.completed? ? '#4ade80' : '#fbbf24' %>;">
+        <% status_class = objective.completed? ? 'is-completed' : 'is-active' %>
+        <div class="objective-assigned-card <%= status_class %>">
+          <div class="objective-assigned-top">
+            <span class="objective-assigned-title"><%= objective.title %></span>
+            <div class="objective-assigned-tags">
+              <% if objective.faction.present? %>
+                <% f_slug = faction_slugs[objective.faction.name] || 'default' %>
+                <span class="obj-tag obj-tag--faction-<%= f_slug %>">
+                  EXCLUSIVO: <%= objective.faction.name %>
+                </span>
+              <% end %>
+              <span class="obj-tag obj-tag--category"><%= objective.category %></span>
+              <span class="obj-status <%= status_class %>">
                 <%= objective.completed? ? 'CONCLUÍDO' : 'ATIVO' %>
               </span>
             </div>
           </div>
-          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #cbd5e1;">
-            <%= objective.description %>
-          </p>
+          <p class="objective-assigned-desc"><%= objective.description %></p>
         </div>
       <% end %>
     </div>
   <% else %>
-    <div style="padding: 20px; text-align: center; background: rgba(15, 23, 42, 0.65); border: 1px dashed rgba(148, 163, 184, 0.35); border-radius: 5px; color: #94a3b8; font-size: 13px;">
+    <div class="objectives-empty-assigned">
       Nenhum objetivo designado para este esquadrão nesta partida.
     </div>
   <% end %>
+
+  <!-- 2. Catálogo completo de objetivos possíveis (dedução tática) -->
+  <div class="objectives-catalog">
+    <div class="objectives-catalog-header">
+      <div>
+        <div class="objectives-catalog-eyebrow">
+          DOSSIÊ DE INTELIGÊNCIA // DEDUÇÃO
+        </div>
+        <h3 class="objectives-catalog-title">
+          TODOS OS OBJETIVOS POSSÍVEIS (<%= @all_objectives.size %>)
+        </h3>
+        <div class="objectives-catalog-subtitle">
+          Objetivos de outros esquadrões permanecem ocultos.
+        </div>
+      </div>
+
+      <!-- Filtros e busca -->
+      <div class="objectives-controls">
+        <div id="obj-filter-group" class="objectives-filter-group">
+          <button type="button" class="obj-filter-btn is-selected" data-filter="all">
+            Todos (<%= @all_objectives.size %>)
+          </button>
+          <button type="button" class="obj-filter-btn" data-filter="general">
+            Gerais (<%= @general_count %>)
+          </button>
+          <button type="button" class="obj-filter-btn" data-filter="faction">
+            Facção (<%= @faction_count %>)
+          </button>
+        </div>
+
+        <input id="obj-search-input"
+               type="text"
+               class="objectives-search-input"
+               placeholder="Filtrar título ou planeta...">
+      </div>
+    </div>
+
+    <% if @all_objectives.any? %>
+      <div id="obj-catalog-grid" class="objectives-grid">
+        <% @all_objectives.each do |objective| %>
+          <% is_mine = @my_objective_ids.include?(objective.id) %>
+          <% scope_type = objective.faction_id.present? ? 'faction' : 'general' %>
+          <% f_slug = objective.faction.present? ? (faction_slugs[objective.faction.name] || 'default') : nil %>
+
+          <div class="obj-catalog-card <%= 'is-mine' if is_mine %>"
+               data-scope="<%= scope_type %>"
+               data-search="<%= "#{objective.title} #{objective.description} #{objective.faction&.name}".downcase %>">
+            <div class="obj-catalog-card-top">
+              <span class="obj-catalog-card-title"><%= objective.title %></span>
+              <div class="obj-catalog-card-tags">
+                <% if is_mine %>
+                  <span class="obj-tag-sm obj-tag-sm--mine">Seu</span>
+                <% end %>
+                <% if f_slug %>
+                  <span class="obj-tag-sm obj-tag--faction-<%= f_slug %>">
+                    <%= objective.faction.name %>
+                  </span>
+                <% else %>
+                  <span class="obj-tag-sm obj-tag-sm--general">Geral</span>
+                <% end %>
+              </div>
+            </div>
+            <p class="obj-catalog-card-desc"><%= objective.description %></p>
+          </div>
+        <% end %>
+      </div>
+
+      <div id="obj-empty-filter" class="objectives-empty-filter">
+        Nenhum objetivo corresponde ao filtro atual.
+      </div>
+    <% end %>
+  </div>
 </div>
