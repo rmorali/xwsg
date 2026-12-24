@@ -1,6 +1,9 @@
 class GameLogic
   RECOVERY_RATE = 0.20
   GROUND_UNIT_TYPES = %w[Trooper Infantry Artillery GroundArmy].freeze
+  MIN_HOME_WORLD_HOPS = 3 # ao menos 2 planetas entre home worlds
+  MIN_OTHER_PLANET_HOPS = 2 # ao menos 1 planeta de distância (não adjacentes)
+  MAX_ALLOCATION_ATTEMPTS = 50
 
   def initialize
     @squads = Squad.all
@@ -11,11 +14,18 @@ class GameLogic
   def new_game!
     @round = Round.reset!
     Planet.find_each { |p| p.update(credits: rand(20..100)) }
-    SetWormhole.new.create!
+    Route.where(wormhole: true).destroy_all
     AssignObjectives.new.assign!
-    Squad.find_each do |squad|
+
+    squads = Squad.all.to_a
+    distributed_by_squad = allocate_initial_planets(squads, @setup.initial_planets.to_i)
+    excluded_planet_ids = distributed_by_squad.values.flatten.map(&:id).uniq
+
+    SetWormhole.new.create!(excluded_planet_ids: excluded_planet_ids)
+
+    squads.each do |squad|
       set_initial(squad)
-      warp_fleets_for(squad)
+      warp_fleets_for(squad, distributed_by_squad[squad.id] || [])
       AiFleet.new(squad).act!
     end
     group_all_planets!
@@ -124,18 +134,18 @@ class GameLogic
     group_all_planets!
   end
 
-  def warp_fleets_for(squad)
+  def warp_fleets_for(squad, assigned_planets = nil)
     planets_quantity = @setup.initial_planets.to_i
     return if planets_quantity <= 0
 
+    target_planets = assigned_planets.presence || Array.new(planets_quantity) { Planet.random || Planet.all.sample }.compact
+    return if target_planets.empty?
+
     available = squad.credits.to_f / planets_quantity
-    planets_quantity.times do
+    target_planets.each do |planet|
       for_facilities = available * 0.40
       for_capital_ships = available * 0.20
       for_fighters = available * 0.40
-
-      planet = Planet.random || Planet.all.sample
-      next unless planet
 
       # Facilities
       facility = Unit.allowed_for(squad.faction.name)
@@ -174,6 +184,109 @@ class GameLogic
   end
 
   private
+
+  def allocate_initial_planets(squads, planets_per_squad)
+    return {} if squads.empty? || planets_per_squad <= 0
+
+    planets = Planet.all.to_a
+    adjacency = build_planet_adjacency
+    distance_cache = {}
+    distances_for = lambda do |planet_id|
+      distance_cache[planet_id] ||= bfs_distances(planet_id, adjacency)
+    end
+
+    MAX_ALLOCATION_ATTEMPTS.times do
+      allocation = squads.each_with_object({}) { |squad, acc| acc[squad.id] = [] }
+      home_world_ids = []
+      used_planet_ids = []
+      valid = true
+
+      # 1. Home worlds com ao menos 2 planetas de distância entre si (>= 3 saltos)
+      squads.shuffle.each do |squad|
+        candidates = planets.select do |planet|
+          next false if used_planet_ids.include?(planet.id)
+
+          home_world_ids.all? do |hw_id|
+            dist = distances_for.call(hw_id)[planet.id]
+            dist.nil? || dist >= MIN_HOME_WORLD_HOPS
+          end
+        end
+
+        if candidates.empty?
+          valid = false
+          break
+        end
+
+        chosen = candidates.sample
+        allocation[squad.id] << chosen
+        home_world_ids << chosen.id
+        used_planet_ids << chosen.id
+      end
+
+      next unless valid
+
+      # 2. Segundo e demais planetas com ao menos 1 planeta de distância (>= 2 saltos, não adjacentes)
+      extra_slots = (planets_per_squad - 1)
+      if extra_slots.positive?
+        squad_turns = squads.flat_map { |squad| Array.new(extra_slots, squad) }.shuffle
+        squad_turns.each do |squad|
+          candidates = planets.select do |planet|
+            next false if used_planet_ids.include?(planet.id)
+
+            used_planet_ids.all? do |used_id|
+              dist = distances_for.call(used_id)[planet.id]
+              dist.nil? || dist >= MIN_OTHER_PLANET_HOPS
+            end
+          end
+
+          if candidates.empty?
+            valid = false
+            break
+          end
+
+          chosen = candidates.sample
+          allocation[squad.id] << chosen
+          used_planet_ids << chosen.id
+        end
+      end
+
+      return allocation if valid
+    end
+
+    raise StandardError, "Não foi possível alocar #{planets_per_squad} planeta(s) para #{squads.size} squads respeitando as distâncias mínimas."
+  end
+
+  def build_planet_adjacency
+    adjacency = Hash.new { |hash, key| hash[key] = Set.new }
+    Route.where(wormhole: [false, nil]).find_each do |route|
+      a_id = route[:vector_a]
+      b_id = route[:vector_b]
+      next unless a_id && b_id
+
+      adjacency[a_id].add(b_id)
+      adjacency[b_id].add(a_id)
+    end
+    adjacency
+  end
+
+  def bfs_distances(origin_id, adjacency)
+    distances = { origin_id => 0 }
+    queue = [origin_id]
+
+    until queue.empty?
+      current = queue.shift
+      current_distance = distances[current]
+
+      adjacency[current].each do |neighbor_id|
+        next if distances.key?(neighbor_id)
+
+        distances[neighbor_id] = current_distance + 1
+        queue << neighbor_id
+      end
+    end
+
+    distances
+  end
 
   def disembark_conflicted_planets!
     Planet.select(&:under_attack?).each do |planet|

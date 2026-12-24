@@ -3,10 +3,12 @@ class SetWormhole
     @setup = Setup.current
   end
 
-  def create!
+  def create!(excluded_planet_ids: [])
     Route.where(wormhole: true).destroy_all
 
-    planets = Planet.all.to_a
+    excluded_ids = Array(excluded_planet_ids).map(&:to_i).to_set
+    planets = Planet.all.reject { |planet| excluded_ids.include?(planet.id) }
+
     existing_pairs = Route.all.each_with_object(Set.new) do |route, pairs|
       a_id = route[:vector_a]
       b_id = route[:vector_b]
