@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XWSG // Manual Tático Oficial</title>
+  <style>
+    :root {
+      --bg-deep: #060b14;
+      --bg-panel: #0c1424;
+      --bg-card: #101b30;
+      --bg-card-hover: #14223c;
+      --border: rgba(56, 189, 248, 0.22);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --accent: #38bdf8;
+      --accent-gold: #f59e0b;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --accent-purple: #a78bfa;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(245, 158, 11, 0.06), transparent 35%),
+        var(--bg-deep);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* HEADER */
+    .hero {
+      background: linear-gradient(135deg, rgba(16, 27, 48, 0.95), rgba(8, 14, 26, 0.98));
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-gold), var(--accent));
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    .hero h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 760px;
+    }
+
+    /* NAV PILLS */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: rgba(6, 11, 20, 0.88);
+      backdrop-filter: blur(8px);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .quick-nav a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .quick-nav a:hover {
+      color: #fff;
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--border-strong);
+    }
+
+    /* SECTIONS */
+    .section {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      scroll-margin-top: 72px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .section-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .section-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.02em;
+    }
+
+    /* GRIDS & CARDS */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 15px 16px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .card h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card.gold h3 { color: var(--accent-gold); }
+    .card.green h3 { color: var(--accent-green); }
+    .card.red h3 { color: var(--accent-red); }
+    .card.purple h3 { color: var(--accent-purple); }
+
+    .card p, .card li {
+      font-size: 0.89rem;
+      color: var(--text-main);
+    }
+
+    ul.clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    ul.clean-list li {
+      padding-left: 16px;
+      position: relative;
+      font-size: 0.91rem;
+    }
+
+    ul.clean-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    /* CODE & BADGES */
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      background: rgba(15, 23, 42, 0.9);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .b-blue { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .b-gold { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .b-green { background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .b-red { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    /* TABLES */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      background: var(--bg-card);
+    }
+
+    thead {
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      color: var(--text-main);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.04); }
+
+    /* CALLOUT */
+    .callout {
+      margin-top: 14px;
+      padding: 12px 15px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.08);
+      border-left: 3px solid var(--accent-gold);
+      font-size: 0.88rem;
+      color: #fde68a;
+    }
+
+    .callout.info {
+      background: rgba(56, 189, 248, 0.08);
+      border-left-color: var(--accent);
+      color: #bae6fd;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      margin-top: 28px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 20px; }
+      .hero h1 { font-size: 1.45rem; }
+      .section { padding: 16px; }
+      .quick-nav { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- CABEÇALHO -->
+    <header class="hero">
+      <div class="hero-tag">
+        <span class="pulse-dot"></span>
+        HOLONET // DOCUMENTAÇÃO TÁTICA
+      </div>
+      <h1>XWSG — Manual de Regras do Jogo</h1>
+      <p>
+        Guia consolidado do motor de combate em memória (<code>CombatEngine</code>), diretivas táticas interpretadas por IA (<code>GeminiService</code>), captura/bloqueio, economia e crônicas da HoloNet.
+      </p>
+    </header>
+
+    <!-- NAVEGAÇÃO RÁPIDA -->
+    <nav class="quick-nav">
+      <a href="#arquitetura">01 Arquitetura</a>
+      <a href="#dominios">02 Domínios</a>
+      <a href="#voleios">03 Voleios & Alvos</a>
+      <a href="#dano">04 Dano & Cleave</a>
+      <a href="#fuga">05 Desembarque & Fuga</a>
+      <a href="#captura">06 Captura & Bloqueio</a>
+      <a href="#economia">07 Economia & HoloNet</a>
+    </nav>
+
+    <!-- 1. ARQUITETURA -->
+    <section id="arquitetura" class="section">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2>Arquitetura de Resolução de Combates</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Motor Determinístico</h3>
+          <p>
+            Todo cálculo matemático roda em memória via <code>CombatEngine</code> e grava o consolidado em <code>Result</code>:
+            <code>blasted</code>, <code>fled</code>, <code>captured</code>, <code>captor_id</code>, <code>blocked</code>, além de <code>shield</code> e <code>hull</code> para unidades não agrupáveis.
+          </p>
+        </div>
+        <div class="card purple">
+          <h3>Papel da IA (GeminiService)</h3>
+          <p>
+            Extrai diretivas táticas em JSON a partir das estratégias dos jogadores (com delimitadores anti-injection <code>&lt;untrusted_strategy&gt;</code> e sanitização no motor) e gera a crônica jornalística da HoloNet após a batalha.
+          </p>
+        </div>
+        <div class="card gold">
+          <h3>Overrides Manuais</h3>
+          <p>
+            Estratégias são editáveis por <code>Squad</code> e por <code>Planeta</code>. Quando resultados manuais (XWA/JA) são preenchidos para um domínio (<code>Space</code> ou <code>Ground</code>), aquele domínio fica travado e apenas os pendentes são simulados.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DOMÍNIOS -->
+    <section id="dominios" class="section">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2>Separação de Domínios e Unidades Especiais</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Espaço <span class="badge b-blue">Space</span></h3>
+          <p>
+            Apenas unidades espaciais livres (<code>carrier_result_id == nil</code>) participam dos voleios espaciais:
+            <code>Facility</code>, <code>CapitalShip</code>, <code>LightTransport</code>, <code>Interceptor</code>, <code>Fighter</code> e <code>Bomber</code>.
+          </p>
+        </div>
+        <div class="card green">
+          <h3>Solo <span class="badge b-green">Ground</span></h3>
+          <p>
+            Apenas unidades terrestres desembarcadas (<code>carrier_result_id == nil</code>) lutam no estágio de solo:
+            <code>Warrior</code>, <code>Infantry</code> e <code>Artillery</code>.
+          </p>
+        </div>
+        <div class="card gold">
+          <h3>Guarnições & Abordagem</h3>
+          <p>
+            Unidades <code>Ground</code> embarcadas (<code>carrier_result_id != nil</code>) lutam exclusivamente em combates internos dentro de <code>CapitalShip</code> ou <code>Facility</code> (defendendo ou abordando).
+          </p>
+        </div>
+        <div class="card red">
+          <h3>Warriors (Jedi / Sith / Especiais)</h3>
+          <p>
+            São unidades livres (combatem junto com <code>Infantry</code> e <code>Artillery</code> no solo), mas só podem <strong>bloquear ou capturar no máximo 1 alvo espacial</strong> (<code>CapitalShip</code> ou <code>Facility</code>) por turno (<code>used_special_action</code>).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. VOLEIOS, PRIORIDADE E FIRE MODE -->
+    <section id="voleios" class="section">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2>Voleios, Prioridade de Alvos e <code>fire_mode</code></h2>
+      </div>
+      <ul class="clean-list">
+        <li><strong>100% em combate:</strong> não há limite de ondas; todas as unidades ativas entram desde o voleio 1 em duelos <strong>1×1</strong> (sem transbordo de laser ou íon).</li>
+        <li><strong>Ordem de disparo:</strong> definida por <code>entry_priority_result_ids</code> (quando informado pelo jogador) e, em seguida, por <code>speed + acceleration</code>.</li>
+        <li><strong><code>fire_mode: 'auto'</code> (padrão):</strong> aplica automaticamente <code>'focus'</code> para quem estiver em <strong>inferioridade numérica</strong> no engajamento e <code>'spread'</code> para quem estiver em maioria ou empate.</li>
+        <li><strong><code>'spread'</code> / <code>'focus'</code> explícitos:</strong> respeitados sempre que o jogador ordenar diretamente na estratégia.</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Atirador</th>
+              <th>1ª Prioridade</th>
+              <th>2ª Prioridade</th>
+              <th>3ª Prioridade</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Interceptor</code></td>
+              <td>Fighter, Bomber, Interceptor</td>
+              <td>LightTransport</td>
+              <td>CapitalShip, Facility</td>
+            </tr>
+            <tr>
+              <td><code>Fighter</code> / <code>LightTransport</code></td>
+              <td>Fighter, Interceptor, Bomber, LightTransport*</td>
+              <td>CapitalShip, Facility</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><code>Bomber</code> / <code>CapitalShip</code> / <code>Facility</code></td>
+              <td>CapitalShip, Facility</td>
+              <td>Demais unidades</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><code>Warrior</code></td>
+              <td>Warrior</td>
+              <td>Artillery, Infantry</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><code>Infantry</code> / <code>Artillery</code></td>
+              <td>Infantry, Artillery</td>
+              <td>Warrior</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout info">
+        * Quando <code>Fighter</code> ou <code>LightTransport</code> dispara <code>ordnance</code> no voleio, passa a priorizar <code>CapitalShip</code> e <code>Facility</code> automaticamente.
+      </div>
+    </section>
+
+    <!-- 4. DANO, RNG, DISTÂNCIA, EVASÃO E CLEAVE -->
+    <section id="dano" class="section">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2>Dano, RNG, Distância, Evasão e <em>Cleave</em></h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo de Ataque</th>
+              <th>Fórmula Base</th>
+              <th>Regras Especiais</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge b-red">Laser</span></td>
+              <td><code>laser_attack × 5.0 × rand(0.95..1.05)</code></td>
+              <td>Estritamente 1×1. Reduzido para <code>0.25x</code> contra <code>CapitalShip</code>/<code>Facility</code>/<code>Bomber</code> se o atirador não for anti-capital.</td>
+            </tr>
+            <tr>
+              <td><span class="badge b-blue">Íon</span></td>
+              <td><code>ion_attack × 6.5 × rand(0.95..1.05)</code></td>
+              <td>Estritamente 1×1. Sem excesso letal quando em modo <code>disable</code>.</td>
+            </tr>
+            <tr>
+              <td><span class="badge b-gold">Ordnance</span></td>
+              <td><code>ordnance_attack × 12.0 × rand(0.95..1.05)</code></td>
+              <td>1 carga por unidade (voleio 1 ou reservada via <code>hold_ordnance_for_types</code>). <strong>Cleave de 12%</strong> em até 2 alvos secundários.</td>
+            </tr>
+            <tr>
+              <td><span class="badge b-green">Siege</span></td>
+              <td><code>siege_power × 1.5</code> (fixo, sem RNG)</td>
+              <td>Contra unidades <code>Ground</code> com <code>armor_class &gt;= 2</code>. <strong>Cleave de 15%</strong> em até 2 alvos secundários no solo.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2" style="margin-top: 14px;">
+        <div class="card">
+          <h3>Distância de Combate (3 a 7 km)</h3>
+          <ul class="clean-list">
+            <li><strong>Curta (<code>&lt;= 4 km</code>):</strong> <code>+15%</code> laser para caças, naves leves, <code>Warrior</code> e <code>Infantry</code>; <code>-15%</code> <code>ordnance</code>.</li>
+            <li><strong>Longa (<code>&gt;= 6 km</code>):</strong> <code>+15%</code> laser para <code>CapitalShip</code>, <code>Facility</code> e <code>Artillery</code>; <code>-15%</code> laser para caças, naves leves e <code>Infantry</code>; <code>+20%</code> <code>ordnance</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Bônus & Evasão (Limite 35%)</h3>
+          <ul class="clean-list">
+            <li><strong>Veterania:</strong> <code>+3%</code> dano e <code>+1%</code> evasão por nível acima de 1.</li>
+            <li><strong>Comando:</strong> <code>+5%</code> dano se <code>command_bonus &gt; 0</code>.</li>
+            <li><strong>Contramedidas:</strong> <code>+15%</code> evasão contra <code>ordnance</code>.</li>
+            <li><strong>Deflexão da Força:</strong> <code>+15%</code> evasão para <code>Warrior</code> com <code>force_power &gt;= 50</code> contra facções não-Mandalorianas.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. DESEMBARQUE, ESCAPE PODS E FUGA -->
+    <section id="fuga" class="section">
+      <div class="section-header">
+        <span class="section-num">05</span>
+        <h2>Desembarque, Escape Pods e Fuga</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card red">
+          <h3>Transporte Destruído</h3>
+          <p>
+            <strong><code>Warriors</code> embarcados</strong> sempre desembarcam ilesos para o estágio <code>Ground</code>.
+            As <strong>demais tropas</strong> têm <strong>50%</strong> de escape em <em>escape pods</em>, arredondando para cima (<code>.ceil</code>).
+          </p>
+        </div>
+        <div class="card gold">
+          <h3>Transporte que Foge</h3>
+          <p>
+            Todos os passageiros embarcados herdam <code>fled</code> junto com a nave transportadora, independentemente de <code>movable?</code>.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Política de Recuo & Interdictor</h3>
+          <p>
+            Controlado por <code>retreat_policy</code>: <code>standard</code> (moral), <code>immediate</code>, <code>on_loss_threshold</code> (<code>retreat_loss_pct</code>) ou <code>fight_to_death</code>.
+            Um <strong>Interdictor (<code>INT</code>)</strong> inimigo ativo impede qualquer fuga espacial.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CAPTURA E BLOQUEIO -->
+    <section id="captura" class="section">
+      <div class="section-header">
+        <span class="section-num">06</span>
+        <h2>Captura e Bloqueio (<code>Disabled / Blocked</code>)</h2>
+      </div>
+      <ul class="clean-list">
+        <li><strong>Elegibilidade:</strong> apenas <code>CapitalShip</code> e <code>Facility</code> podem ser bloqueadas (<code>blocked</code>) ou capturadas (<code>captured</code>).</li>
+        <li><strong>Padrão sem ordem:</strong> o objetivo padrão é sempre <strong>destruir</strong> (derrubar shields e hull).</li>
+        <li><strong>Ordem de captura (<code>post_space_action: 'capture'</code>) com tropas embarcadas ou <code>Warrior</code>:</strong>
+          alvos já <code>blocked</code> são ignorados; enquanto houver escolta inimiga ativa fora da lista de captura, o alvo é poupado; ao engajar o alvo, <strong>apenas unidades com <code>ion_attack &gt; 0</code></strong> disparam (somente íons, sem laser/ordnance) para desabilitá-lo, enquanto as demais o ignoram. Se não houver unidades de íon vivas, aplica-se o fallback <code>preserve_hull: true</code> (mínimo 1 de hull).
+        </li>
+        <li><strong>Bloqueio automático de <code>Facility</code>:</strong> se uma <code>Facility</code> ficar sozinha no espaço (todas as demais unidades espaciais inimigas derrotadas ou capturadas) e o vencedor tiver ao menos uma <code>CapitalShip</code> ativa <strong>sem tropas de invasão</strong>, o combate se encerra e a <code>Facility</code> é marcada automaticamente como <code>Disabled/Blocked</code>.</li>
+      </ul>
+    </section>
+
+    <!-- 7. ECONOMIA E NARRATIVA -->
+    <section id="economia" class="section">
+      <div class="section-header">
+        <span class="section-num">07</span>
+        <h2>Economia e Crônica da HoloNet</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card gold">
+          <h3>Upkeep de Frota</h3>
+          <p>
+            Custo de <strong>1%</strong> sobre cada unidade ativa na virada do turno (arredondado para cima, no máximo 2 casas decimais quando <code>float</code>), com piso zero para não negativar o saldo do <code>Squad</code>.
+          </p>
+        </div>
+        <div class="card purple">
+          <h3>Crônica da HoloNet</h3>
+          <p>
+            Narrada em português (preservando os nomes originais das <code>Units</code>), em tom jornalístico de guerra no universo Star Wars, <strong>sem números exatos</strong> de unidades, baixas ou termos técnicos do motor.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      XWSG // Sistema de Comando Tático &bull; Manual Oficial Consolidado
+    </footer>
+  </div>
+</body>
+</html>
