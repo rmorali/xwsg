@@ -489,10 +489,10 @@ end
     name: 'Probe Droid', acronym: 'PRB', type: 'Recon', terrain: 'Space', factions: all,
     credits: 100, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 0, hull: 100,
     laser_attack: 0, ion_attack: 0, ordnance_attack: 0,
-    speed: 110, acceleration: 18, maneuverability: 80, armor_class: 1, morale: 100,
+    speed: 100, acceleration: 15, maneuverability: 80, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 5, capacity: 0, influence_ratio: 0,
-    groupable: true, carriable: true, armable: false, armory: false,
+    groupable: false, carriable: true, armable: false, armory: false,
     description: 'Unidade de reconhecimento leve com hyperdrive (100 RU, sem escudo nem armamentos).'
   },
   {
