@@ -17,7 +17,7 @@ class Planet < ApplicationRecord
     current_round = Round.current
     return [] unless current_round
 
-    Round.where('id < ?', current_round.id).order(id: :desc).limit(3).pluck(:id)
+    Round.where('id < ?', current_round.id).order(id: :desc).limit(4).pluck(:id)
   end
 
   def income
