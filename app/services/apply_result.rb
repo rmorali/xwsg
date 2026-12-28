@@ -61,11 +61,15 @@ class ApplyResult
     routes = Route.in_range_for(@fleet)
     return if routes.empty?
 
-    destination_planet = routes[rand(routes.count)]
-    best_routes = routes.select do |planet|
-      planet.fleets.any? { |fleet| fleet.squad == @fleet.squad } && !planet.under_attack?
-    end
-    destination_planet = best_routes[rand(best_routes.count)] if best_routes.count > 0
+    requested_planet = @result.destination
+    destination_planet = if requested_planet && routes.any? { |p| p.id == requested_planet.id }
+                           requested_planet
+                         else
+                           best_routes = routes.select do |planet|
+                             planet.fleets.any? { |fleet| fleet.squad == @fleet.squad } && !planet.under_attack?
+                           end
+                           best_routes.any? ? best_routes[rand(best_routes.count)] : routes[rand(routes.count)]
+                         end
 
     original_qty = [@fleet.quantity.to_i, 1].max
     remaining_qty = [@fleet.quantity.to_i - fled_qty, 0].max

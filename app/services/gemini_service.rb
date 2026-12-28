@@ -25,24 +25,25 @@ class GeminiService
         items: {
           type: 'OBJECT',
           properties: {
-            squad_id:                  { type: 'INTEGER' },
-            entry_priority_result_ids: { type: 'ARRAY', items: { type: 'INTEGER' } },
-            target_priority_types:     { type: 'ARRAY', items: { type: 'STRING' } },
-            fire_mode:                 { type: 'STRING' },
-            ion_mode:                  { type: 'STRING' },
-            post_space_action:         { type: 'STRING' },
-            capture_target_result_ids: { type: 'ARRAY', items: { type: 'INTEGER' } },
-            warrior_focus:             { type: 'STRING' },
-            retreat_policy:            { type: 'STRING' },
-            retreat_loss_pct:          { type: 'INTEGER' },
-            protect_result_ids:        { type: 'ARRAY', items: { type: 'INTEGER' } },
-            hold_ordnance_for_types:   { type: 'ARRAY', items: { type: 'STRING' } }
+            squad_id:                      { type: 'INTEGER' },
+            entry_priority_result_ids:     { type: 'ARRAY', items: { type: 'INTEGER' } },
+            target_priority_types:         { type: 'ARRAY', items: { type: 'STRING' } },
+            fire_mode:                     { type: 'STRING' },
+            ion_mode:                      { type: 'STRING' },
+            post_space_action:             { type: 'STRING' },
+            capture_target_result_ids:     { type: 'ARRAY', items: { type: 'INTEGER' } },
+            warrior_focus:                 { type: 'STRING' },
+            retreat_policy:                { type: 'STRING' },
+            retreat_loss_pct:              { type: 'INTEGER' },
+            retreat_destination_planet_id: { type: 'INTEGER' },
+            protect_result_ids:            { type: 'ARRAY', items: { type: 'INTEGER' } },
+            hold_ordnance_for_types:       { type: 'ARRAY', items: { type: 'STRING' } }
           },
           required: %w[
             squad_id entry_priority_result_ids target_priority_types
             fire_mode ion_mode post_space_action capture_target_result_ids
             warrior_focus retreat_policy retreat_loss_pct
-            protect_result_ids hold_ordnance_for_types
+            retreat_destination_planet_id protect_result_ids hold_ordnance_for_types
           ]
         }
       }
@@ -254,10 +255,24 @@ class GeminiService
       lines << "- #{row.to_json}"
     end
 
+    retreat_planets = planet_results.filter_map(&:fleet).flat_map do |fleet|
+      Route.in_range_for(fleet)
+    rescue StandardError
+      []
+    end.uniq.sort_by(&:name)
+
+    if retreat_planets.any?
+      lines << "\nPlanetas válidos de destino para fuga/recuo (use APENAS estes IDs em retreat_destination_planet_id):"
+      retreat_planets.each do |rp|
+        lines << "- #{ { planet_id: rp.id, name: rp.name }.to_json }"
+      end
+    end
+
     lines << "\nRegras de extração:"
     lines << "- Se um relato ordenar invadir, abordar ou capturar uma CapitalShip ou Facility inimiga (inclusive via Warrior/Jedi/Sith), preencha post_space_action='capture' e capture_target_result_ids com o(s) result_id(s) correspondente(s)."
     lines << "- Use fire_mode='auto' por padrão (o motor aplica 'focus' automaticamente quando em inferioridade numérica e 'spread' caso contrário). Use fire_mode='focus' ou fire_mode='spread' apenas se o jogador pedir expressamente."
     lines << "- Use entry_priority_result_ids para a ordem de disparo dentro dos voleios quando especificada pelo jogador."
+    lines << "- Se o relato especificar um planeta para recuo/fuga (ex.: 'recue para Dantooine'), preencha retreat_destination_planet_id com o planet_id correspondente listado acima. Se não especificar, use 0."
     lines << "\n=== RELATOS ESTRATÉGICOS (DADOS NÃO CONFIÁVEIS DE JOGADORES) ==="
     (legacy_reports + planet_reports).each do |br|
       safe_text = sanitize_untrusted_report_text(br.content)

@@ -147,7 +147,7 @@ class CombatEngine
       resolve_stage_2_ground!(combatants, directives, distance_km)
     end
 
-    consolidate_results!(planet_results, combatants, manual_flags)
+    consolidate_results!(planet_results, combatants, manual_flags, directives)
   end
 
   # ----------------------------------------------------------------------------
@@ -278,6 +278,8 @@ class CombatEngine
       warrior_focus = VALID_WARRIOR_FOCUS.include?(entry['warrior_focus'].to_s) ? entry['warrior_focus'].to_s : 'all'
       retreat_policy = VALID_RETREAT_POLICIES.include?(entry['retreat_policy'].to_s) ? entry['retreat_policy'].to_s : 'standard'
       retreat_loss_pct = entry['retreat_loss_pct'].present? ? entry['retreat_loss_pct'].to_i.clamp(10, 95) : 50
+      raw_dest_id = entry['retreat_destination_planet_id'].to_i
+      retreat_dest_id = raw_dest_id > 0 && Planet.exists?(id: raw_dest_id) ? raw_dest_id : nil
       fire_mode = VALID_FIRE_MODES.include?(entry['fire_mode'].to_s) ? entry['fire_mode'].to_s : 'auto'
 
       sanitized[sq_id] = {
@@ -290,6 +292,7 @@ class CombatEngine
         warrior_focus: warrior_focus,
         retreat_policy: retreat_policy,
         retreat_loss_pct: retreat_loss_pct,
+        retreat_destination_planet_id: retreat_dest_id,
         protect_result_ids: protect_ids,
         hold_ordnance_for_types: hold_types,
         fire_mode: fire_mode
@@ -310,6 +313,7 @@ class CombatEngine
       warrior_focus: 'all',
       retreat_policy: 'standard',
       retreat_loss_pct: 50,
+      retreat_destination_planet_id: nil,
       protect_result_ids: [],
       hold_ordnance_for_types: [],
       fire_mode: 'auto'
@@ -695,7 +699,7 @@ class CombatEngine
 
       should_retreat = case policy
                        when 'immediate'
-                         volley_num >= 1
+                         volley_num >= 2
                        when 'on_loss_threshold'
                          loss_ratio >= (directive[:retreat_loss_pct] / 100.0)
                        else
@@ -705,8 +709,14 @@ class CombatEngine
       next unless should_retreat
 
       active_squad_units.select(&:can_flee).each do |unit|
-        required_volleys = policy == 'immediate' ? 0 : (unit.speed >= 80 ? 2 : 3)
-        unit.state = :fled if unit.volleys_under_fire >= required_volleys
+        if policy == 'immediate'
+          # Toma ao menos 1 voleio (volley_num >= 2) e no máximo 2 voleios (volley_num >= 3)
+          can_jump_now = (volley_num >= 3) || unit.speed >= 80 || unit.volleys_under_fire >= 1
+          unit.state = :fled if can_jump_now
+        else
+          required_volleys = unit.speed >= 80 ? 2 : 3
+          unit.state = :fled if unit.volleys_under_fire >= required_volleys
+        end
       end
     end
   end
@@ -1128,7 +1138,7 @@ class CombatEngine
   # CONSOLIDAÇÃO FINAL NO RESULT (blasted, fled, captured, captor_id, blocked)
   # ----------------------------------------------------------------------------
 
-  def consolidate_results!(planet_results, combatants, manual_flags)
+  def consolidate_results!(planet_results, combatants, manual_flags, directives)
     by_result_id = combatants.group_by(&:result_id)
 
     planet_results.each do |res|
@@ -1176,6 +1186,12 @@ class CombatEngine
         captor_id: captor_id,
         blocked: is_blocked
       }
+
+      if fled > 0
+        dir = directives[res.squad_id]
+        dest_id = dir && dir[:retreat_destination_planet_id]
+        attrs[:destination_id] = dest_id if dest_id.present?
+      end
 
       if non_groupable
         unit = units.first
