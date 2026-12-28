@@ -26,6 +26,10 @@ class Result < ApplicationRecord
     armory
   end
 
+  def can_flee_with_carrier?
+    carrier_id.present?
+  end
+
   def movable?
     return false unless fleet
     return false if blocked? || in_production?
@@ -99,7 +103,8 @@ class Result < ApplicationRecord
   end
 
   def movable_if_fled
-    return errors.add(:fled, 'unit cannot flee without hyperdrive or valid routes') if fled.to_i > 0 && !movable?
+    return errors.add(:fled, 'unit cannot flee without hyperdrive or valid routes') if fled.to_i > 0 && !movable? && !can_flee_with_carrier?
+
     true
   end
 
@@ -122,7 +127,7 @@ class Result < ApplicationRecord
 
   def sanitize_unmovable_flee
     return unless allow_ai_resolution
-    return if fled.to_i <= 0 || movable?
+    return if fled.to_i <= 0 || movable? || can_flee_with_carrier?
 
     self.fled = 0
   end

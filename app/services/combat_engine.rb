@@ -381,13 +381,18 @@ class CombatEngine
     end
   end
 
-  # Warriors livres podem bloquear ou capturar APENAS 1 alvo espacial (CapitalShip ou Facility) por turno
+  # Warriors livres podem bloquear ou capturar APENAS 1 alvo espacial (CapitalShip ou Facility) por turno.
+  # Se morrerem tentando, NÃO capturam e NÃO bloqueiam o alvo.
   def resolve_warrior_infiltration_captures!(combatants, directives, distance_km)
     directives.each do |sq_id, dir|
       next unless %w[capture block].include?(dir[:post_space_action])
 
       available_warriors = combatants.select do |c|
-        c.squad_id == sq_id && c.type == 'Warrior' && c.active_combatant? && !c.used_special_action
+        c.squad_id == sq_id &&
+          c.type == 'Warrior' &&
+          c.carrier_result_id.nil? &&
+          c.active_combatant? &&
+          !c.used_special_action
       end
       next if available_warriors.empty?
 
@@ -427,8 +432,6 @@ class CombatEngine
           target.state = :captured
           target.captor_id = sq_id
           target.blocked = true
-        else
-          target.blocked = true
         end
       end
     end
@@ -458,7 +461,19 @@ class CombatEngine
           end
         end
       elsif carrier_units.any? { |c| c.state == :fled }
-        passengers.each { |p| p.state = :fled }
+        fled_carriers = carrier_units.count { |c| c.state == :fled }
+        total_carriers = [carrier_units.size, 1].max
+        flee_ratio = fled_carriers.to_f / total_carriers
+        fleeing_passenger_count = (passengers.size * flee_ratio).ceil.clamp(0, passengers.size)
+
+        passengers.each_with_index do |p, idx|
+          if p.terrain == 'Space'
+            # Unidades Space são desembarcadas obrigatoriamente
+            p.carrier_result_id = nil unless ground_locked
+          elsif idx < fleeing_passenger_count
+            p.state = :fled
+          end
+        end
       end
     end
 
@@ -518,7 +533,9 @@ class CombatEngine
     end
 
     unless ground_locked
-      embarked_winner_troops.select(&:alive?).each { |c| c.carrier_result_id = nil }
+      embarked_winner_troops.select { |c| c.alive? && !c.used_special_action }.each do |c|
+        c.carrier_result_id = nil
+      end
     end
   end
 
@@ -526,7 +543,7 @@ class CombatEngine
     return unless target.capturable_or_blockable?
 
     boarding_pool = embarked_winner_troops.select do |c|
-      c.active_combatant? && GROUND_TYPES.include?(c.type) && !(c.type == 'Warrior' && c.used_special_action)
+      c.active_combatant? && GROUND_TYPES.include?(c.type) && !c.used_special_action
     end
     enemy_garrison = combatants.select { |c| c.carrier_result_id == target.result_id && c.alive? }
 
@@ -546,14 +563,13 @@ class CombatEngine
                      )
                    end
 
-    boarding_pool.select { |c| c.type == 'Warrior' }.each { |w| w.used_special_action = true }
+    # Marca todas as tropas que participaram da abordagem como já tendo usado seu palco no turno
+    boarding_pool.each { |c| c.used_special_action = true }
 
     if invasion_won
       target.state = :captured
       target.captor_id = winner_squad_id
       target.blocked = true
-    else
-      target.blocked = true if alive_capital_ships.any? || target.blocked
     end
   end
 
@@ -620,14 +636,18 @@ class CombatEngine
   def resolve_stage_2_ground!(combatants, directives, distance_km)
     MAX_VOLLEYS.times do |volley_idx|
       volley_num = volley_idx + 1
-      ground_units = combatants.select { |c| c.terrain == 'Ground' && c.carrier_result_id.nil? && c.alive? }
+      ground_units = combatants.select do |c|
+        c.terrain == 'Ground' && c.carrier_result_id.nil? && c.alive? && !c.used_special_action
+      end
       active_ground = ground_units.select(&:active_combatant?)
 
       break if active_ground.map(&:squad_id).uniq.size <= 1
 
       process_retreats_by_squad!(ground_units, combatants, directives, volley_num, domain: :ground)
 
-      active_ground = combatants.select { |c| c.terrain == 'Ground' && c.carrier_result_id.nil? && c.alive? && c.active_combatant? }
+      active_ground = combatants.select do |c|
+        c.terrain == 'Ground' && c.carrier_result_id.nil? && c.alive? && !c.used_special_action && c.active_combatant?
+      end
       break if active_ground.map(&:squad_id).uniq.size <= 1
 
       execute_simultaneous_volley!(
@@ -851,7 +871,7 @@ class CombatEngine
       end
     when :stage_2
       all_combatants.select do |t|
-        t.terrain == 'Ground' && t.carrier_result_id.nil? && t.alive? && t.squad_id != shooter.squad_id
+        t.terrain == 'Ground' && t.carrier_result_id.nil? && t.alive? && !t.used_special_action && t.squad_id != shooter.squad_id
       end
     else
       []

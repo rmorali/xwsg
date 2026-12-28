@@ -9,7 +9,8 @@ class ApplyResult
 
   def apply!
     @result.allow_ai_resolution = true
-    effective_fled = @result.movable? ? @result.fled.to_i : 0
+    can_flee = @result.movable? || @result.carrier_id.present?
+    effective_fled = can_flee ? @result.fled.to_i : 0
     remaining = [@result.quantity.to_i - @result.blasted.to_i - effective_fled - @result.captured.to_i, 0].max
     @result.update!(fled: effective_fled, final_quantity: remaining)
 
@@ -54,7 +55,6 @@ class ApplyResult
   def flee!
     return unless @result.movable?
 
-    unload_carrier
     fled_qty = [@result.fled.to_i, @fleet.quantity.to_i].min
     return if fled_qty <= 0
 
@@ -67,7 +67,9 @@ class ApplyResult
     end
     destination_planet = best_routes[rand(best_routes.count)] if best_routes.count > 0
 
+    original_qty = [@fleet.quantity.to_i, 1].max
     remaining_qty = [@fleet.quantity.to_i - fled_qty, 0].max
+    flee_ratio = fled_qty.to_f / original_qty
 
     if remaining_qty.zero?
       @fleet.update!(
@@ -75,6 +77,7 @@ class ApplyResult
         carrier_id: nil,
         destination_id: nil
       )
+      move_cargo_with_fleeing_carrier!(@fleet, destination_planet, flee_ratio: 1.0)
     else
       @fleet.update!(quantity: remaining_qty)
       fleeing_fleet = @fleet.dup
@@ -84,6 +87,7 @@ class ApplyResult
         carrier_id: nil,
         destination_id: nil
       )
+      move_cargo_with_fleeing_carrier!(fleeing_fleet, destination_planet, flee_ratio: flee_ratio)
     end
   end
 
@@ -137,6 +141,48 @@ class ApplyResult
   end
 
   private
+
+  def move_cargo_with_fleeing_carrier!(destination_carrier, destination_planet, flee_ratio:)
+    @fleet.cargo.to_a.each do |cargo_fleet|
+      # Unidades Space são desembarcadas obrigatoriamente e não acompanham o carrier no salto
+      if cargo_fleet.unit&.terrain.to_s.casecmp('Space').zero?
+        cargo_fleet.update!(carrier_id: nil)
+        next
+      end
+
+      cargo_qty = cargo_fleet.quantity.to_i
+      next if cargo_qty <= 0
+
+      if flee_ratio >= 1.0
+        cargo_fleet.update!(
+          planet: destination_planet,
+          carrier_id: destination_carrier.id,
+          destination_id: nil
+        )
+      else
+        move_qty = (cargo_qty * flee_ratio).ceil.clamp(0, cargo_qty)
+        next if move_qty <= 0
+
+        left_qty = [cargo_qty - move_qty, 0].max
+        if left_qty.zero?
+          cargo_fleet.update!(
+            planet: destination_planet,
+            carrier_id: destination_carrier.id,
+            destination_id: nil
+          )
+        else
+          cargo_fleet.update!(quantity: left_qty)
+          fleeing_cargo = cargo_fleet.dup
+          fleeing_cargo.update!(
+            quantity: move_qty,
+            planet: destination_planet,
+            carrier_id: destination_carrier.id,
+            destination_id: nil
+          )
+        end
+      end
+    end
+  end
 
   def fleet_in_production?(fleet)
     if fleet.respond_to?(:in_production?)
