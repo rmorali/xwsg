@@ -331,7 +331,7 @@ class CombatEngine
       space_units = combatants.select { |c| c.terrain == 'Space' && c.carrier_result_id.nil? && c.alive? }
       active_space = space_units.select(&:active_combatant?)
 
-      break if active_space.map(&:squad_id).uniq.size <= 1
+      break if active_space.empty?
       break if facility_blockade_ready?(active_space, directives)
 
       any_target = active_space.any? do |s|
@@ -342,7 +342,7 @@ class CombatEngine
       process_retreats_by_squad!(space_units, combatants, directives, volley_num, domain: :space)
 
       active_space = combatants.select { |c| c.terrain == 'Space' && c.carrier_result_id.nil? && c.alive? && c.active_combatant? }
-      break if active_space.map(&:squad_id).uniq.size <= 1
+      break if active_space.empty?
       break if facility_blockade_ready?(active_space, directives)
 
       execute_simultaneous_volley!(
@@ -359,7 +359,7 @@ class CombatEngine
   end
 
   # Só encerra antecipadamente para bloqueio quando todas as defesas espaciais inimigas
-  # (além de Facilities) foram derrotadas e há uma CapitalShip ordenada a bloquear.
+  # (além de Facilities) foram derrotadas e há uma CapitalShip ativa ordenada a bloquear.
   def facility_blockade_ready?(active_space, directives)
     squads_with_active = active_space.map(&:squad_id).uniq
     return false unless squads_with_active.size == 2
@@ -468,7 +468,6 @@ class CombatEngine
 
         passengers.each_with_index do |p, idx|
           if p.terrain == 'Space'
-            # Unidades Space são desembarcadas obrigatoriamente
             p.carrier_result_id = nil unless ground_locked
           elsif idx < fleeing_passenger_count
             p.state = :fled
@@ -558,7 +557,6 @@ class CombatEngine
                      )
                    end
 
-    # Marca todas as tropas que participaram da abordagem como já tendo usado seu palco no turno
     boarding_pool.each { |c| c.used_special_action = true }
 
     if invasion_won
@@ -616,7 +614,8 @@ class CombatEngine
           directive: directive,
           distance_km: [distance_km, 3].min,
           splash_candidates: splash_candidates,
-          ion_only_disable: false
+          ion_only_disable: false,
+          effective_ion_mode: 'destroy'
         )
       end
     end
@@ -701,7 +700,6 @@ class CombatEngine
 
       active_squad_units.select(&:can_flee).each do |unit|
         if policy == 'immediate'
-          # Toma ao menos 1 voleio (volley_num >= 2) e no máximo 2 voleios (volley_num >= 3)
           can_jump_now = (volley_num >= 3) || unit.speed >= 80 || unit.volleys_under_fire >= 1
           unit.state = :fled if can_jump_now
         else
@@ -753,10 +751,11 @@ class CombatEngine
       )
       next unless target
 
-      ion_only = (stage == :stage_1) &&
-                 capture_disable_mode_for?(shooter.squad_id, all_combatants, directives) &&
-                 capture_target?(target, directive)
+      disable_active = (stage == :stage_1) &&
+                       capture_or_block_disable_active?(shooter.squad_id, all_combatants, directives) &&
+                       capture_target?(target, directive)
 
+      ion_only = disable_active && squad_has_active_ion_units?(shooter.squad_id, all_combatants)
       use_ordnance = false if ion_only
 
       shots_received[target.uid] += 1
@@ -768,7 +767,8 @@ class CombatEngine
         splash_candidates: squad_enemies.reject { |e| e.uid == target.uid },
         use_ordnance: use_ordnance,
         cmd_mult: cmd_bonus_by_squad[shooter.squad_id] || 1.0,
-        ion_only_disable: ion_only
+        ion_only_disable: ion_only,
+        effective_ion_mode: disable_active ? 'disable' : 'destroy'
       }
     end
 
@@ -786,7 +786,8 @@ class CombatEngine
         directive: directive,
         distance_km: distance_km,
         splash_candidates: atk[:splash_candidates],
-        ion_only_disable: atk[:ion_only_disable]
+        ion_only_disable: atk[:ion_only_disable],
+        effective_ion_mode: atk[:effective_ion_mode]
       )
     end
   end
@@ -805,6 +806,13 @@ class CombatEngine
       idx = prio_ids.index(s.result_id)
       prio_rank = idx.nil? ? 999 : idx
       [prio_rank, -(s.speed + s.acceleration), s.uid]
+    end
+  end
+
+  def squad_has_active_capital_ship?(squad_id, all_combatants)
+    all_combatants.any? do |c|
+      c.squad_id == squad_id && c.terrain == 'Space' && c.carrier_result_id.nil? &&
+        c.active_combatant? && c.type == 'CapitalShip'
     end
   end
 
@@ -830,6 +838,16 @@ class CombatEngine
     dir[:post_space_action] == 'capture' && squad_has_capture_force?(squad_id, all_combatants)
   end
 
+  def block_disable_mode_for?(squad_id, all_combatants, directives)
+    dir = directives[squad_id] || default_directive(squad_id)
+    dir[:post_space_action] == 'block' && squad_has_active_capital_ship?(squad_id, all_combatants)
+  end
+
+  def capture_or_block_disable_active?(squad_id, all_combatants, directives)
+    capture_disable_mode_for?(squad_id, all_combatants, directives) ||
+      block_disable_mode_for?(squad_id, all_combatants, directives)
+  end
+
   def capture_target?(target, directive)
     return false unless target.capturable_or_blockable?
 
@@ -848,15 +866,15 @@ class CombatEngine
     case stage
     when :stage_1
       directive = directives[shooter.squad_id] || default_directive(shooter.squad_id)
-      action = directive[:post_space_action]
       disable_for_capture = capture_disable_mode_for?(shooter.squad_id, all_combatants, directives)
-      has_ion_allies = squad_has_active_ion_units?(shooter.squad_id, all_combatants)
+      disable_for_block   = block_disable_mode_for?(shooter.squad_id, all_combatants, directives)
+      has_ion_allies      = squad_has_active_ion_units?(shooter.squad_id, all_combatants)
 
       all_combatants.select do |t|
         next false unless t.terrain == 'Space' && t.carrier_result_id.nil? && t.alive? && t.squad_id != shooter.squad_id
-        next false if action == 'block' && t.type == 'Facility' && t.blocked
 
-        if disable_for_capture && capture_target?(t, directive)
+        if (disable_for_capture || disable_for_block) && capture_target?(t, directive)
+          # Só poupa o alvo bloqueado se o atacante ainda tiver condição de capturá-lo ou bloqueá-lo
           next false if t.blocked
 
           other_active = all_combatants.any? do |o|
@@ -865,7 +883,7 @@ class CombatEngine
           end
           next false if other_active
 
-          next false if has_ion_allies && shooter.ion_attack <= 0
+          next false if disable_for_capture && has_ion_allies && shooter.ion_attack <= 0
         end
 
         true
@@ -942,19 +960,19 @@ class CombatEngine
   # CÁLCULO DE DANO (1x1 PARA LASER/ÍON + CLEAVE DE 12% ORDNANCE E 15% SIEGE)
   # ----------------------------------------------------------------------------
 
-  def apply_shooter_damage_to_target!(shooter:, target:, use_ordnance:, cmd_mult:, directive:, distance_km:, splash_candidates: [], ion_only_disable: false)
+  def apply_shooter_damage_to_target!(shooter:, target:, use_ordnance:, cmd_mult:, directive:, distance_km:, splash_candidates: [], ion_only_disable: false, effective_ion_mode: 'destroy')
     return unless target&.alive?
 
     vet_mult = 1.0 + ([shooter.level - 1, 0].max * 0.03).clamp(0.0, 0.30)
     dist_mods = distance_modifiers_for(shooter: shooter, distance_km: distance_km)
-    ion_mode = ion_only_disable ? 'disable' : directive[:ion_mode]
+    ion_mode = ion_only_disable ? 'disable' : effective_ion_mode
 
     raw_laser = ion_only_disable ? 0.0 : (shooter.laser_attack * LASER_BASE_MULT * rand(0.95..1.05) * vet_mult * cmd_mult * dist_mods[:laser])
     raw_ion   = shooter.ion_attack * ION_BASE_MULT * rand(0.95..1.05) * vet_mult * cmd_mult
     raw_ord   = (!ion_only_disable && use_ordnance) ? (shooter.ordnance_attack * ORDNANCE_BASE_MULT * rand(0.95..1.05) * vet_mult * cmd_mult * dist_mods[:ordnance]) : 0.0
 
     target.volleys_under_fire += 1
-    preserve_for_capture = should_preserve_target_hull?(target, directive)
+    preserve_for_capture = (ion_mode == 'disable') && should_preserve_target_hull?(target, directive)
 
     evasion = compute_evasion(shooter: shooter, target: target, is_ordnance: false, distance_km: distance_km)
     ord_evasion = compute_evasion(shooter: shooter, target: target, is_ordnance: true, distance_km: distance_km)
@@ -967,7 +985,8 @@ class CombatEngine
         primary_target: target,
         splash_damage: eff_ord * ORDNANCE_CLEAVE_RATIO,
         candidates: splash_candidates,
-        directive: directive
+        directive: directive,
+        ion_mode: ion_mode
       )
     end
 
@@ -1019,13 +1038,14 @@ class CombatEngine
         apply_siege_cleave!(
           splash_damage: siege_bonus * SIEGE_CLEAVE_RATIO,
           candidates: splash_candidates,
-          directive: directive
+          directive: directive,
+          ion_mode: ion_mode
         )
       end
     end
   end
 
-  def apply_ordnance_cleave!(primary_target:, splash_damage:, candidates:, directive:)
+  def apply_ordnance_cleave!(primary_target:, splash_damage:, candidates:, directive:, ion_mode: 'destroy')
     return if splash_damage <= 0.1 || candidates.blank?
 
     alive_secondary = candidates.select { |c| c.alive? && c.uid != primary_target.uid }
@@ -1037,12 +1057,12 @@ class CombatEngine
     end.first(ORDNANCE_CLEAVE_MAX_TARGETS)
 
     targets.each do |sec_target|
-      preserve = should_preserve_target_hull?(sec_target, directive)
+      preserve = (ion_mode == 'disable') && should_preserve_target_hull?(sec_target, directive)
       apply_hull_shield_damage!(target: sec_target, damage: splash_damage, preserve_hull: preserve)
     end
   end
 
-  def apply_siege_cleave!(splash_damage:, candidates:, directive:)
+  def apply_siege_cleave!(splash_damage:, candidates:, directive:, ion_mode: 'destroy')
     return if splash_damage <= 0.1 || candidates.blank?
 
     alive_ground_secondary = candidates.select { |c| c.alive? && c.terrain == 'Ground' }
@@ -1054,7 +1074,7 @@ class CombatEngine
     end.first(SIEGE_CLEAVE_MAX_TARGETS)
 
     targets.each do |sec_target|
-      preserve = should_preserve_target_hull?(sec_target, directive)
+      preserve = (ion_mode == 'disable') && should_preserve_target_hull?(sec_target, directive)
       apply_hull_shield_damage!(target: sec_target, damage: splash_damage, preserve_hull: preserve)
     end
   end
