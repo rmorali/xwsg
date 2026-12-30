@@ -39,7 +39,7 @@ class Result < ApplicationRecord
   end
 
   def moving?
-    true if destination
+    destination.present?
   end
 
   def in_production?

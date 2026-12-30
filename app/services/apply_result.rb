@@ -1,10 +1,11 @@
 class ApplyResult
-  attr_reader :captured_fleet_ids
+  attr_reader :captured_fleet_ids, :blocked_fleet_ids
 
   def initialize(result)
     @result = result
     @fleet = @result.fleet
     @captured_fleet_ids = []
+    @blocked_fleet_ids = []
   end
 
   def apply!
@@ -36,6 +37,7 @@ class ApplyResult
     return if @result.blocked.nil?
 
     @fleet.update(blocked: @result.blocked)
+    @blocked_fleet_ids << @fleet.id if @result.blocked
   end
 
   def blast!

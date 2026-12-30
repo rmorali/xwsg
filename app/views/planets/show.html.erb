@@ -35,6 +35,13 @@
       <% fleet = round.results.select { |r| r.planet_id == @planet.id } %>
       <% next if fleet.empty? %>
 
+      <%
+        fleet_ids = fleet.map(&:id)
+        cargo_by_carrier = fleet.select { |u| u.carrier_id.present? }.group_by(&:carrier_id)
+        root_units = fleet.select { |u| u.carrier_id.nil? || !fleet_ids.include?(u.carrier_id) }
+        ordered_fleet = root_units.flat_map { |u| [u, *cargo_by_carrier[u.id]] }
+      %>
+
       <% is_current_round  = (round == @round && !round.finished?) %>
       <% is_active_combat  = (is_current_round && round.space_combat? && !round.combat_simulated?) %>
       <% inputs_unlocked   = (is_active_combat && manual_combats_enabled) %>
@@ -85,7 +92,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <% fleet.each do |unit| %>
+                    <% ordered_fleet.each do |unit| %>
                       <% movable_unit = unit.movable? %>
                       <tr class="combat-unit-row <%= 'combat-unit-row--blocked' if unit.blocked? %>"
                           data-quantity="<%= unit.quantity.to_i %>">

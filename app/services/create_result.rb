@@ -13,7 +13,9 @@ class CreateResult
       active_fleets = p.fleets.reload.alive.to_a
 
       active_fleets.each do |f|
-        f.update(level: f.level.to_i + 1)
+        unless f.in_production? || f.blocked?
+          f.update(level: f.level.to_i + 1)
+        end
 
         current_shield = f.shield.nil? ? f.unit&.shield : f.shield
         current_hull   = f.hull.nil? ? f.unit&.hull : f.hull

@@ -533,7 +533,7 @@ class GeminiService
   end
 
   def post_to_gemini(model:, api_key:, system_prompt:, user_prompt:, temperature:, max_output_tokens:, response_mime_type:, response_schema:, disable_thinking:, thinking_budget: nil, read_timeout: NARRATIVE_READ_TIMEOUT)
-    uri = URI("#{BASE_URL}/#{model}:generateContent?key=#{api_key}")
+    uri = URI("#{BASE_URL}/#{model}:generateContent")
     http = build_http(uri, read_timeout: read_timeout)
 
     gen_config = {
@@ -562,7 +562,12 @@ class GeminiService
       generationConfig: gen_config
     }
 
-    request = Net::HTTP::Post.new(uri.request_uri, 'Content-Type' => 'application/json', 'Connection' => 'close')
+    request = Net::HTTP::Post.new(
+      uri.request_uri,
+      'Content-Type' => 'application/json',
+      'x-goog-api-key' => api_key,
+      'Connection' => 'close'
+    )
     request.body = payload.to_json
 
     response = http.request(request)
@@ -576,9 +581,10 @@ class GeminiService
     cached = Rails.cache.read('gemini_discovered_flash_models_v2')
     return cached if cached.is_a?(Array) && cached.any?
 
-    uri = URI("#{BASE_URL}?key=#{api_key}")
+    uri = URI(BASE_URL)
     http = build_http(uri, read_timeout: 10)
-    response = http.request(Net::HTTP::Get.new(uri.request_uri))
+    request = Net::HTTP::Get.new(uri.request_uri, 'x-goog-api-key' => api_key)
+    response = http.request(request)
     return [] unless response.is_a?(Net::HTTPSuccess)
 
     models = JSON.parse(response.body)['models'] || []
@@ -609,7 +615,6 @@ class GeminiService
     http = Net::HTTP.new(uri.host, uri.port)
     http.ipaddr = resolve_ipv4(uri.host)
     http.use_ssl = true
-    http.verify_mode = OpenSSL::SSL::VERIFY_NONE if Gem.win_platform?
     http.open_timeout = HTTP_OPEN_TIMEOUT
     http.read_timeout = read_timeout
     http

@@ -1,6 +1,5 @@
 class GameLogic
   RECOVERY_RATE = 0.20
-  GROUND_UNIT_TYPES = %w[Trooper Infantry Artillery GroundArmy].freeze
   MIN_HOME_WORLD_HOPS = 3 # ao menos 2 planetas entre home worlds
   MIN_OTHER_PLANET_HOPS = 2 # ao menos 1 planeta de distância (não adjacentes)
   MAX_ALLOCATION_ATTEMPTS = 50
@@ -96,16 +95,21 @@ class GameLogic
     previously_blocked_ids = Fleet.where(blocked: true).pluck(:id)
     results = Result.where(round: @round).includes(:unit, :fleet).to_a
 
+    # Processa carriers (carrier_id nil) antes das unidades embarcadas
+    ordered_results = results.sort_by { |r| [r.carrier_id.present? ? 1 : 0, r.id] }
+
     # 3. Aplica baixas, fugas, capturas, danos de shield/hull e novos bloqueios deste turno
     captured_ids_this_turn = []
-    results.each do |result|
+    blocked_ids_this_turn = []
+    ordered_results.each do |result|
       applier = ApplyResult.new(result)
       applier.apply!
       captured_ids_this_turn.concat(applier.captured_fleet_ids)
+      blocked_ids_this_turn.concat(applier.blocked_fleet_ids)
     end
 
-    # 4. Libera bloqueios do turno anterior (expiram após 1 rodada completa, salvo se capturada novamente neste turno)
-    ids_to_unblock = previously_blocked_ids - captured_ids_this_turn.uniq
+    # 4. Libera bloqueios do turno anterior (expiram após 1 rodada completa, salvo se capturada ou bloqueada novamente neste turno)
+    ids_to_unblock = previously_blocked_ids - (captured_ids_this_turn + blocked_ids_this_turn).uniq
     Fleet.where(id: ids_to_unblock).update_all(blocked: false) if ids_to_unblock.any?
 
     # 5. Recuperação gradual de até 20% por turno (apenas unidades não agrupáveis):
@@ -310,7 +314,7 @@ class GameLogic
     return false unless unit
     return false if unit.type == 'Warrior'
 
-    unit.terrain.to_s.casecmp('ground').zero? || GROUND_UNIT_TYPES.include?(unit.type)
+    unit.terrain.to_s.casecmp('ground').zero? || CombatEngine::GROUND_TYPES.include?(unit.type)
   end
 
   def group_all_planets!
