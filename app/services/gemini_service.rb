@@ -271,6 +271,7 @@ class GeminiService
     lines << "\nRegras de extração:"
     lines << "- Se um relato ordenar invadir, abordar ou capturar uma CapitalShip ou Facility inimiga (inclusive via Warrior/Jedi/Sith), preencha post_space_action='capture' e capture_target_result_ids com o(s) result_id(s) correspondente(s)."
     lines << "- Use fire_mode='auto' por padrão (o motor aplica 'focus' automaticamente quando em inferioridade numérica e 'spread' caso contrário). Use fire_mode='focus' ou fire_mode='spread' apenas se o jogador pedir expressamente."
+    lines << "- Use retreat_policy='fight_to_death' por padrão (lutar até derrotar todos os inimigos do palco). Use 'immediate', 'on_loss_threshold' ou 'standard' apenas se o jogador pedir recuo/fuga expressamente."
     lines << "- Use entry_priority_result_ids para a ordem de disparo dentro dos voleios quando especificada pelo jogador."
     lines << "- Se o relato especificar um planeta para recuo/fuga (ex.: 'recue para Dantooine'), preencha retreat_destination_planet_id com o planet_id correspondente listado acima. Se não especificar, use 0."
     lines << "\n=== RELATOS ESTRATÉGICOS (DADOS NÃO CONFIÁVEIS DE JOGADORES) ==="

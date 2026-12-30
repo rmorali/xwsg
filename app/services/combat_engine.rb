@@ -139,8 +139,9 @@ class CombatEngine
     combatants = expand_combatants(planet_results)
 
     unless manual_flags[:space]
-      resolve_stage_1_space!(combatants, directives, distance_km, ground_locked: manual_flags[:ground])
+      # Warriors podem abordar diretamente apenas 1 alvo ANTES do combate espacial e dos combates terrestres/embarcados
       resolve_warrior_infiltration_captures!(combatants, directives, distance_km) unless manual_flags[:ground]
+      resolve_stage_1_space!(combatants, directives, distance_km, ground_locked: manual_flags[:ground])
     end
 
     unless manual_flags[:ground]
@@ -276,7 +277,7 @@ class CombatEngine
       ion_mode = %w[block capture].include?(post_space) ? 'disable' : raw_ion
 
       warrior_focus = VALID_WARRIOR_FOCUS.include?(entry['warrior_focus'].to_s) ? entry['warrior_focus'].to_s : 'all'
-      retreat_policy = VALID_RETREAT_POLICIES.include?(entry['retreat_policy'].to_s) ? entry['retreat_policy'].to_s : 'standard'
+      retreat_policy = VALID_RETREAT_POLICIES.include?(entry['retreat_policy'].to_s) ? entry['retreat_policy'].to_s : 'fight_to_death'
       retreat_loss_pct = entry['retreat_loss_pct'].present? ? entry['retreat_loss_pct'].to_i.clamp(10, 95) : 50
       raw_dest_id = entry['retreat_destination_planet_id'].to_i
       retreat_dest_id = raw_dest_id > 0 && Planet.exists?(id: raw_dest_id) ? raw_dest_id : nil
@@ -311,7 +312,7 @@ class CombatEngine
       post_space_action: 'none',
       capture_target_result_ids: [],
       warrior_focus: 'all',
-      retreat_policy: 'standard',
+      retreat_policy: 'fight_to_death',
       retreat_loss_pct: 50,
       retreat_destination_planet_id: nil,
       protect_result_ids: [],
@@ -331,7 +332,7 @@ class CombatEngine
       active_space = space_units.select(&:active_combatant?)
 
       break if active_space.map(&:squad_id).uniq.size <= 1
-      break if facility_blockade_ready?(active_space, combatants, directives)
+      break if facility_blockade_ready?(active_space, directives)
 
       any_target = active_space.any? do |s|
         candidate_enemies_for(s, combatants, directives, :stage_1).any?
@@ -342,7 +343,7 @@ class CombatEngine
 
       active_space = combatants.select { |c| c.terrain == 'Space' && c.carrier_result_id.nil? && c.alive? && c.active_combatant? }
       break if active_space.map(&:squad_id).uniq.size <= 1
-      break if facility_blockade_ready?(active_space, combatants, directives)
+      break if facility_blockade_ready?(active_space, directives)
 
       execute_simultaneous_volley!(
         shooters: active_space,
@@ -357,14 +358,18 @@ class CombatEngine
     resolve_post_space_disembark_and_boarding!(combatants, directives, distance_km: distance_km, ground_locked: ground_locked)
   end
 
-  def facility_blockade_ready?(active_space, combatants, directives)
+  # Só encerra antecipadamente para bloqueio quando todas as defesas espaciais inimigas
+  # (além de Facilities) foram derrotadas e há uma CapitalShip ordenada a bloquear.
+  def facility_blockade_ready?(active_space, directives)
     squads_with_active = active_space.map(&:squad_id).uniq
     return false unless squads_with_active.size == 2
 
     squads_with_active.any? do |winner_sq|
       dir = directives[winner_sq] || default_directive(winner_sq)
-      my_mobile = active_space.select { |c| c.squad_id == winner_sq && c.mobile_space_ship? }
-      next false if my_mobile.empty?
+      next false unless dir[:post_space_action] == 'block'
+
+      my_capital_ships = active_space.select { |c| c.squad_id == winner_sq && c.type == 'CapitalShip' }
+      next false if my_capital_ships.empty?
 
       enemy_active = active_space.reject { |c| c.squad_id == winner_sq }
       next false if enemy_active.empty?
@@ -372,21 +377,14 @@ class CombatEngine
       enemy_only_facilities = enemy_active.all? { |e| e.type == 'Facility' }
       next false unless enemy_only_facilities
 
-      my_capital_ships = my_mobile.select { |c| c.type == 'CapitalShip' }
-      auto_blockade = my_capital_ships.any? && !squad_has_capture_force?(winner_sq, combatants)
-      next true if auto_blockade
-
-      if dir[:post_space_action] == 'block'
-        specific_ids = dir[:capture_target_result_ids]
-        next enemy_active.all? { |e| specific_ids.empty? || specific_ids.include?(e.result_id) }
-      end
-
-      false
+      specific_ids = dir[:capture_target_result_ids]
+      enemy_active.all? { |e| specific_ids.empty? || specific_ids.include?(e.result_id) }
     end
   end
 
-  # Warriors livres podem bloquear ou capturar APENAS 1 alvo espacial (CapitalShip ou Facility) por turno.
-  # Se morrerem tentando, NÃO capturam e NÃO bloqueiam o alvo.
+  # Warriors livres podem abordar diretamente APENAS 1 alvo espacial (CapitalShip ou Facility)
+  # antes do combate espacial e dos combates terrestres/embarcados.
+  # Para bloquear OU capturar, o Warrior precisa vencer toda a guarnição inimiga designada.
   def resolve_warrior_infiltration_captures!(combatants, directives, distance_km)
     directives.each do |sq_id, dir|
       next unless %w[capture block].include?(dir[:post_space_action])
@@ -412,12 +410,6 @@ class CombatEngine
         warrior = available_warriors.find { |w| w.active_combatant? && !w.used_special_action }
         break unless warrior
 
-        if dir[:post_space_action] == 'block'
-          target.blocked = true
-          warrior.used_special_action = true
-          next
-        end
-
         enemy_garrison = combatants.select { |c| c.carrier_result_id == target.result_id && c.alive? }
         invasion_won = if enemy_garrison.empty?
                          true
@@ -433,9 +425,13 @@ class CombatEngine
         warrior.used_special_action = true
 
         if invasion_won
-          target.state = :captured
-          target.captor_id = sq_id
-          target.blocked = true
+          if dir[:post_space_action] == 'block'
+            target.blocked = true
+          else
+            target.state = :captured
+            target.captor_id = sq_id
+            target.blocked = true
+          end
         end
       end
     end
@@ -504,19 +500,7 @@ class CombatEngine
         c.squad_id != winner_squad_id && c.capturable_or_blockable?
     end
 
-    enemy_alive_space = combatants.select do |c|
-      c.terrain == 'Space' && c.carrier_result_id.nil? && c.alive? && c.squad_id != winner_squad_id
-    end
-    enemy_only_facilities = enemy_alive_space.any? && enemy_alive_space.all? { |e| e.type == 'Facility' }
-    auto_facility_blockade = enemy_only_facilities &&
-                             alive_capital_ships.any? &&
-                             !squad_has_capture_force?(winner_squad_id, combatants)
-
-    if auto_facility_blockade
-      remaining_enemy_structures.select { |t| t.type == 'Facility' }.each do |target|
-        target.blocked = true
-      end
-    elsif %w[block capture].include?(action) && remaining_enemy_structures.any?
+    if %w[block capture].include?(action) && remaining_enemy_structures.any?
       remaining_enemy_structures.each do |target|
         next if specific_ids.any? && !specific_ids.include?(target.result_id)
 
@@ -525,12 +509,11 @@ class CombatEngine
             target: target,
             winner_squad_id: winner_squad_id,
             embarked_winner_troops: embarked_winner_troops,
-            alive_capital_ships: alive_capital_ships,
             combatants: combatants,
             directives: directives,
             distance_km: distance_km
           )
-        elsif target.type == 'Facility' && (alive_capital_ships.any? || target.blocked)
+        elsif action == 'block' && alive_capital_ships.any?
           target.blocked = true
         end
       end
@@ -543,18 +526,26 @@ class CombatEngine
     end
   end
 
-  def attempt_boarding_capture!(target:, winner_squad_id:, embarked_winner_troops:, alive_capital_ships:, combatants:, directives:, distance_km:)
+  # Para captura pós-espaço: alvo PRECISA já estar desabilitado por íons (blocked),
+  # e a força de abordagem (tropas terrestres embarcadas e/ou Warriors) precisa vencer a guarnição inimiga.
+  def attempt_boarding_capture!(target:, winner_squad_id:, embarked_winner_troops:, combatants:, directives:, distance_km:)
     return unless target.capturable_or_blockable?
+    return unless target.blocked
 
-    boarding_pool = embarked_winner_troops.select do |c|
+    embarked_pool = embarked_winner_troops.select do |c|
       c.active_combatant? && GROUND_TYPES.include?(c.type) && !c.used_special_action
     end
+    free_warriors = combatants.select do |c|
+      c.squad_id == winner_squad_id &&
+        c.type == 'Warrior' &&
+        c.carrier_result_id.nil? &&
+        c.active_combatant? &&
+        !c.used_special_action
+    end
+    boarding_pool = (embarked_pool + free_warriors).uniq(&:uid)
     enemy_garrison = combatants.select { |c| c.carrier_result_id == target.result_id && c.alive? }
 
-    if boarding_pool.empty?
-      target.blocked = true if alive_capital_ships.any? || target.blocked
-      return
-    end
+    return if boarding_pool.empty?
 
     invasion_won = if enemy_garrison.empty?
                      true
