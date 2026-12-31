@@ -13,7 +13,12 @@ class CreateResult
       active_fleets = p.fleets.reload.alive.to_a
 
       active_fleets.each do |f|
-        unless f.in_production? || f.blocked?
+        if f.blocked?
+          f.update_column(:blocked, false)
+          f.blocked = false
+        end
+
+        unless f.in_production?
           f.update(level: f.level.to_i + 1)
         end
 
@@ -35,7 +40,7 @@ class CreateResult
           armament: f.armament,
           shield: current_shield,
           hull: current_hull,
-          blocked: f.blocked?
+          blocked: false
         )
 
         created_by_fleet_id[f.id] = result
