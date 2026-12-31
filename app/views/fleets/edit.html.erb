@@ -65,13 +65,15 @@
         <% if @fleet.movable? && @round.strategy? %>
           <div class="terminal-move-box">
             <div class="terminal-section-label">COORDENADAS DE SALTO HIPERESPACIAL</div>
+            <% destination_options = @destinations.map { |d| [d.name, d.id] } %>
+            <% destination_options.unshift(['Cancelar...', 0]) if @fleet.destination.present? %>
             <%= simple_form_for @fleet, url: url_for(action: 'move') do |f| %>
               <div class="terminal-form-row">
                 <div class="terminal-field-sm">
                   <%= f.input :quantity, collection: 1..@fleet.quantity, label: false, input_html: { class: 't-select' } %>
                 </div>
                 <div class="terminal-field-grow">
-                  <%= f.input :destination, collection: @destinations, label: false, prompt: 'Selecione o destino...', input_html: { class: 't-select' } %>
+                  <%= f.input :destination, collection: destination_options, label: false, prompt: 'Selecione o destino...', input_html: { class: 't-select' } %>
                 </div>
                 <%= f.submit 'SALTAR', class: 't-btn t-btn-primary' %>
               </div>

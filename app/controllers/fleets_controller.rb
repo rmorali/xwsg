@@ -27,8 +27,16 @@ class FleetsController < ApplicationController
 
     @fleet.with_lock do
       @fleet.reload
-      @destination = Planet.find_by(id: fleet_params[:destination].to_i)
-      @quantity = fleet_params[:quantity].to_i
+      raw_destination = fleet_params[:destination].to_s
+
+      if raw_destination == '0'
+        @destination = nil
+        @quantity = 0
+      else
+        @destination = Planet.find_by(id: raw_destination.to_i)
+        @quantity = fleet_params[:quantity].to_i
+      end
+
       MoveFleet.new(@fleet, @quantity, @destination).order!
       GroupFleet.new(planet).group!
       GroupFleet.new(@destination).group! if @destination && @destination != planet
