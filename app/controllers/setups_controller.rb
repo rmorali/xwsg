@@ -132,6 +132,7 @@ class SetupsController < ApplicationController
   def setup_params
     params.require(:setup).permit(
       :planet_income_ratio,
+      :upkeep_rate,
       :initial_credits,
       :initial_planets,
       :initial_wormholes,

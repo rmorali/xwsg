@@ -65,14 +65,14 @@
             </div>
           </div>
 
-          <!-- PRIMEIRA LINHA - COLUNA 2: DOMÍNIO -->
+          <!-- PRIMEIRA LINHA - COLUNA 2: DOMÍNIO & ECONOMIA -->
           <div class="setup-section-block">
             <div class="setup-section-title">
-              <span>🚩 DOMÍNIO</span>
+              <span>🚩 DOMÍNIO & ECONOMIA</span>
               <span class="setup-section-subtitle">SOBERANIA</span>
             </div>
 
-            <div class="setup-fields-row-2">
+            <div class="setup-fields-row-3">
               <div class="t-field-group">
                 <div class="setup-label-row">
                   <label class="t-field-label">FROTA P/ DOMINAR</label>
@@ -99,6 +99,25 @@
                   </info>
                 </div>
                 <%= f.input :planet_income_ratio, collection: (10..100).step(10), label: false, input_html: { class: 't-select', disabled: !is_admin } %>
+              </div>
+
+              <div class="t-field-group">
+                <div class="setup-label-row">
+                  <label class="t-field-label">UPKEEP (%)</label>
+                  <info class="tooltip">
+                    <span class="setup-tip-badge">?</span>
+                    <tip>
+                      <strong class="setup-tip-title">MANUTENÇÃO DE FROTA (UPKEEP)</strong><br>
+                      Percentual inteiro em créditos descontado por turno sobre cada unidade militar ativa (padrão: <code>1%</code>; <code>0</code> desativa a cobrança).
+                    </tip>
+                  </info>
+                </div>
+                <%= f.input :upkeep_rate,
+                            collection: (0..20),
+                            include_blank: false,
+                            selected: @setup.effective_upkeep_rate,
+                            label: false,
+                            input_html: { class: 't-select', disabled: !is_admin } %>
               </div>
             </div>
           </div>

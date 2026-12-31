@@ -42,8 +42,13 @@ class Squad < ApplicationRecord
           end
   end
 
+  def upkeep_rate
+    setup = Setup.current
+    setup ? (setup.effective_upkeep_rate / 100.0) : UPKEEP_RATE
+  end
+
   def upkeep_cost
-    (active_fleet_value * UPKEEP_RATE).round(2).ceil
+    (active_fleet_value * upkeep_rate).round(2).ceil
   end
 
   def apply_upkeep!

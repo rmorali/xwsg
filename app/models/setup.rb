@@ -1,4 +1,6 @@
 class Setup < ApplicationRecord
+  DEFAULT_UPKEEP_RATE = 1
+
   DEFAULT_INFLUENCE_RATIOS = {
     'Armament'       => 1,
     'Artillery'      => 10,
@@ -76,6 +78,9 @@ class Setup < ApplicationRecord
   PROMPT
 
   validates :manual_combats_enabled, inclusion: { in: [true, false] }
+  validates :upkeep_rate,
+            numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 100 },
+            allow_nil: true
 
   after_save :sync_unit_influence_ratios!
 
@@ -93,6 +98,10 @@ class Setup < ApplicationRecord
 
   def effective_narrative_prompt
     narrative_system_prompt.presence || DEFAULT_NARRATIVE_SYSTEM_PROMPT
+  end
+
+  def effective_upkeep_rate
+    (upkeep_rate.nil? ? DEFAULT_UPKEEP_RATE : upkeep_rate).to_i
   end
 
   def effective_influence_ratios
