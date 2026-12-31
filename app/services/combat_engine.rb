@@ -263,6 +263,8 @@ class CombatEngine
       next unless valid_squad_ids.include?(sq_id)
 
       own_result_ids = results_by_squad[sq_id].map(&:id)
+      valid_enemy_ids = planet_results.reject { |r| r.squad_id == sq_id }.map(&:id)
+      valid_enemy_squad_ids = valid_squad_ids - [sq_id]
       valid_cap_ids = capturable_enemy_ids_by_squad[sq_id]
 
       entry_prio = Array(entry['entry_priority_result_ids']).map(&:to_i).select { |id| own_result_ids.include?(id) }.uniq
@@ -270,6 +272,17 @@ class CombatEngine
       target_types = Array(entry['target_priority_types']).map(&:to_s).select { |t| ALL_COMBAT_TYPES.include?(t) }.uniq
       hold_types = Array(entry['hold_ordnance_for_types']).map(&:to_s).select { |t| ALL_COMBAT_TYPES.include?(t) }.uniq
       capture_target_ids = Array(entry['capture_target_result_ids']).map(&:to_i).select { |id| valid_cap_ids.include?(id) }.uniq
+      ignored_squad_ids = Array(entry['ignored_squad_ids']).map(&:to_i).select { |id| valid_enemy_squad_ids.include?(id) }.uniq
+
+      excluded_targets = Array(entry['excluded_targets']).filter_map do |pair|
+        next unless pair.is_a?(Hash)
+
+        atk_id = pair['attacker_result_id'].to_i
+        tgt_id = pair['target_result_id'].to_i
+        next unless own_result_ids.include?(atk_id) && valid_enemy_ids.include?(tgt_id)
+
+        { attacker_result_id: atk_id, target_result_id: tgt_id }
+      end.uniq
 
       post_space = VALID_POST_SPACE.include?(entry['post_space_action'].to_s) ? entry['post_space_action'].to_s : 'none'
       post_space = 'capture' if post_space == 'none' && capture_target_ids.any?
@@ -291,6 +304,8 @@ class CombatEngine
         ion_mode: ion_mode,
         post_space_action: post_space,
         capture_target_result_ids: capture_target_ids,
+        ignored_squad_ids: ignored_squad_ids,
+        excluded_targets: excluded_targets,
         warrior_focus: warrior_focus,
         retreat_policy: retreat_policy,
         retreat_loss_pct: retreat_loss_pct,
@@ -312,6 +327,8 @@ class CombatEngine
       ion_mode: 'destroy',
       post_space_action: 'none',
       capture_target_result_ids: [],
+      ignored_squad_ids: [],
+      excluded_targets: [],
       warrior_focus: 'all',
       retreat_policy: 'fight_to_death',
       retreat_loss_pct: 50,
@@ -390,6 +407,9 @@ class CombatEngine
     directives.each do |sq_id, dir|
       next unless %w[capture block].include?(dir[:post_space_action])
 
+      ignored_squads = dir[:ignored_squad_ids] || []
+      excluded       = dir[:excluded_targets] || []
+
       available_warriors = combatants.select do |c|
         c.squad_id == sq_id &&
           c.type == 'Warrior' &&
@@ -403,13 +423,18 @@ class CombatEngine
       candidate_targets = combatants.select do |t|
         t.terrain == 'Space' && t.carrier_result_id.nil? && t.alive? &&
           t.squad_id != sq_id && t.capturable_or_blockable? &&
+          !ignored_squads.include?(t.squad_id) &&
           (specific_ids.empty? || specific_ids.include?(t.result_id))
       end
       next if candidate_targets.empty?
 
       candidate_targets.each do |target|
-        warrior = available_warriors.find { |w| w.active_combatant? && !w.used_special_action }
-        break unless warrior
+        warrior = available_warriors.find do |w|
+          w.active_combatant? &&
+            !w.used_special_action &&
+            excluded.none? { |ex| ex[:attacker_result_id] == w.result_id && ex[:target_result_id] == target.result_id }
+        end
+        next unless warrior
 
         enemy_garrison = combatants.select { |c| c.carrier_result_id == target.result_id && c.alive? }
         invasion_won = if enemy_garrison.empty?
@@ -486,6 +511,7 @@ class CombatEngine
     winner_directive = directives[winner_squad_id] || default_directive(winner_squad_id)
     action = winner_directive[:post_space_action]
     specific_ids = winner_directive[:capture_target_result_ids]
+    ignored_squads = winner_directive[:ignored_squad_ids] || []
 
     alive_capital_ships = mobile_active.select { |c| c.type == 'CapitalShip' }
     alive_carriers = mobile_active.select { |c| %w[CapitalShip LightTransport].include?(c.type) }
@@ -497,7 +523,8 @@ class CombatEngine
 
     remaining_enemy_structures = combatants.select do |c|
       c.terrain == 'Space' && c.carrier_result_id.nil? && c.alive? &&
-        c.squad_id != winner_squad_id && c.capturable_or_blockable?
+        c.squad_id != winner_squad_id && c.capturable_or_blockable? &&
+        !ignored_squads.include?(c.squad_id)
     end
 
     if %w[block capture].include?(action) && remaining_enemy_structures.any?
@@ -532,15 +559,22 @@ class CombatEngine
     return unless target.capturable_or_blockable?
     return unless target.blocked
 
+    winner_dir = directives[winner_squad_id] || default_directive(winner_squad_id)
+    return if (winner_dir[:ignored_squad_ids] || []).include?(target.squad_id)
+
+    excluded = winner_dir[:excluded_targets] || []
+
     embarked_pool = embarked_winner_troops.select do |c|
-      c.active_combatant? && GROUND_TYPES.include?(c.type) && !c.used_special_action
+      c.active_combatant? && GROUND_TYPES.include?(c.type) && !c.used_special_action &&
+        excluded.none? { |ex| ex[:attacker_result_id] == c.result_id && ex[:target_result_id] == target.result_id }
     end
     free_warriors = combatants.select do |c|
       c.squad_id == winner_squad_id &&
         c.type == 'Warrior' &&
         c.carrier_result_id.nil? &&
         c.active_combatant? &&
-        !c.used_special_action
+        !c.used_special_action &&
+        excluded.none? { |ex| ex[:attacker_result_id] == c.result_id && ex[:target_result_id] == target.result_id }
     end
     boarding_pool = (embarked_pool + free_warriors).uniq(&:uid)
     enemy_garrison = combatants.select { |c| c.carrier_result_id == target.result_id && c.alive? }
@@ -588,7 +622,15 @@ class CombatEngine
         next unless shooter.active_combatant?
 
         directive = directives[shooter.squad_id] || default_directive(shooter.squad_id)
-        alive_enemies = active_both.select { |t| t.alive? && t.squad_id != shooter.squad_id }
+        ignored_squads = directive[:ignored_squad_ids] || []
+        excluded = directive[:excluded_targets] || []
+
+        alive_enemies = active_both.select do |t|
+          t.alive? &&
+            t.squad_id != shooter.squad_id &&
+            !ignored_squads.include?(t.squad_id) &&
+            excluded.none? { |ex| ex[:attacker_result_id] == shooter.result_id && ex[:target_result_id] == t.result_id }
+        end
         next if alive_enemies.empty?
 
         my_count = active_both.count { |c| c.alive? && c.squad_id == shooter.squad_id }
@@ -637,6 +679,11 @@ class CombatEngine
       active_ground = ground_units.select(&:active_combatant?)
 
       break if active_ground.map(&:squad_id).uniq.size <= 1
+
+      any_target = active_ground.any? do |g|
+        candidate_enemies_for(g, combatants, directives, :stage_2).any?
+      end
+      break unless any_target
 
       process_retreats_by_squad!(ground_units, combatants, directives, volley_num, domain: :ground)
 
@@ -864,15 +911,20 @@ class CombatEngine
   end
 
   def candidate_enemies_for(shooter, all_combatants, directives, stage)
+    directive      = directives[shooter.squad_id] || default_directive(shooter.squad_id)
+    ignored_squads = directive[:ignored_squad_ids] || []
+    excluded       = directive[:excluded_targets] || []
+
     case stage
     when :stage_1
-      directive = directives[shooter.squad_id] || default_directive(shooter.squad_id)
       disable_for_capture = capture_disable_mode_for?(shooter.squad_id, all_combatants, directives)
       disable_for_block   = block_disable_mode_for?(shooter.squad_id, all_combatants, directives)
       has_ion_allies      = squad_has_active_ion_units?(shooter.squad_id, all_combatants)
 
       all_combatants.select do |t|
         next false unless t.terrain == 'Space' && t.carrier_result_id.nil? && t.alive? && t.squad_id != shooter.squad_id
+        next false if ignored_squads.include?(t.squad_id)
+        next false if excluded.any? { |ex| ex[:attacker_result_id] == shooter.result_id && ex[:target_result_id] == t.result_id }
 
         if (disable_for_capture || disable_for_block) && capture_target?(t, directive)
           # Só poupa o alvo bloqueado se o atacante ainda tiver condição de capturá-lo ou bloqueá-lo
@@ -891,7 +943,11 @@ class CombatEngine
       end
     when :stage_2
       all_combatants.select do |t|
-        t.terrain == 'Ground' && t.carrier_result_id.nil? && t.alive? && !t.used_special_action && t.squad_id != shooter.squad_id
+        next false unless t.terrain == 'Ground' && t.carrier_result_id.nil? && t.alive? && !t.used_special_action && t.squad_id != shooter.squad_id
+        next false if ignored_squads.include?(t.squad_id)
+        next false if excluded.any? { |ex| ex[:attacker_result_id] == shooter.result_id && ex[:target_result_id] == t.result_id }
+
+        true
       end
     else
       []

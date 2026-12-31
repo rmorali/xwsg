@@ -32,6 +32,18 @@ class GeminiService
             ion_mode:                      { type: 'STRING' },
             post_space_action:             { type: 'STRING' },
             capture_target_result_ids:     { type: 'ARRAY', items: { type: 'INTEGER' } },
+            ignored_squad_ids:             { type: 'ARRAY', items: { type: 'INTEGER' } },
+            excluded_targets: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  attacker_result_id: { type: 'INTEGER' },
+                  target_result_id:   { type: 'INTEGER' }
+                },
+                required: %w[attacker_result_id target_result_id]
+              }
+            },
             warrior_focus:                 { type: 'STRING' },
             retreat_policy:                { type: 'STRING' },
             retreat_loss_pct:              { type: 'INTEGER' },
@@ -42,8 +54,9 @@ class GeminiService
           required: %w[
             squad_id entry_priority_result_ids target_priority_types
             fire_mode ion_mode post_space_action capture_target_result_ids
-            warrior_focus retreat_policy retreat_loss_pct
-            retreat_destination_planet_id protect_result_ids hold_ordnance_for_types
+            ignored_squad_ids excluded_targets warrior_focus retreat_policy
+            retreat_loss_pct retreat_destination_planet_id protect_result_ids
+            hold_ordnance_for_types
           ]
         }
       }
@@ -270,6 +283,8 @@ class GeminiService
 
     lines << "\nRegras de extração:"
     lines << "- Se um relato ordenar invadir, abordar ou capturar uma CapitalShip ou Facility inimiga (inclusive via Warrior/Jedi/Sith), preencha post_space_action='capture' e capture_target_result_ids com o(s) result_id(s) correspondente(s)."
+    lines << "- Se um relato ordenar ignorar ou não atacar um Squad inimigo inteiro (ex.: 'ignore o Squad Império', 'não ataque as naves do Squad 3'), preencha ignored_squad_ids com os squad_id(s) correspondentes. Caso contrário, use []."
+    lines << "- Se um relato proibir explicitamente uma unidade própria de atacar uma unidade inimiga específica (ex.: 'as R-41 não devem atacar a Platforms'), preencha excluded_targets com pares { \"attacker_result_id\": ID_PROPRIO, \"target_result_id\": ID_INIMIGO }. Caso contrário, use []."
     lines << "- Use fire_mode='auto' por padrão (o motor aplica 'focus' automaticamente quando em inferioridade numérica e 'spread' caso contrário). Use fire_mode='focus' ou fire_mode='spread' apenas se o jogador pedir expressamente."
     lines << "- Use retreat_policy='fight_to_death' por padrão (lutar até derrotar todos os inimigos do palco). Use 'immediate', 'on_loss_threshold' ou 'standard' apenas se o jogador pedir recuo/fuga expressamente."
     lines << "- Use entry_priority_result_ids para a ordem de disparo dentro dos voleios quando especificada pelo jogador."

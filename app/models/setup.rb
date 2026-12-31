@@ -23,6 +23,8 @@ class Setup < ApplicationRecord
       * `"block"`: desabilitar/bloquear `Facility` e `CapitalShip` inimigas sem destruí-las (caso contrário, `CapitalShips` lutam até destruir a `Facility`).
       * `"none"`: padrão — combater até derrotar todas as unidades e instalações inimigas.
     - `capture_target_result_ids`: array opcional de `result_id` inimigos (APENAS `Facility` ou `CapitalShip`) que o jogador especificamente ordenou capturar/bloquear (vazio = aplica a todas as `Facility`/`CapitalShip` inimigas).
+    - `ignored_squad_ids`: array opcional de `squad_id` inimigos que o jogador ordenou ignorar completamente (ex.: `"não ataque o Squad Império"` ou pacto de não agressão). Prefira este campo em vez de listar pares em `excluded_targets` quando a ordem for para o Squad inteiro.
+    - `excluded_targets`: array de objetos `{ "attacker_result_id": ID_PROPRIO, "target_result_id": ID_INIMIGO }` para proibir explicitamente uma unidade própria de atacar um alvo inimigo específico (ex.: `"as R-41 não devem atacar a Platforms"`).
     - `warrior_focus`: `"embarked"` (focar guarnições embarcadas), `"ground"` (focar apenas unidades em solo) ou `"all"` (padrão).
     - `retreat_policy`: `"fight_to_death"` (padrão — nunca recuar; lutar até derrotar todos os inimigos do palco), `"immediate"` (recuar assim que possível), `"on_loss_threshold"` (recuar ao atingir `retreat_loss_pct`% de perdas) ou `"standard"` (recuar por moral, apenas se solicitado).
     - `retreat_loss_pct`: inteiro de 10 a 95 (usado apenas quando `retreat_policy == "on_loss_threshold"`, padrão 50).
