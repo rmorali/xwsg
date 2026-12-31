@@ -17,112 +17,110 @@ User.create!(email: 'setup@xwsg.com', password: '123456', squad: Squad.first)
 # ==============================================================================
 # 2. MAPA GALÁCTICO (DIMITRY MORALI GAMBIT - 36 PLANETAS / 9 POR SETOR)
 # ==============================================================================
-# Offset aplicado sobre dimitry-morali-gambit-36-planetas.json: x + 49, y + 259
-# Escala aplicada: +15% (1.15x) ancorada em min_x=52, min_y=149
-# Ajuste vertical: y - 99 (Dantooine em y=50)
-# Faixa resultante: x (52..1686), y (50..1238)
+# Origem: dimitry-morali-gambit-36-planetas-canonico-rebalanceado-.json
+# Faixa de coordenadas: x (80..1700), y (29..1253)
 # Setores (string): 'Oeste' | 'Núcleo' | 'Leste' | 'Sul'
 
-alderaan      = Planet.create!(name: 'Alderaan', sector: 'Oeste', x: 178, y: 1138, credits: 0)
-aleen         = Planet.create!(name: 'Aleen', sector: 'Leste', x: 1431, y: 781, credits: 0)
-bespin        = Planet.create!(name: 'Bespin', sector: 'Oeste', x: 451, y: 298, credits: 0)
-bonadan       = Planet.create!(name: 'Bonadan', sector: 'Leste', x: 1686, y: 594, credits: 0)
-concord_dawn  = Planet.create!(name: 'Concord Dawn', sector: 'Núcleo', x: 994, y: 326, credits: 0)
-corellia      = Planet.create!(name: 'Corellia', sector: 'Núcleo', x: 844, y: 482, credits: 0)
-coruscant     = Planet.create!(name: 'Coruscant', sector: 'Núcleo', x: 741, y: 220, credits: 0)
-dagobah       = Planet.create!(name: 'Dagobah', sector: 'Sul', x: 468, y: 1047, credits: 0)
-dantooine     = Planet.create!(name: 'Dantooine', sector: 'Núcleo', x: 574, y: 50, credits: 0)
-endor         = Planet.create!(name: 'Endor', sector: 'Núcleo', x: 497, y: 542, credits: 0)
-felucia       = Planet.create!(name: 'Felucia', sector: 'Leste', x: 1196, y: 274, credits: 0)
-fondor        = Planet.create!(name: 'Fondor', sector: 'Sul', x: 864, y: 1178, credits: 0)
-geonosis      = Planet.create!(name: 'Geonosis', sector: 'Sul', x: 1100, y: 845, credits: 0)
-haruun_kal    = Planet.create!(name: 'Haruun Kal', sector: 'Núcleo', x: 674, y: 649, credits: 0)
-hoth          = Planet.create!(name: 'Hoth', sector: 'Oeste', x: 437, y: 708, credits: 0)
-ilum          = Planet.create!(name: 'Ilum', sector: 'Oeste', x: 279, y: 157, credits: 0)
-kamino        = Planet.create!(name: 'Kamino', sector: 'Leste', x: 1568, y: 967, credits: 0)
-kashyyyk      = Planet.create!(name: 'Kashyyyk', sector: 'Leste', x: 1446, y: 401, credits: 0)
-kessel        = Planet.create!(name: 'Kessel', sector: 'Núcleo', x: 1190, y: 481, credits: 0)
-kintan        = Planet.create!(name: 'Kintan', sector: 'Oeste', x: 76, y: 364, credits: 0)
-kothlis       = Planet.create!(name: 'Kothlis', sector: 'Sul', x: 657, y: 1238, credits: 0)
-kuat          = Planet.create!(name: 'Kuat', sector: 'Núcleo', x: 1012, y: 655, credits: 0)
-mandalore     = Planet.create!(name: 'Mandalore', sector: 'Núcleo', x: 653, y: 403, credits: 0)
-mon_calamari  = Planet.create!(name: 'Mon Calamari', sector: 'Leste', x: 1357, y: 117, credits: 0)
-mustafar      = Planet.create!(name: 'Mustafar', sector: 'Oeste', x: 273, y: 871, credits: 0)
-naboo         = Planet.create!(name: 'Naboo', sector: 'Sul', x: 818, y: 811, credits: 0)
-nal_hutta     = Planet.create!(name: 'Nal Hutta', sector: 'Leste', x: 1212, y: 672, credits: 0)
-ord_ibanna    = Planet.create!(name: 'Ord Ibanna', sector: 'Sul', x: 614, y: 839, credits: 0)
-polis_massa   = Planet.create!(name: 'Polis Massa', sector: 'Oeste', x: 137, y: 655, credits: 0)
-rattatak      = Planet.create!(name: 'Rattatak', sector: 'Oeste', x: 282, y: 481, credits: 0)
-ryloth        = Planet.create!(name: 'Ryloth', sector: 'Sul', x: 920, y: 987, credits: 0)
-sullust       = Planet.create!(name: 'Sullust', sector: 'Leste', x: 1429, y: 612, credits: 0)
-tatooine      = Planet.create!(name: 'Tatooine', sector: 'Sul', x: 1257, y: 1077, credits: 0)
-terminus      = Planet.create!(name: 'Terminus', sector: 'Leste', x: 1632, y: 288, credits: 0)
-utapau        = Planet.create!(name: 'Utapau', sector: 'Sul', x: 675, y: 1026, credits: 0)
-yavin_iv      = Planet.create!(name: 'Yavin IV', sector: 'Oeste', x: 52, y: 896, credits: 0)
+alderaan      = Planet.create!(name: 'Alderaan', sector: 'Núcleo', x: 620, y: 430, credits: 0)
+aleen         = Planet.create!(name: 'Aleen', sector: 'Leste', x: 1580, y: 820, credits: 0)
+bespin        = Planet.create!(name: 'Bespin', sector: 'Oeste', x: 380, y: 380, credits: 0)
+bonadan       = Planet.create!(name: 'Bonadan', sector: 'Leste', x: 1700, y: 440, credits: 0)
+concord_dawn  = Planet.create!(name: 'Concord Dawn', sector: 'Núcleo', x: 920, y: 390, credits: 0)
+corellia      = Planet.create!(name: 'Corellia', sector: 'Núcleo', x: 760, y: 580, credits: 0)
+coruscant     = Planet.create!(name: 'Coruscant', sector: 'Núcleo', x: 640, y: 220, credits: 0)
+dagobah       = Planet.create!(name: 'Dagobah', sector: 'Sul', x: 360, y: 1140, credits: 0)
+dantooine     = Planet.create!(name: 'Dantooine', sector: 'Núcleo', x: 685, y: 29, credits: 0)
+endor         = Planet.create!(name: 'Endor', sector: 'Oeste', x: 330, y: 837, credits: 0)
+felucia       = Planet.create!(name: 'Felucia', sector: 'Leste', x: 1220, y: 250, credits: 0)
+fondor        = Planet.create!(name: 'Fondor', sector: 'Núcleo', x: 1000, y: 760, credits: 0)
+geonosis      = Planet.create!(name: 'Geonosis', sector: 'Sul', x: 1114, y: 930, credits: 0)
+hoth          = Planet.create!(name: 'Hoth', sector: 'Oeste', x: 380, y: 610, credits: 0)
+ilum          = Planet.create!(name: 'Ilum', sector: 'Oeste', x: 298, y: 190, credits: 0)
+kamino        = Planet.create!(name: 'Kamino', sector: 'Leste', x: 1521, y: 1094, credits: 0)
+kashyyyk      = Planet.create!(name: 'Kashyyyk', sector: 'Leste', x: 1380, y: 420, credits: 0)
+kessel        = Planet.create!(name: 'Kessel', sector: 'Leste', x: 1479, y: 619, credits: 0)
+kuat          = Planet.create!(name: 'Kuat', sector: 'Núcleo', x: 1040, y: 590, credits: 0)
+malastare     = Planet.create!(name: 'Malastare', sector: 'Núcleo', x: 671, y: 745, credits: 0)
+mandalore     = Planet.create!(name: 'Mandalore', sector: 'Núcleo', x: 900, y: 210, credits: 0)
+mon_calamari  = Planet.create!(name: 'Mon Calamari', sector: 'Leste', x: 1420, y: 90, credits: 0)
+mustafar      = Planet.create!(name: 'Mustafar', sector: 'Oeste', x: 140, y: 990, credits: 0)
+mygeeto       = Planet.create!(name: 'Mygeeto', sector: 'Oeste', x: 80, y: 150, credits: 0)
+naboo         = Planet.create!(name: 'Naboo', sector: 'Sul', x: 840, y: 940, credits: 0)
+nal_hutta     = Planet.create!(name: 'Nal Hutta', sector: 'Leste', x: 1254, y: 727, credits: 0)
+ord_mantell   = Planet.create!(name: 'Ord Mantell', sector: 'Sul', x: 535, y: 895, credits: 0)
+polis_massa   = Planet.create!(name: 'Polis Massa', sector: 'Oeste', x: 120, y: 640, credits: 0)
+rattatak      = Planet.create!(name: 'Rattatak', sector: 'Oeste', x: 120, y: 420, credits: 0)
+rodia         = Planet.create!(name: 'Rodia', sector: 'Sul', x: 1120, y: 1252, credits: 0)
+ryloth        = Planet.create!(name: 'Ryloth', sector: 'Sul', x: 860, y: 1100, credits: 0)
+sullust       = Planet.create!(name: 'Sullust', sector: 'Sul', x: 738, y: 1253, credits: 0)
+tatooine      = Planet.create!(name: 'Tatooine', sector: 'Sul', x: 1240, y: 1100, credits: 0)
+terminus      = Planet.create!(name: 'Terminus', sector: 'Oeste', x: 95, y: 1230, credits: 0)
+utapau        = Planet.create!(name: 'Utapau', sector: 'Sul', x: 600, y: 1100, credits: 0)
+yavin_iv      = Planet.create!(name: 'Yavin IV', sector: 'Leste', x: 1620, y: 250, credits: 0)
 
 Route.create!([
+  { vector_a: mygeeto, vector_b: ilum, distance: 1 },
+  { vector_a: mygeeto, vector_b: rattatak, distance: 1 },
   { vector_a: ilum, vector_b: bespin, distance: 1 },
-  { vector_a: rattatak, vector_b: endor, distance: 1 },
-  { vector_a: rattatak, vector_b: polis_massa, distance: 1 },
-  { vector_a: bespin, vector_b: endor, distance: 1 },
-  { vector_a: polis_massa, vector_b: hoth, distance: 1 },
-  { vector_a: endor, vector_b: hoth, distance: 1 },
-  { vector_a: hoth, vector_b: dagobah, distance: 1 },
-  { vector_a: mustafar, vector_b: dagobah, distance: 1 },
-  { vector_a: coruscant, vector_b: mandalore, distance: 1 },
-  { vector_a: coruscant, vector_b: concord_dawn, distance: 1 },
-  { vector_a: concord_dawn, vector_b: corellia, distance: 1 },
-  { vector_a: mandalore, vector_b: corellia, distance: 1 },
-  { vector_a: mandalore, vector_b: haruun_kal, distance: 1 },
-  { vector_a: corellia, vector_b: kuat, distance: 1 },
-  { vector_a: haruun_kal, vector_b: naboo, distance: 1 },
-  { vector_a: felucia, vector_b: mon_calamari, distance: 1 },
-  { vector_a: felucia, vector_b: kessel, distance: 1 },
-  { vector_a: kessel, vector_b: kashyyyk, distance: 1 },
-  { vector_a: kashyyyk, vector_b: bonadan, distance: 1 },
-  { vector_a: bonadan, vector_b: kamino, distance: 1 },
-  { vector_a: kessel, vector_b: nal_hutta, distance: 1 },
-  { vector_a: nal_hutta, vector_b: kamino, distance: 1 },
-  { vector_a: ord_ibanna, vector_b: naboo, distance: 1 },
-  { vector_a: ord_ibanna, vector_b: utapau, distance: 1 },
-  { vector_a: naboo, vector_b: geonosis, distance: 1 },
-  { vector_a: geonosis, vector_b: tatooine, distance: 1 },
-  { vector_a: geonosis, vector_b: ryloth, distance: 1 },
-  { vector_a: utapau, vector_b: ryloth, distance: 1 },
-  { vector_a: ryloth, vector_b: tatooine, distance: 1 },
-  { vector_a: bespin, vector_b: coruscant, distance: 1 },
-  { vector_a: endor, vector_b: mandalore, distance: 1 },
-  { vector_a: dagobah, vector_b: utapau, distance: 1 },
-  { vector_a: haruun_kal, vector_b: corellia, distance: 1 },
-  { vector_a: haruun_kal, vector_b: kuat, distance: 1 },
-  { vector_a: haruun_kal, vector_b: ord_ibanna, distance: 1 },
-  { vector_a: naboo, vector_b: kuat, distance: 1 },
-  { vector_a: concord_dawn, vector_b: felucia, distance: 1 },
-  { vector_a: kuat, vector_b: kessel, distance: 1 },
-  { vector_a: kessel, vector_b: concord_dawn, distance: 1 },
-  { vector_a: nal_hutta, vector_b: tatooine, distance: 1 },
-  { vector_a: tatooine, vector_b: kamino, distance: 1 },
-  { vector_a: dagobah, vector_b: alderaan, distance: 1 },
-  { vector_a: alderaan, vector_b: yavin_iv, distance: 1 },
-  { vector_a: ryloth, vector_b: fondor, distance: 1 },
-  { vector_a: fondor, vector_b: kothlis, distance: 1 },
-  { vector_a: kashyyyk, vector_b: terminus, distance: 1 },
-  { vector_a: rattatak, vector_b: kintan, distance: 1 },
-  { vector_a: sullust, vector_b: aleen, distance: 1 },
-  { vector_a: bonadan, vector_b: sullust, distance: 1 },
-  { vector_a: nal_hutta, vector_b: sullust, distance: 1 },
-  { vector_a: polis_massa, vector_b: yavin_iv, distance: 1 },
-  { vector_a: ilum, vector_b: kintan, distance: 1 },
-  { vector_a: mustafar, vector_b: yavin_iv, distance: 1 },
   { vector_a: ilum, vector_b: rattatak, distance: 1 },
-  { vector_a: tatooine, vector_b: fondor, distance: 1 },
+  { vector_a: rattatak, vector_b: polis_massa, distance: 1 },
+  { vector_a: bespin, vector_b: hoth, distance: 1 },
+  { vector_a: polis_massa, vector_b: hoth, distance: 1 },
+  { vector_a: polis_massa, vector_b: mustafar, distance: 1 },
+  { vector_a: mustafar, vector_b: terminus, distance: 1 },
+  { vector_a: endor, vector_b: hoth, distance: 1 },
+  { vector_a: endor, vector_b: mustafar, distance: 1 },
+  { vector_a: bespin, vector_b: coruscant, distance: 1 },
+  { vector_a: alderaan, vector_b: hoth, distance: 1 },
+  { vector_a: mustafar, vector_b: dagobah, distance: 1 },
   { vector_a: dantooine, vector_b: coruscant, distance: 1 },
-  { vector_a: hoth, vector_b: ord_ibanna, distance: 1 },
-  { vector_a: geonosis, vector_b: nal_hutta, distance: 1 }
+  { vector_a: dantooine, vector_b: mandalore, distance: 1 },
+  { vector_a: coruscant, vector_b: mandalore, distance: 1 },
+  { vector_a: coruscant, vector_b: alderaan, distance: 1 },
+  { vector_a: mandalore, vector_b: concord_dawn, distance: 1 },
+  { vector_a: concord_dawn, vector_b: corellia, distance: 1 },
+  { vector_a: alderaan, vector_b: corellia, distance: 1 },
+  { vector_a: corellia, vector_b: kuat, distance: 1 },
+  { vector_a: corellia, vector_b: malastare, distance: 1 },
+  { vector_a: kuat, vector_b: fondor, distance: 1 },
+  { vector_a: malastare, vector_b: fondor, distance: 1 },
+  { vector_a: concord_dawn, vector_b: felucia, distance: 1 },
+  { vector_a: fondor, vector_b: nal_hutta, distance: 1 },
+  { vector_a: kuat, vector_b: kashyyyk, distance: 1 },
+  { vector_a: malastare, vector_b: ord_mantell, distance: 1 },
+  { vector_a: malastare, vector_b: naboo, distance: 1 },
+  { vector_a: fondor, vector_b: geonosis, distance: 1 },
+  { vector_a: mon_calamari, vector_b: felucia, distance: 1 },
+  { vector_a: mon_calamari, vector_b: yavin_iv, distance: 1 },
+  { vector_a: felucia, vector_b: kashyyyk, distance: 1 },
+  { vector_a: felucia, vector_b: yavin_iv, distance: 1 },
+  { vector_a: yavin_iv, vector_b: kashyyyk, distance: 1 },
+  { vector_a: kashyyyk, vector_b: bonadan, distance: 1 },
+  { vector_a: bonadan, vector_b: kessel, distance: 1 },
+  { vector_a: kessel, vector_b: nal_hutta, distance: 1 },
+  { vector_a: kessel, vector_b: aleen, distance: 1 },
+  { vector_a: aleen, vector_b: kamino, distance: 1 },
+  { vector_a: nal_hutta, vector_b: kamino, distance: 1 },
+  { vector_a: aleen, vector_b: tatooine, distance: 1 },
+  { vector_a: dagobah, vector_b: utapau, distance: 1 },
+  { vector_a: ord_mantell, vector_b: naboo, distance: 1 },
+  { vector_a: ord_mantell, vector_b: utapau, distance: 1 },
+  { vector_a: utapau, vector_b: sullust, distance: 1 },
+  { vector_a: utapau, vector_b: ryloth, distance: 1 },
+  { vector_a: naboo, vector_b: geonosis, distance: 1 },
+  { vector_a: naboo, vector_b: ryloth, distance: 1 },
+  { vector_a: geonosis, vector_b: tatooine, distance: 1 },
+  { vector_a: ryloth, vector_b: sullust, distance: 1 },
+  { vector_a: ryloth, vector_b: tatooine, distance: 1 },
+  { vector_a: sullust, vector_b: rodia, distance: 1 },
+  { vector_a: tatooine, vector_b: rodia, distance: 1 },
+  { vector_a: terminus, vector_b: dagobah, distance: 1 },
+  { vector_a: endor, vector_b: ord_mantell, distance: 1 },
+  { vector_a: concord_dawn, vector_b: kuat, distance: 1 }
 ])
 
 # ==============================================================================
-# 3. CATÁLOGO DE UNIDADES (XWSG 2.0 BALANCED V4)
+# 3. CATÁLOGO DE UNIDADES (XWSG 2.0 BALANCED V4 - 100 UNIDADES)
 # ==============================================================================
 emp       = ['Empire']
 reb       = ['Rebel']
@@ -143,94 +141,114 @@ end
 # ------------------------------------------------------------------------------
 [
   {
-    name: 'Platforms', acronym: 'PLT/1', type: 'Facility', terrain: 'Space', factions: all,
-    credits: 1400, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 2560, hull: 1216,
-    laser_attack: 8, ion_attack: 6, ordnance_attack: 0,
+    name: 'XQ1 Platform', acronym: 'PLT/1', type: 'Facility', terrain: 'Space', factions: reb,
+    credits: 1450, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 2560, hull: 1216,
+    laser_attack: 12, ion_attack: 0, ordnance_attack: 0,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 4, morale: 90,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 100, capacity: 200, influence_ratio: 1,
     groupable: false, carriable: false, armable: false, armory: true,
-    description: 'Plataforma orbital XQ1 padrão (2560 SBD / 1216 RU, 8 lasers + 6 íons)'
+    description: 'Plataforma orbital XQ1 padrão (2560 SBD / 1216 RU, 6 baterias turbolaser + 6 canhões laser)'
   },
   {
     name: 'Rebel Platform', acronym: 'R/PLT', type: 'Facility', terrain: 'Space', factions: reb,
     credits: 2000, producing_time: 2, hyperdrive: 0, free_jump: false, shield: 3200, hull: 1824,
-    laser_attack: 10, ion_attack: 6, ordnance_attack: 4,
+    laser_attack: 8, ion_attack: 0, ordnance_attack: 0,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 92,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 100, capacity: 200, influence_ratio: 1,
     groupable: false, carriable: false, armable: false, armory: true,
-    description: 'Plataforma Rebelde / XQ2 (3200 SBD / 1824 RU, 10 lasers + 6 íons + 4 lançadores)'
+    description: 'Base espacial padrão da Aliança Rebelde (3200 SBD / 1824 RU, 8 turbolasers)'
   },
   {
-    name: 'Golan I Station', acronym: 'G/1', type: 'Facility', terrain: 'Space', factions: reb,
-    credits: 2400, producing_time: 2, hyperdrive: 0, free_jump: false, shield: 3200, hull: 1520,
-    laser_attack: 14, ion_attack: 12, ordnance_attack: 8,
+    name: 'XQ5 Platform', acronym: 'PLT/5', type: 'Facility', terrain: 'Space', factions: reb,
+    credits: 1850, producing_time: 2, hyperdrive: 0, free_jump: false, shield: 2560, hull: 1216,
+    laser_attack: 12, ion_attack: 0, ordnance_attack: 2,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 96,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 100, capacity: 200, influence_ratio: 1,
     groupable: false, carriable: false, armable: false, armory: true,
-    description: 'Plataforma de defesa planetária Golan I (3200 SBD / 1520 RU, turbolasers + íons + torpedos)'
+    description: 'Plataforma orbital XQ5 reforçada com ogivas (2560 SBD / 1216 RU, 8 baterias turbolaser + 4 baterias laser + 2 lançadores de ogivas)'
+  },
+  {
+    name: 'XQ2 Platform', acronym: 'PLT/2', type: 'Facility', terrain: 'Space', factions: emp,
+    credits: 1400, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 2560, hull: 1216,
+    laser_attack: 11, ion_attack: 0, ordnance_attack: 0,
+    speed: 0, acceleration: 0, maneuverability: 0, armor_class: 4, morale: 90,
+    siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
+    weight: 100, capacity: 200, influence_ratio: 1,
+    groupable: false, carriable: false, armable: false, armory: true,
+    description: 'Plataforma orbital XQ2 de patrulha e defesa contra caças (2560 SBD / 1216 RU, 3 baterias turbolaser + 2 baterias laser + 6 canhões laser)'
+  },
+  {
+    name: 'Golan I Station', acronym: 'G/1', type: 'Facility', terrain: 'Space', factions: emp,
+    credits: 2400, producing_time: 2, hyperdrive: 0, free_jump: false, shield: 3200, hull: 1520,
+    laser_attack: 28, ion_attack: 0, ordnance_attack: 5,
+    speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 92,
+    siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
+    weight: 100, capacity: 200, influence_ratio: 1,
+    groupable: false, carriable: false, armable: false, armory: true,
+    description: 'Plataforma de defesa orbital Golan I (3200 SBD / 1520 RU, 28 baterias turbolaser + 5 lançadores de torpedos)'
   },
   {
     name: 'Golan II Station', acronym: 'G/2', type: 'Facility', terrain: 'Space', factions: emp,
     credits: 3200, producing_time: 3, hyperdrive: 0, free_jump: false, shield: 6400, hull: 2272,
-    laser_attack: 18, ion_attack: 18, ordnance_attack: 8,
+    laser_attack: 35, ion_attack: 0, ordnance_attack: 10,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 96,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 100, capacity: 200, influence_ratio: 1,
     groupable: false, carriable: false, armable: false, armory: true,
-    description: 'Fortaleza orbital intermediária Golan II (6400 SBD / 2272 RU, turbolasers + íons + mísseis)'
+    description: 'Fortaleza de defesa orbital pesada Golan II (6400 SBD / 2272 RU, 35 baterias turbolaser + 10 lançadores de torpedos)'
   },
   {
     name: 'Golan III Station', acronym: 'G/3', type: 'Facility', terrain: 'Space', factions: emp,
     credits: 3950, producing_time: 3, hyperdrive: 0, free_jump: false, shield: 8000, hull: 3040,
-    laser_attack: 22, ion_attack: 24, ordnance_attack: 12,
+    laser_attack: 50, ion_attack: 0, ordnance_attack: 24,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 100, capacity: 200, influence_ratio: 1,
     groupable: false, carriable: false, armable: false, armory: true,
-    description: 'Fortaleza orbital pesada Golan III NovaGun (8000 SBD / 3040 RU, baterias pesadas + torpedos)'
+    description: 'Fortaleza orbital de defesa máxima Golan III (8000 SBD / 3040 RU, 50 baterias turbolaser + 24 lançadores de torpedos)'
   },
   {
-    name: 'Dunaris Rest Platform', acronym: 'DUN', type: 'Facility', terrain: 'Space', factions: merc,
-    credits: 1150, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 1600, hull: 1360,
-    laser_attack: 8, ion_attack: 2, ordnance_attack: 2,
-    speed: 0, acceleration: 0, maneuverability: 0, armor_class: 4, morale: 82,
+    name: 'XQ3 Platform', acronym: 'PLT/3', type: 'Facility', terrain: 'Space', factions: mand_merc,
+    credits: 1450, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 2560, hull: 1216,
+    laser_attack: 12, ion_attack: 0, ordnance_attack: 0,
+    speed: 0, acceleration: 0, maneuverability: 0, armor_class: 4, morale: 90,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 100, capacity: 200, influence_ratio: 1,
     groupable: false, carriable: false, armable: false, armory: true,
-    description: 'Entreposto comercial armado de Dunari (1600 SBD / 1360 RU, torres laser + íons + mísseis)'
+    description: 'Plataforma orbital XQ3 usada por cartéis e forças independentes (2560 SBD / 1216 RU, 6 baterias turbolaser + 6 canhões laser)'
   },
   {
-    name: 'Family Repair Yard', acronym: 'FRYD', type: 'Facility', terrain: 'Space', factions: merc,
-    credits: 1600, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 1600, hull: 1904,
-    laser_attack: 10, ion_attack: 4, ordnance_attack: 4,
-    speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 88,
-    siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
-    weight: 100, capacity: 200, influence_ratio: 1,
-    groupable: false, carriable: false, armable: false, armory: true,
-    description: 'Doca de reparos RY/2 da Família (1600 SBD / 1904 RU, defesa média de ponto)'
-  },
-  {
-    name: 'Asteroid Hangar', acronym: 'ASTHAN', type: 'Facility', terrain: 'Space', factions: mand,
-    credits: 2000, producing_time: 2, hyperdrive: 0, free_jump: false, shield: 2560, hull: 2272,
-    laser_attack: 12, ion_attack: 4, ordnance_attack: 8,
+    name: 'Deep Space Facility', acronym: 'FAC/1', type: 'Facility', terrain: 'Space', factions: mand_merc,
+    credits: 1650, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 1920, hull: 1520,
+    laser_attack: 8, ion_attack: 0, ordnance_attack: 2,
     speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 92,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 100, capacity: 200, influence_ratio: 1,
     groupable: false, carriable: false, armable: false, armory: true,
-    description: 'Base oculta em asteroide Byblos (2560 SBD / 2272 RU, 12 torres turbolaser + íons + mísseis)'
+    description: 'Instalação industrial armada de espaço profundo (1920 SBD / 1520 RU, 8 torres turbolaser + 2 lançadores de ogivas)'
   },
   {
-    name: 'Azzameen Fortress Base', acronym: 'AZZ', type: 'Facility', terrain: 'Space', factions: mand,
-    credits: 1850, producing_time: 2, hyperdrive: 0, free_jump: false, shield: 1920, hull: 1664,
-    laser_attack: 16, ion_attack: 6, ordnance_attack: 8,
-    speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 95,
+    name: 'Asteroid Hangar', acronym: 'ASTHAN', type: 'Facility', terrain: 'Space', factions: mand_merc,
+    credits: 2000, producing_time: 2, hyperdrive: 0, free_jump: false, shield: 2560, hull: 2272,
+    laser_attack: 12, ion_attack: 0, ordnance_attack: 0,
+    speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 96,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 100, capacity: 200, influence_ratio: 1,
     groupable: false, carriable: false, armable: false, armory: true,
-    description: 'Base estelar Azzameen AZZ (1920 SBD / 1664 RU, baterias laser + íons + torpedos)'
+    description: 'Base fortificada oculta em asteroide (2560 SBD / 2272 RU, 12 torres turbolaser)'
+  },
+  {
+    name: 'XQ6 Platform', acronym: 'PLT/6', type: 'Facility', terrain: 'Space', factions: mand_merc,
+    credits: 2150, producing_time: 2, hyperdrive: 0, free_jump: false, shield: 2560, hull: 1216,
+    laser_attack: 16, ion_attack: 0, ordnance_attack: 4,
+    speed: 0, acceleration: 0, maneuverability: 0, armor_class: 5, morale: 96,
+    siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
+    weight: 100, capacity: 200, influence_ratio: 1,
+    groupable: false, carriable: false, armable: false, armory: true,
+    description: 'Plataforma orbital XQ6 de combate pesado (2560 SBD / 1216 RU, 12 baterias turbolaser + 4 baterias laser + 4 lançadores de ogivas)'
   }
 ].each do |data|
   factions = data.delete(:factions)
@@ -242,7 +260,7 @@ end
 # ------------------------------------------------------------------------------
 [
   {
-    name: 'Corellian Corvette', acronym: 'CRV', type: 'CapitalShip', terrain: 'Space', factions: emp_reb,
+    name: 'Corellian Corvette', acronym: 'CRV', type: 'CapitalShip', terrain: 'Space', factions: reb,
     credits: 500, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 640, hull: 400,
     laser_attack: 6, ion_attack: 0, ordnance_attack: 0,
     speed: 50, acceleration: 8, maneuverability: 32, armor_class: 3, morale: 65,
@@ -262,7 +280,7 @@ end
     description: 'Corveta CR90 reforçada corsária (52 MGLT, 800 SBD / 456 RU, 8 lasers + 4 lançadores)'
   },
   {
-    name: 'Nebulon B Frigate', acronym: 'FRG', type: 'CapitalShip', terrain: 'Space', factions: emp_reb,
+    name: 'Nebulon B Frigate', acronym: 'FRG', type: 'CapitalShip', terrain: 'Space', factions: reb,
     credits: 825, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 960, hull: 600,
     laser_attack: 12, ion_attack: 4, ordnance_attack: 0,
     speed: 35, acceleration: 6, maneuverability: 22, armor_class: 3, morale: 72,
@@ -272,7 +290,7 @@ end
     description: 'Fragata EF76 Nebulon-B (35 MGLT, 960 SBD / 600 RU, 12 turbolasers + 4 íons)'
   },
   {
-    name: 'Nebulon B2 Frigate', acronym: 'FRG2', type: 'CapitalShip', terrain: 'Space', factions: emp_reb,
+    name: 'Nebulon B2 Frigate', acronym: 'FRG2', type: 'CapitalShip', terrain: 'Space', factions: reb,
     credits: 1125, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 1280, hull: 760,
     laser_attack: 16, ion_attack: 6, ordnance_attack: 4,
     speed: 38, acceleration: 6, maneuverability: 24, armor_class: 3, morale: 75,
@@ -433,7 +451,7 @@ end
   },
   {
     name: 'Assault Frigate', acronym: 'AFRG', type: 'CapitalShip', terrain: 'Space', factions: merc,
-    credits: 2125, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 2600, hull: 1650,
+    credits: 2125, producing_time: 2, hyperdrive: 1, free_jump: true, shield: 2600, hull: 1650,
     laser_attack: 26, ion_attack: 8, ordnance_attack: 6,
     speed: 26, acceleration: 4, maneuverability: 16, armor_class: 4, morale: 74,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -488,7 +506,7 @@ end
     speed: 11, acceleration: 2, maneuverability: 4, armor_class: 3, morale: 68,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 100, capacity: 600, influence_ratio: 3,
-    groupable: true, carriable: false, armable: false, armory: false,
+    groupable: false, carriable: false, armable: false, armory: true,
     description: 'Cruzador de controle/suporte Lucrehulk dos Bedlam (altos escudos e grande capacidade, mas menor poder de fogo e casco mais vulnerável)'
   }
 ].each do |data|
@@ -497,7 +515,7 @@ end
 end
 
 # ------------------------------------------------------------------------------
-# 3.3 LIGHT TRANSPORTS (type: 'LightTransport')
+# 3.3 LIGHT TRANSPORTS (type: 'LightTransport') & RECON (type: 'Recon')
 # ------------------------------------------------------------------------------
 [
   {
@@ -532,7 +550,7 @@ end
   },
   {
     name: 'Stormtrooper Transp', acronym: 'TRN', type: 'LightTransport', terrain: 'Space', factions: emp,
-    credits: 220, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 220, hull: 114,
+    credits: 220, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 160, hull: 114,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 56, acceleration: 7, maneuverability: 40, armor_class: 2, morale: 74,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -542,7 +560,7 @@ end
   },
   {
     name: 'Assault Transport', acronym: 'ATR', type: 'LightTransport', terrain: 'Space', factions: emp,
-    credits: 280, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 280, hull: 142,
+    credits: 280, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 142,
     laser_attack: 4, ion_attack: 2, ordnance_attack: 0,
     speed: 67, acceleration: 7, maneuverability: 52, armor_class: 2, morale: 76,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -552,7 +570,7 @@ end
   },
   {
     name: 'System Patrol Craft', acronym: 'SPC', type: 'LightTransport', terrain: 'Space', factions: emp,
-    credits: 375, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 375, hull: 285,
+    credits: 375, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 400, hull: 285,
     laser_attack: 7, ion_attack: 0, ordnance_attack: 0,
     speed: 78, acceleration: 13, maneuverability: 52, armor_class: 2, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -572,7 +590,7 @@ end
   },
   {
     name: 'Muurian Transport', acronym: 'MUTR', type: 'LightTransport', terrain: 'Space', factions: merc,
-    credits: 220, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 220, hull: 114,
+    credits: 220, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 114,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 56, acceleration: 7, maneuverability: 40, armor_class: 2, morale: 68,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -582,7 +600,7 @@ end
   },
   {
     name: 'Escort Shuttle', acronym: 'E/S', type: 'LightTransport', terrain: 'Space', factions: mand,
-    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 200, hull: 85,
+    credits: 200, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 120, hull: 85,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 72, acceleration: 9, maneuverability: 52, armor_class: 2, morale: 74,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
@@ -591,14 +609,14 @@ end
     description: 'Lançadeira de escolta Delta JV-7 (72 MGLT, 120 SBD / 85 RU, 3 lasers + torre dupla + 8 mísseis)'
   },
   {
-    name: 'YT-2400', acronym: 'OUT', type: 'LightTransport', terrain: 'Space', factions: mand,
-    credits: 280, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 280, hull: 100,
+    name: 'ST-70', acronym: 'ST70', type: 'LightTransport', terrain: 'Space', factions: mand,
+    credits: 280, producing_time: 0, hyperdrive: 1, free_jump: true, shield: 250, hull: 100,
     laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
     speed: 102, acceleration: 13, maneuverability: 73, armor_class: 2, morale: 78,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 40, influence_ratio: 1,
     groupable: false, carriable: false, armable: true, armory: false,
-    description: 'Cargueiro rápido Outrider (102 MGLT, 250 SBD / 100 RU, torres duplas + 12 mísseis)'
+    description: 'Canhoneira de assalto classe ST-70 Razor Crest (102 MGLT, 250 SBD / 100 RU, 4 lasers + suporte a ogivas)'
   }
 ].each do |data|
   factions = data.delete(:factions)
@@ -650,7 +668,7 @@ end
     description: 'Bombardeiro clássico (80 MGLT, 75 SBD / 40 RU, 2 lasers + 2 íons + 2 ogivas)'
   },
   {
-    name: 'TIE Fighter', acronym: 'T/F', type: 'Interceptor', terrain: 'Space', factions: emp,
+    name: 'TIE Fighter', acronym: 'T/F', type: 'Fighter', terrain: 'Space', factions: emp,
     credits: 35, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 9,
     laser_attack: 2, ion_attack: 0, ordnance_attack: 0,
     speed: 100, acceleration: 20, maneuverability: 96, armor_class: 1, morale: 70,
@@ -717,7 +735,7 @@ end
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 10, capacity: 0, influence_ratio: 1,
     groupable: true, carriable: true, armable: true, armory: false,
-    description: 'Caça leve ágil (100 MGLT, 20 SBD / 14 RU, 2 lasers)'
+    description: 'Caça leve ágil com mísseis (100 MGLT, 20 SBD / 14 RU, 2 lasers)'
   },
   {
     name: 'R-41 Starchaser', acronym: 'R41', type: 'Fighter', terrain: 'Space', factions: merc,
@@ -831,7 +849,7 @@ end
   {
     name: 'Ion Pulse Torpedoes', acronym: 'IPT', type: 'Armament', terrain: 'Space', factions: reb,
     credits: 18, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
-    laser_attack: 0, ion_attack: 0, ordnance_attack: 20,
+    laser_attack: 0, ion_attack: 5, ordnance_attack: 15,
     speed: 130, acceleration: 0, maneuverability: 30, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 0, capacity: 0, influence_ratio: 1,
@@ -861,7 +879,7 @@ end
   {
     name: 'Ion Pulse Torpedoes + Counter', acronym: 'IPT+Ct', type: 'Armament', terrain: 'Space', factions: reb,
     credits: 20, producing_time: 0, hyperdrive: 0, free_jump: false, shield: 0, hull: 0,
-    laser_attack: 0, ion_attack: 0, ordnance_attack: 20,
+    laser_attack: 0, ion_attack: 5, ordnance_attack: 15,
     speed: 130, acceleration: 0, maneuverability: 30, armor_class: 1, morale: 100,
     siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
     weight: 0, capacity: 0, influence_ratio: 1,
@@ -887,12 +905,11 @@ end
 # 3.6 WARRIORS (type: 'Warrior')
 # ------------------------------------------------------------------------------
 [
-  # --- REBELDES ---
   {
     name: 'Jedi Master', acronym: 'JEDM', type: 'Warrior', terrain: 'Ground', factions: reb,
-    credits: 725, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 400,
+    credits: 725, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 500,
     laser_attack: 22, ion_attack: 0, ordnance_attack: 0,
-    speed: 62, acceleration: 16, maneuverability: 94, armor_class: 1, morale: 100,
+    speed: 62, acceleration: 16, maneuverability: 94, armor_class: 2, morale: 100,
     siege_power: 6, force_power: 92, command_bonus: 25, rank: 3,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
@@ -900,7 +917,7 @@ end
   },
   {
     name: 'Jedi Knight', acronym: 'JEDK', type: 'Warrior', terrain: 'Ground', factions: reb,
-    credits: 500, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 300,
+    credits: 500, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 400,
     laser_attack: 16, ion_attack: 0, ordnance_attack: 0,
     speed: 60, acceleration: 15, maneuverability: 90, armor_class: 1, morale: 92,
     siege_power: 4, force_power: 72, command_bonus: 15, rank: 2,
@@ -910,7 +927,7 @@ end
   },
   {
     name: 'Padawan', acronym: 'PADW', type: 'Warrior', terrain: 'Ground', factions: reb,
-    credits: 425, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 200,
+    credits: 425, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 300,
     laser_attack: 13, ion_attack: 0, ordnance_attack: 0,
     speed: 58, acceleration: 14, maneuverability: 84, armor_class: 1, morale: 85,
     siege_power: 3, force_power: 60, command_bonus: 10, rank: 1,
@@ -918,13 +935,11 @@ end
     groupable: false, carriable: true, armable: false, armory: false,
     description: 'Iniciado (Rank 1): (+10% moral aliada); apoio ágil contra infantaria e sabotagem leve'
   },
-
-  # --- IMPÉRIO ---
   {
     name: 'Sith Lord', acronym: 'SITH', type: 'Warrior', terrain: 'Ground', factions: emp,
-    credits: 725, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 400,
+    credits: 725, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 500,
     laser_attack: 26, ion_attack: 0, ordnance_attack: 0,
-    speed: 64, acceleration: 16, maneuverability: 92, armor_class: 1, morale: 100,
+    speed: 64, acceleration: 16, maneuverability: 92, armor_class: 2, morale: 100,
     siege_power: 8, force_power: 95, command_bonus: 20, rank: 3,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
@@ -932,7 +947,7 @@ end
   },
   {
     name: 'Darth', acronym: 'DRTH', type: 'Warrior', terrain: 'Ground', factions: emp,
-    credits: 500, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 300,
+    credits: 500, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 400,
     laser_attack: 20, ion_attack: 0, ordnance_attack: 0,
     speed: 62, acceleration: 15, maneuverability: 88, armor_class: 1, morale: 92,
     siege_power: 5, force_power: 75, command_bonus: 12, rank: 2,
@@ -942,7 +957,7 @@ end
   },
   {
     name: 'Acolyte', acronym: 'ACLT', type: 'Warrior', terrain: 'Ground', factions: emp,
-    credits: 425, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 200,
+    credits: 425, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 300,
     laser_attack: 17, ion_attack: 0, ordnance_attack: 0,
     speed: 60, acceleration: 14, maneuverability: 82, armor_class: 1, morale: 85,
     siege_power: 4, force_power: 64, command_bonus: 8, rank: 1,
@@ -950,21 +965,19 @@ end
     groupable: false, carriable: true, armable: false, armory: false,
     description: 'Acólito (Rank 1): Discípulo Sith (-8 moral aos inimigos); agressivo em combate terrestre'
   },
-
-  # --- MERCENÁRIOS ---
   {
     name: 'Bounty Hunter', acronym: 'BNTH', type: 'Warrior', terrain: 'Ground', factions: merc,
-    credits: 675, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 400,
+    credits: 675, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 500,
     laser_attack: 23, ion_attack: 0, ordnance_attack: 2,
-    speed: 62, acceleration: 15, maneuverability: 90, armor_class: 1, morale: 96,
-    siege_power: 9, force_power: 80, command_bonus: 15, rank: 3,
+    speed: 62, acceleration: 16, maneuverability: 90, armor_class: 2, morale: 92,
+    siege_power: 9, force_power: 76, command_bonus: 15, rank: 3,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
     description: 'Mestre (Rank 3): Caçador de Recompensas com arsenal tático e jetpack; anti-infantaria'
   },
   {
     name: 'Top Smuggler', acronym: 'TPSM', type: 'Warrior', terrain: 'Ground', factions: merc,
-    credits: 450, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 300,
+    credits: 450, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 400,
     laser_attack: 17, ion_attack: 0, ordnance_attack: 2,
     speed: 60, acceleration: 15, maneuverability: 86, armor_class: 1, morale: 88,
     siege_power: 6, force_power: 58, command_bonus: 8, rank: 2,
@@ -974,7 +987,7 @@ end
   },
   {
     name: 'Outlaw', acronym: 'OTLW', type: 'Warrior', terrain: 'Ground', factions: merc,
-    credits: 380, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 200,
+    credits: 380, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 0, hull: 300,
     laser_attack: 14, ion_attack: 0, ordnance_attack: 1,
     speed: 58, acceleration: 14, maneuverability: 80, armor_class: 1, morale: 82,
     siege_power: 5, force_power: 48, command_bonus: 5, rank: 1,
@@ -982,12 +995,10 @@ end
     groupable: false, carriable: true, armable: false, armory: false,
     description: 'Fora-da-Lei (Rank 1): Oportunista furtivo; sabotagem rápida e bloqueio de baixo custo'
   },
-
-  # --- MANDALORIANOS ---
   {
     name: 'Mandalor Assassin', acronym: 'MDAS', type: 'Warrior', terrain: 'Ground', factions: mand,
-    credits: 725, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 40, hull: 400,
-    laser_attack: 18, ion_attack: 0, ordnance_attack: 4,
+    credits: 725, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 40, hull: 500,
+    laser_attack: 18, ion_attack: 0, ordnance_attack: 2,
     speed: 66, acceleration: 17, maneuverability: 90, armor_class: 2, morale: 98,
     siege_power: 9, force_power: 0, command_bonus: 15, rank: 3,
     weight: 1, capacity: 0, influence_ratio: 5,
@@ -996,9 +1007,9 @@ end
   },
   {
     name: 'True Mandalor', acronym: 'TMDR', type: 'Warrior', terrain: 'Ground', factions: mand,
-    credits: 500, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 40, hull: 300,
+    credits: 500, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 40, hull: 400,
     laser_attack: 14, ion_attack: 0, ordnance_attack: 2,
-    speed: 64, acceleration: 16, maneuverability: 85, armor_class: 2, morale: 90,
+    speed: 64, acceleration: 16, maneuverability: 85, armor_class: 1, morale: 90,
     siege_power: 6, force_power: 0, command_bonus: 8, rank: 2,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
@@ -1006,9 +1017,9 @@ end
   },
   {
     name: 'Foundling', acronym: 'FNDL', type: 'Warrior', terrain: 'Ground', factions: mand,
-    credits: 425, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 20, hull: 200,
+    credits: 425, producing_time: 1, hyperdrive: 1, free_jump: true, shield: 20, hull: 300,
     laser_attack: 12, ion_attack: 0, ordnance_attack: 1,
-    speed: 62, acceleration: 15, maneuverability: 80, armor_class: 2, morale: 84,
+    speed: 62, acceleration: 15, maneuverability: 80, armor_class: 1, morale: 84,
     siege_power: 5, force_power: 0, command_bonus: 5, rank: 1,
     weight: 1, capacity: 0, influence_ratio: 5,
     groupable: false, carriable: true, armable: false, armory: false,
@@ -1148,6 +1159,56 @@ end
   seed_unit(factions, data)
 end
 
+
+# ------------------------------------------------------------------------------
+# 3.8 OUTPOSTS (type: 'Outpost')
+# ------------------------------------------------------------------------------
+[
+  {
+    name: 'Imperial Base', acronym: 'IMPB', type: 'Outpost', terrain: 'Ground', factions: emp,
+    credits: 650, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 400, hull: 600,
+    laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
+    speed: 0, acceleration: 0, maneuverability: 0, armor_class: 3, morale: 85,
+    siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
+    weight: 100, capacity: 0, influence_ratio: 15,
+    groupable: false, carriable: false, armable: false, armory: false,
+    description: 'Guarnição e centro administrativo Imperial fortificado (400 SBD / 600 RU, 4 torres laser + geração de créditos e influência)'
+  },
+  {
+    name: 'Echo Base', acronym: 'ECHO', type: 'Outpost', terrain: 'Ground', factions: reb,
+    credits: 650, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 400, hull: 600,
+    laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
+    speed: 0, acceleration: 0, maneuverability: 0, armor_class: 3, morale: 85,
+    siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
+    weight: 100, capacity: 0, influence_ratio: 15,
+    groupable: false, carriable: false, armable: false, armory: false,
+    description: 'Posto de comando e logística oculto da Aliança Rebelde (400 SBD / 600 RU, 4 torres laser + geração de créditos e influência)'
+  },
+  {
+    name: "Mercenary Outpost", acronym: 'MRCO', type: 'Outpost', terrain: 'Ground', factions: merc,
+    credits: 650, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 400, hull: 600,
+    laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
+    speed: 0, acceleration: 0, maneuverability: 0, armor_class: 3, morale: 85,
+    siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
+    weight: 100, capacity: 0, influence_ratio: 15,
+    groupable: false, carriable: false, armable: false, armory: false,
+    description: 'Entreposto clandestino e central de contratos do submundo (400 SBD / 600 RU, 4 torres laser + geração de créditos e influência)'
+  },
+  {
+    name: 'Mandalorian Enclave', acronym: 'MDEN', type: 'Outpost', terrain: 'Ground', factions: mand,
+    credits: 650, producing_time: 1, hyperdrive: 0, free_jump: false, shield: 400, hull: 600,
+    laser_attack: 4, ion_attack: 0, ordnance_attack: 0,
+    speed: 0, acceleration: 0, maneuverability: 0, armor_class: 3, morale: 85,
+    siege_power: 0, force_power: 0, command_bonus: 0, rank: 0,
+    weight: 100, capacity: 0, influence_ratio: 15,
+    groupable: false, carriable: false, armable: false, armory: false,
+    description: 'Reduto de clã e centro estratégico Mandaloriano (400 SBD / 600 RU, 4 torres laser + geração de créditos e influência)'
+  }
+].each do |data|
+  factions = data.delete(:factions)
+  seed_unit(factions, data)
+end
+
 # ==============================================================================
 # 4. CONFIGURAÇÃO INICIAL DA PARTIDA & ADMIN
 # ==============================================================================
@@ -1184,25 +1245,25 @@ mand_faction = Faction.find_by!(name: 'Mandalorians')
     title: 'Expansão Galáctica',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de 11 planetas quaisquer.'
+    description: 'Obter domínio absoluto (100% de influência) de 11 planetas quaisquer.'
   },
   {
     title: 'Hegemonia Galáctica',
     category: 'Militar',
     faction: nil,
-    description: 'Controlar 20 territórios no total, sendo pelo menos 8 espaciais e 8 terrestres.'
+    description: 'Manter presença/controle militar em 20 territórios no total, sendo pelo menos 8 no espaço (órbita) e 8 no solo.'
   },
   {
     title: 'Nova Ordem Galáctica',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de pelo menos 2 planetas em cada um dos 4 setores (Oeste, Núcleo, Leste e Sul) e de outros 3 planetas adicionais em qualquer setor (total: 11).'
+    description: 'Obter domínio absoluto (100% de influência) de pelo menos 2 planetas em cada um dos 4 setores (Oeste, Núcleo, Leste e Sul) e de outros 3 planetas adicionais em qualquer setor (total: 11).'
   },
   {
     title: 'Fronteiras do Império',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de 8 planetas e controlar pelo menos 1 domínio (órbita ou solo) em outros 5 planetas diferentes.'
+    description: 'Obter domínio absoluto (100% de influência) de 8 planetas e manter presença/controle militar em pelo menos 1 domínio (órbita ou solo) em outros 5 planetas diferentes.'
   },
 
   # --- 2. CONQUISTA DE SETORES (GERAL) ---
@@ -1210,25 +1271,25 @@ mand_faction = Faction.find_by!(name: 'Mandalorians')
     title: 'Soberania do Oeste',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de todo o setor Oeste (Alderaan, Bespin, Hoth, Ilum, Kintan, Mustafar, Polis Massa, Rattatak e Yavin IV) e de outros 2 planetas quaisquer (total: 11).'
+    description: 'Obter domínio absoluto (100% de influência) de todo o setor Oeste (Bespin, Endor, Hoth, Ilum, Mustafar, Mygeeto, Polis Massa, Rattatak e Terminus) e de outros 2 planetas quaisquer (total: 11).'
   },
   {
     title: 'Soberania do Núcleo',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de todo o setor Núcleo (Concord Dawn, Corellia, Coruscant, Dantooine, Endor, Haruun Kal, Kessel, Kuat e Mandalore) e de outros 2 planetas quaisquer (total: 11).'
+    description: 'Obter domínio absoluto (100% de influência) de todo o setor Núcleo (Alderaan, Concord Dawn, Corellia, Coruscant, Dantooine, Fondor, Kuat, Malastare e Mandalore) e de outros 2 planetas quaisquer (total: 11).'
   },
   {
     title: 'Soberania do Leste',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de todo o setor Leste (Aleen, Bonadan, Felucia, Kamino, Kashyyyk, Mon Calamari, Nal Hutta, Sullust e Terminus) e de outros 2 planetas quaisquer (total: 11).'
+    description: 'Obter domínio absoluto (100% de influência) de todo o setor Leste (Aleen, Bonadan, Felucia, Kamino, Kashyyyk, Kessel, Mon Calamari, Nal Hutta e Yavin IV) e de outros 2 planetas quaisquer (total: 11).'
   },
   {
     title: 'Soberania do Sul',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de todo o setor Sul (Dagobah, Fondor, Geonosis, Kothlis, Naboo, Ord Ibanna, Ryloth, Tatooine e Utapau) e de outros 2 planetas quaisquer (total: 11).'
+    description: 'Obter domínio absoluto (100% de influência) de todo o setor Sul (Dagobah, Geonosis, Naboo, Ord Mantell, Rodia, Ryloth, Sullust, Tatooine e Utapau) e de outros 2 planetas quaisquer (total: 11).'
   },
 
   # --- 3. SUPREMACIA ESPACIAL & TERRESTRE (GERAL) ---
@@ -1236,25 +1297,25 @@ mand_faction = Faction.find_by!(name: 'Mandalorians')
     title: 'Supremacia Naval',
     category: 'Militar',
     faction: nil,
-    description: 'Controlar o espaço (órbita) de 13 planetas e o solo de pelo menos 5 planetas.'
+    description: 'Manter presença/controle militar no espaço (órbita) de 13 planetas e no solo de pelo menos 5 planetas.'
   },
   {
     title: 'Bloqueio Galáctico',
     category: 'Militar',
     faction: nil,
-    description: 'Controlar o espaço (órbita) de todos os 9 planetas de um setor, além de 4 órbitas em outros setores e 5 solos quaisquer.'
+    description: 'Manter presença/controle militar no espaço (órbita) de todos os 9 planetas de um setor, além de 4 órbitas em outros setores e 5 solos quaisquer.'
   },
   {
     title: 'Exército de Ocupação',
     category: 'Militar',
     faction: nil,
-    description: 'Controlar o solo de 13 planetas e o espaço (órbita) de pelo menos 5 planetas.'
+    description: 'Manter presença/controle militar no solo de 13 planetas e no espaço (órbita) de pelo menos 5 planetas.'
   },
   {
     title: 'Fortaleza Planetária',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de 8 planetas e manter controle terrestre em outros 5 planetas (mesmo sob bloqueio orbital).'
+    description: 'Obter domínio absoluto (100% de influência) de 8 planetas e manter presença/controle militar no solo em outros 5 planetas (mesmo sob bloqueio orbital).'
   },
 
   # --- 4. ESTRATÉGICOS (GERAL) ---
@@ -1262,25 +1323,25 @@ mand_faction = Faction.find_by!(name: 'Mandalorians')
     title: 'Complexo Industrial',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de Kuat, Corellia, Mon Calamari, Geonosis e Kamino, além de outros 4 planetas quaisquer (total: 9).'
+    description: 'Obter domínio absoluto (100% de influência) de Kuat, Corellia, Mon Calamari, Geonosis e Kamino, além de outros 4 planetas quaisquer (total: 9).'
   },
   {
     title: 'Poder Político',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de Coruscant, Naboo, Mandalore e Nal Hutta, além de outros 5 planetas quaisquer (total: 9).'
+    description: 'Obter domínio absoluto (100% de influência) de Coruscant, Naboo, Mandalore e Nal Hutta, além de outros 5 planetas quaisquer (total: 9).'
   },
   {
     title: 'Monopólio de Recursos',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de Ilum, Bespin, Kessel, Mustafar e Ord Ibanna, além de outros 4 planetas quaisquer (total: 9).'
+    description: 'Obter domínio absoluto (100% de influência) de Ilum, Bespin, Kessel, Mustafar e Ord Mantell, além de outros 4 planetas quaisquer (total: 9).'
   },
   {
     title: 'Senhor da Orla Exterior',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de Tatooine, Ryloth, Nal Hutta, Kessel, Utapau e Felucia, além de outros 3 planetas quaisquer (total: 9).'
+    description: 'Obter domínio absoluto (100% de influência) de Tatooine, Ryloth, Nal Hutta, Kessel, Utapau e Felucia, além de outros 3 planetas quaisquer (total: 9).'
   },
 
   # --- 5. GUERRA & DESAFIOS TÁTICOS (GERAL) ---
@@ -1288,37 +1349,31 @@ mand_faction = Faction.find_by!(name: 'Mandalorians')
     title: 'Guerra em Duas Frentes',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de 4 planetas em um setor, 4 planetas em outro setor e 2 planetas extras em qualquer lugar (total: 10).'
-  },
-  {
-    title: 'Inimigo Jurado',
-    category: 'Militar',
-    faction: nil,
-    description: 'Eliminar completamente um esquadrão adversário sorteado e obter domínio absoluto de pelo menos 7 planetas. (Se outro jogador eliminá-lo primeiro, o objetivo passa a ser domínio absoluto de 11 planetas.)'
+    description: 'Obter domínio absoluto (100% de influência) de 4 planetas em um setor, 4 planetas em outro setor e 2 planetas extras em qualquer lugar (total: 10).'
   },
   {
     title: 'Flagship Galáctica',
     category: 'Militar',
     faction: nil,
-    description: 'Construir ou possuir uma Capital Ship de nível máximo da sua facção estacionada em um planeta sob seu domínio absoluto e obter domínio absoluto de outros 7 planetas (total: 8).'
+    description: 'Construir ou possuir uma Capital Ship de nível máximo da sua facção estacionada em um planeta sob seu domínio absoluto (100% de influência) e obter domínio absoluto (100% de influência) de outros 7 planetas (total: 8).'
   },
   {
     title: 'Conselho de Mestres',
     category: 'Militar',
     faction: nil,
-    description: 'Manter 2 Warriors de Rank 3 ativos simultaneamente no mapa e obter domínio absoluto de 8 planetas.'
+    description: 'Manter 2 Warriors de Rank 3 ativos simultaneamente no mapa e obter domínio absoluto (100% de influência) de 8 planetas.'
   },
   {
     title: 'Guardião dos Portais',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de todos os planetas que possuam um Wormhole ativo na partida e de outros 5 planetas quaisquer.'
+    description: 'Obter domínio absoluto (100% de influência) de todos os planetas que possuam um Wormhole ativo na partida e de outros 5 planetas quaisquer.'
   },
   {
     title: 'Eixo Transversal',
     category: 'Militar',
     faction: nil,
-    description: 'Obter domínio absoluto de uma cadeia contínua (conectada por rotas) de 9 planetas atravessando pelo menos 3 setores diferentes.'
+    description: 'Obter domínio absoluto (100% de influência) de uma cadeia contínua (conectada por rotas) de 9 planetas atravessando pelo menos 3 setores diferentes.'
   },
 
   # --- 6. EXCLUSIVOS POR FACÇÃO ---
@@ -1326,25 +1381,25 @@ mand_faction = Faction.find_by!(name: 'Mandalorians')
     title: 'Supressão Imperial',
     category: 'Militar',
     faction: emp_faction,
-    description: 'Eliminar todos os esquadrões da Aliança Rebelde OU obter domínio absoluto de 12 planetas.'
+    description: 'Obter domínio absoluto (100% de influência) de Coruscant e de outros 9 planetas quaisquer (total: 10).'
   },
   {
     title: 'Restauração da República',
     category: 'Militar',
     faction: reb_faction,
-    description: 'Obter domínio absoluto de Coruscant e de outros 9 planetas quaisquer (total: 10).'
+    description: 'Obter domínio absoluto (100% de influência) de Coruscant e de outros 9 planetas quaisquer (total: 10).'
   },
   {
     title: 'Rede do Submundo',
     category: 'Militar',
     faction: merc_faction,
-    description: 'Obter domínio absoluto de Tatooine, Nal Hutta e Kessel, manter 1 Bounty Hunter (Rank 3) ativo e obter domínio absoluto de outros 5 planetas quaisquer (total: 8).'
+    description: 'Obter domínio absoluto (100% de influência) de Tatooine, Nal Hutta e Kessel, manter 1 Bounty Hunter (Rank 3) ativo e obter domínio absoluto (100% de influência) de outros 5 planetas quaisquer (total: 8).'
   },
   {
     title: 'Ascensão Mandaloriana',
     category: 'Militar',
     faction: mand_faction,
-    description: 'Obter domínio absoluto de Mandalore e de outros 9 planetas quaisquer (total: 10).'
+    description: 'Obter domínio absoluto (100% de influência) de Mandalore e de outros 9 planetas quaisquer (total: 10).'
   }
 ].each do |data|
   Objective.find_or_create_by!(title: data[:title]) do |obj|
