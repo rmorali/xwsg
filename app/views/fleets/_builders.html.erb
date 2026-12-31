@@ -1,29 +1,105 @@
-<div class="terminal-card">
-  <div class="terminal-card-header">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2">
-      <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-      <polyline points="2 17 12 22 22 17"></polyline>
-      <polyline points="2 12 12 17 22 12"></polyline>
-    </svg>
-    <span>ESTALEIRO & PRODUÇÃO DE UNIDADES</span>
-  </div>
+<%
+  squad = @squad || @fleet.squad
+  discount_pct = @capital_ship_discount_pct.nil? ? squad.capital_ship_discount_pct : @capital_ship_discount_pct.to_i
+  squad_credits = squad.credits.to_i
 
-  <% already_building_facility = @fleet.cargo.any? { |c| c.unit&.type == 'Facility' } %>
-  <% available_units = already_building_facility ? @units.reject { |u| u.type == 'Facility' } : @units %>
-  <% unit_options = available_units.map do |u|
-       label = u.respond_to?(:to_label) ? u.to_label : "#{u.name} (#{u.credits} cr | #{u.producing_time}t)"
-       [label, u.id, { 'data-unit-type': u.type }]
-     end %>
+  already_building_facility = @fleet.cargo.any? { |c| c.unit&.type == 'Facility' }
+  available_units = already_building_facility ? @units.reject { |u| u.type == 'Facility' } : @units
+
+  unit_options = available_units.map do |u|
+    is_cap = (u.type == 'CapitalShip')
+    unit_discount = is_cap ? discount_pct : 0
+    base_credits = u.credits.to_i
+    effective_credits = unit_discount > 0 ? (base_credits * (100 - unit_discount) / 100.0).ceil : base_credits
+
+    price_label = unit_discount > 0 ? "#{effective_credits} cr (-#{unit_discount}%)" : "#{base_credits} cr"
+    label = "#{u.name} (#{price_label} | #{u.producing_time}t)"
+
+    [
+      label,
+      u.id,
+      {
+        'data-unit-type': u.type,
+        'data-base-credits': base_credits,
+        'data-effective-credits': effective_credits,
+        'data-discount-pct': unit_discount,
+        'data-producing-time': u.producing_time.to_i
+      }
+    ]
+  end
+%>
+
+<div class="terminal-card" id="fleet-builder-card">
+  <div class="terminal-card-header terminal-header-split">
+    <div class="builder-header-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+        <polyline points="2 17 12 22 22 17"></polyline>
+        <polyline points="2 12 12 17 22 12"></polyline>
+      </svg>
+      <span>ESTALEIRO & PRODUÇÃO DE UNIDADES</span>
+    </div>
+
+    <% if discount_pct > 0 %>
+      <span class="builder-discount-banner">
+        BÔNUS DE EQUILÍBRIO: -<%= discount_pct %>% EM CAPITAL SHIPS
+      </span>
+    <% end %>
+  </div>
 
   <%= simple_form_for @fleet, url: url_for(action: 'build') do |f| %>
     <div class="terminal-form-row">
       <div class="terminal-field-xs">
-        <%= f.input :quantity, label: false, placeholder: 'Qtd', input_html: { maxlength: 3, class: 't-input', min: 1, id: 'fleet_build_quantity' } %>
+        <%= f.input :quantity,
+                    label: false,
+                    placeholder: 'Qtd',
+                    input_html: {
+                      maxlength: 3,
+                      class: 't-input',
+                      min: 1,
+                      value: 1,
+                      id: 'fleet_build_quantity'
+                    } %>
       </div>
       <div class="terminal-field-grow">
-        <%= f.input :unit, collection: unit_options, label: false, prompt: 'Selecione a unidade...', input_html: { class: 't-select', id: 'fleet_build_unit' } %>
+        <%= f.input :unit,
+                    collection: unit_options,
+                    label: false,
+                    prompt: 'Selecione a unidade...',
+                    input_html: { class: 't-select', id: 'fleet_build_unit' } %>
       </div>
-      <%= f.submit 'PRODUZIR', class: 't-btn t-btn-success' %>
+      <%= f.submit 'PRODUZIR', class: 't-btn t-btn-success', id: 'fleet_build_submit' %>
+    </div>
+
+    <div id="build-cost-preview"
+         class="build-preview-box is-hidden"
+         data-squad-credits="<%= squad_credits %>">
+      <div class="build-preview-grid">
+        <div class="build-preview-item">
+          <span class="build-preview-label">UNITÁRIO</span>
+          <div id="preview-unit-price" class="build-preview-val">—</div>
+        </div>
+
+        <div class="build-preview-item">
+          <span class="build-preview-label">TOTAL DA ORDEM</span>
+          <div class="build-preview-total-row">
+            <span id="preview-total-price" class="build-preview-val build-preview-val--total">—</span>
+            <span id="preview-discount-badge" class="build-preview-discount-pill is-hidden"></span>
+          </div>
+        </div>
+
+        <div class="build-preview-item">
+          <span class="build-preview-label">TEMPO</span>
+          <div id="preview-time" class="build-preview-val build-preview-val--time">—</div>
+        </div>
+
+        <div class="build-preview-item">
+          <span class="build-preview-label">SALDO APÓS COMPRA</span>
+          <div id="preview-balance" class="build-preview-val build-preview-val--ok">—</div>
+        </div>
+      </div>
+
+      <div id="preview-warning" class="build-preview-warning is-hidden"></div>
     </div>
   <% end %>
 </div>

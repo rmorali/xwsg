@@ -88,7 +88,7 @@ class Fleet < ApplicationRecord
     total_time = producing_time.to_i
     return 0 if total_time <= 0
 
-    total_cost = credits.to_i * quantity.to_i
+    total_cost = squad ? squad.effective_unit_cost(unit, quantity) : (credits.to_i * quantity.to_i)
     ratio = [ready_in.to_f / total_time, 1.0].min
     (total_cost * ratio).ceil
   end

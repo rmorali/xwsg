@@ -30,6 +30,7 @@
 
   &.terminal-header-split {
     justify-content: space-between;
+    flex-wrap: wrap;
   }
 }
 
@@ -213,6 +214,12 @@
   border: 1px solid transparent;
   transition: all 0.15s ease;
   text-transform: uppercase;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
 }
 
 .t-btn-xs {
@@ -226,7 +233,7 @@
   border-color: #38bdf8;
   color: #e0f2fe;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: rgba(14, 165, 233, 0.5);
     box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
   }
@@ -237,7 +244,7 @@
   border-color: #10b981;
   color: #d1fae5;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: rgba(16, 185, 129, 0.5);
     box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
   }
@@ -248,7 +255,7 @@
   border-color: #f59e0b;
   color: #fef3c7;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: rgba(245, 158, 11, 0.45);
     box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
   }
@@ -293,6 +300,127 @@
     color: #ffffff;
     text-shadow: 0 0 8px #38bdf8;
   }
+}
+
+/* Estaleiro & Prévia Dinâmica de Construção */
+.builder-header-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.builder-discount-banner {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.14);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.45);
+}
+
+.build-preview-box {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  transition: border-color 0.15s ease;
+
+  &.has-discount {
+    border-color: rgba(74, 222, 128, 0.45);
+  }
+
+  &.has-error {
+    border-color: rgba(248, 113, 113, 0.55);
+  }
+}
+
+.build-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: center;
+}
+
+.build-preview-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.build-preview-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  color: #64748b;
+}
+
+.build-preview-val {
+  font-family: 'Consolas', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+
+  &--total {
+    font-size: 13px;
+    font-weight: 800;
+    color: #facc15;
+  }
+
+  &--time {
+    color: #38bdf8;
+  }
+
+  &--ok {
+    color: #4ade80;
+  }
+
+  &--err {
+    color: #f87171;
+  }
+}
+
+.build-preview-total-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.build-price-strike {
+  text-decoration: line-through;
+  color: #64748b;
+  font-weight: 400;
+  margin-right: 4px;
+}
+
+.build-price-discounted {
+  color: #4ade80;
+}
+
+.build-preview-discount-pill {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(74, 222, 128, 0.16);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.4);
+}
+
+.build-preview-warning {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(248, 113, 113, 0.35);
+  font-size: 10px;
+  font-weight: 700;
+  color: #f87171;
+}
+
+.is-hidden {
+  display: none !important;
 }
 
 /* Hangar */

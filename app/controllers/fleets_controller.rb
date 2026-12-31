@@ -12,6 +12,7 @@ class FleetsController < ApplicationController
     @units = available_build_units(@squad, @fleet, @setup)
     @armables = @planet.fleets.select { |fleet| fleet.armable? && fleet.squad == @squad }
     @armaments = Unit.allowed_for(@squad.faction.name).where(type: 'Armament')
+    @capital_ship_discount_pct = @squad.capital_ship_discount_pct
   rescue ActiveRecord::RecordNotFound
     respond_to do |format|
       format.js { render js: "$('.modal').modal('hide'); location.reload();" }
