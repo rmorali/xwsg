@@ -97,6 +97,29 @@ class FleetsController < ApplicationController
     redirect_to root_path
   end
 
+  def cancel
+    @squad = current_squad
+    @round = Round.current
+    @fleet = @squad.fleets.find(params[:id])
+
+    if @round.strategy?
+      ActiveRecord::Base.transaction do
+        @fleet.with_lock do
+          @fleet.reload
+          if @fleet.cancelable?
+            refund = @fleet.cancellation_refund
+            @fleet.destroy!
+            @squad.update!(credits: @squad.credits.to_i + refund) if refund > 0
+          end
+        end
+      end
+    end
+
+    close_modal_response
+  rescue ActiveRecord::RecordNotFound
+    close_modal_response
+  end
+
   def arm
     @armory = current_squad.fleets.find(params[:id])
     planet = @armory.planet
@@ -134,6 +157,25 @@ class FleetsController < ApplicationController
   end
 
   private
+
+  def close_modal_response
+    respond_to do |format|
+      format.html do
+        render html: <<~HTML.html_safe
+          <script>
+            if (window.parent && typeof window.parent.closeTacticalModalAndReload === 'function') {
+              window.parent.closeTacticalModalAndReload();
+            } else {
+              window.top.location.href = '#{root_path}';
+            }
+          </script>
+        HTML
+      end
+      format.js do
+        render js: "if (window.parent && typeof window.parent.closeTacticalModalAndReload === 'function') { window.parent.closeTacticalModalAndReload(); } else { window.location.reload(); }"
+      end
+    end
+  end
 
   def available_build_units(squad, fleet, setup)
     units = Unit.allowed_for(squad.faction.name).where.not(type: 'Armament')

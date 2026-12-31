@@ -41,6 +41,7 @@ Rails.application.routes.draw do
       patch :build
       patch :arm
       patch :upgrade
+      patch :cancel
     end
   end
 end

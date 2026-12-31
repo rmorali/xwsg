@@ -1,4 +1,6 @@
 class Fleet < ApplicationRecord
+  CANCELABLE_TYPES = %w[Facility CapitalShip Warrior].freeze
+
   default_scope { order(squad_id: :ASC, unit_id: :ASC) }
   scope :terrain, ->(terrain) { joins(:unit).where('terrain = ?', terrain) }
   scope :enemy_of, ->(squad) { where('squad_id != ?', squad) }
@@ -74,6 +76,21 @@ class Fleet < ApplicationRecord
 
   def in_production?
     ready_in.to_i > 0
+  end
+
+  def cancelable?
+    in_production? && CANCELABLE_TYPES.include?(type) && !blocked?
+  end
+
+  def cancellation_refund
+    return 0 unless cancelable?
+
+    total_time = producing_time.to_i
+    return 0 if total_time <= 0
+
+    total_cost = credits.to_i * quantity.to_i
+    ratio = [ready_in.to_f / total_time, 1.0].min
+    (total_cost * ratio).ceil
   end
 
   def production_status

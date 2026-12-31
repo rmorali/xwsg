@@ -71,7 +71,7 @@
         <% is_own_squad = (squad_id == @squad.id) %>
         <% if group_fleets.size == 1 %>
           <% fleet = group_fleets.first %>
-          <% actionable = is_own_squad && @round.strategy? && !@squad.ready? && !fleet.in_production? %>
+          <% actionable = is_own_squad && @round.strategy? && !@squad.ready? && (!fleet.in_production? || fleet.cancelable?) %>
           <div class="fleet-row <%= 'is-actionable' if actionable %>">
             <info class="tooltip">
               <tip><%= raw tip(fleet) %></tip>
@@ -92,12 +92,20 @@
 
             <!-- Unidades Embarcadas (Cargo) -->
             <% fleet.cargo.each do |cargo| %>
-              <div class="fleet-cargo-row">
+              <% cargo_actionable = is_own_squad && @round.strategy? && !@squad.ready? && cargo.cancelable? %>
+              <div class="fleet-cargo-row <%= 'is-actionable' if cargo_actionable %>">
                 <info class="tooltip">
                   <tip><%= raw tip(cargo) %></tip>
                   <span class="cargo-branch">└</span>
-                  <span style="<%= style(cargo) %>"><%= show(cargo) %></span>
-                  <span class="fleet-result-tag"><%= show_result(cargo) %></span>
+                  <% if cargo_actionable %>
+                    <a href="/fleets/<%= cargo.id %>/edit" data-turbo="false" class="fleet-link" onclick="return openTacticalModal(event, this.href, '<%= j cargo.name %> // <%= j cargo.planet.name %>');">
+                      <span style="<%= style(cargo) %>"><%= show(cargo) %></span>
+                      <span class="fleet-result-tag"><%= show_result(cargo) %></span>
+                    </a>
+                  <% else %>
+                    <span style="<%= style(cargo) %>"><%= show(cargo) %></span>
+                    <span class="fleet-result-tag"><%= show_result(cargo) %></span>
+                  <% end %>
                 </info>
               </div>
             <% end %>
@@ -112,7 +120,7 @@
 
             <div id="<%= group_id %>" class="fleet-group-children">
               <% group_fleets.each do |fleet| %>
-                <% actionable = is_own_squad && @round.strategy? && !@squad.ready? && !fleet.in_production? %>
+                <% actionable = is_own_squad && @round.strategy? && !@squad.ready? && (!fleet.in_production? || fleet.cancelable?) %>
                 <div class="fleet-row <%= 'is-actionable' if actionable %>">
                   <info class="tooltip">
                     <tip><%= raw tip(fleet) %></tip>
@@ -132,12 +140,20 @@
                   <% end %>
 
                   <% fleet.cargo.each do |cargo| %>
-                    <div class="fleet-cargo-row">
+                    <% cargo_actionable = is_own_squad && @round.strategy? && !@squad.ready? && cargo.cancelable? %>
+                    <div class="fleet-cargo-row <%= 'is-actionable' if cargo_actionable %>">
                       <info class="tooltip">
                         <tip><%= raw tip(cargo) %></tip>
                         <span class="cargo-branch">└</span>
-                        <span style="<%= style(cargo) %>"><%= show(cargo) %></span>
-                        <span class="fleet-result-tag"><%= show_result(cargo) %></span>
+                        <% if cargo_actionable %>
+                          <a href="/fleets/<%= cargo.id %>/edit" data-turbo="false" class="fleet-link" onclick="return openTacticalModal(event, this.href, '<%= j cargo.name %> // <%= j cargo.planet.name %>');">
+                            <span style="<%= style(cargo) %>"><%= show(cargo) %></span>
+                            <span class="fleet-result-tag"><%= show_result(cargo) %></span>
+                          </a>
+                        <% else %>
+                          <span style="<%= style(cargo) %>"><%= show(cargo) %></span>
+                          <span class="fleet-result-tag"><%= show_result(cargo) %></span>
+                        <% end %>
                       </info>
                     </div>
                   <% end %>

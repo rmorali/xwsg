@@ -49,56 +49,71 @@
         <% end %>
       </div>
 
-      <!-- ORDEM DE SALTO HIPERESPACIAL -->
-      <% if @fleet.movable? && @round.strategy? %>
+      <% if @fleet.cancelable? && @round.strategy? %>
         <div class="terminal-move-box">
-          <div class="terminal-section-label">COORDENADAS DE SALTO HIPERESPACIAL</div>
-          <%= simple_form_for @fleet, url: url_for(action: 'move') do |f| %>
-            <div class="terminal-form-row">
-              <div class="terminal-field-sm">
-                <%= f.input :quantity, collection: 1..@fleet.quantity, label: false, input_html: { class: 't-select' } %>
-              </div>
-              <div class="terminal-field-grow">
-                <%= f.input :destination, collection: @destinations, label: false, prompt: 'Selecione o destino...', input_html: { class: 't-select' } %>
-              </div>
-              <%= f.submit 'SALTAR', class: 't-btn t-btn-primary' %>
-            </div>
-          <% end %>
-        </div>
-      <% end %>
-
-      <!-- VISOR DE SALTO ATIVO -->
-      <% if @fleet.destination %>
-        <div class="hyperspace-visor">
-          <%= image_tag('fleets/hyperspace.gif', class: 'hyperspace-bg') %>
-          <div class="hyperspace-overlay">
-            <span class="hyperspace-label">ROTA TRAÇADA // DESTINO</span>
-            <span class="hyperspace-target">➔ <%= @fleet.destination.name.upcase %></span>
+          <div class="terminal-section-label">
+            CONSTRUÇÃO EM ANDAMENTO // REEMBOLSO: <%= @fleet.cancellation_refund %> CR
           </div>
+          <%= button_to 'CANCELAR',
+                        cancel_fleet_path(@fleet),
+                        method: :patch,
+                        data: { confirm: "Cancelar a construção de #{@fleet.name}? Serão devolvidos #{@fleet.cancellation_refund} créditos." },
+                        class: 't-btn t-btn-primary' %>
         </div>
+      <% else %>
+        <!-- ORDEM DE SALTO HIPERESPACIAL -->
+        <% if @fleet.movable? && @round.strategy? %>
+          <div class="terminal-move-box">
+            <div class="terminal-section-label">COORDENADAS DE SALTO HIPERESPACIAL</div>
+            <%= simple_form_for @fleet, url: url_for(action: 'move') do |f| %>
+              <div class="terminal-form-row">
+                <div class="terminal-field-sm">
+                  <%= f.input :quantity, collection: 1..@fleet.quantity, label: false, input_html: { class: 't-select' } %>
+                </div>
+                <div class="terminal-field-grow">
+                  <%= f.input :destination, collection: @destinations, label: false, prompt: 'Selecione o destino...', input_html: { class: 't-select' } %>
+                </div>
+                <%= f.submit 'SALTAR', class: 't-btn t-btn-primary' %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+
+        <!-- VISOR DE SALTO ATIVO -->
+        <% if @fleet.destination %>
+          <div class="hyperspace-visor">
+            <%= image_tag('fleets/hyperspace.gif', class: 'hyperspace-bg') %>
+            <div class="hyperspace-overlay">
+              <span class="hyperspace-label">ROTA TRAÇADA // DESTINO</span>
+              <span class="hyperspace-target">➔ <%= @fleet.destination.name.upcase %></span>
+            </div>
+          </div>
+        <% end %>
       <% end %>
     </div>
   </div>
 
-<!-- MÓDULOS CONDICIONAIS -->
-  <% if @fleet.builder? && @round.strategy? %>
-    <%= render partial: 'builders' %>
-  <% end %>
+  <% unless @fleet.cancelable? && @round.strategy? %>
+    <!-- MÓDULOS CONDICIONAIS -->
+    <% if @fleet.builder? && @round.strategy? %>
+      <%= render partial: 'builders' %>
+    <% end %>
 
-  <% if @fleet.loadable? %>
-    <%= render partial: 'carriers', object: @fleet %>
-  <% end %>
+    <% if @fleet.loadable? %>
+      <%= render partial: 'carriers', object: @fleet %>
+    <% end %>
 
-  <%# if @fleet.upgradable? %>
-    <%#= render partial: 'upgrade', object: @fleet %>
-  <%# end %>
+    <%# if @fleet.upgradable? %>
+      <%#= render partial: 'upgrade', object: @fleet %>
+    <%# end %>
 
-  <% if @fleet.armory? && @round.strategy? %>
-    <%= render partial: 'armory', object: @fleet %>
-  <% end %>
+    <% if @fleet.armory? && @round.strategy? %>
+      <%= render partial: 'armory', object: @fleet %>
+    <% end %>
 
-  <% if @fleet.describable? %>
-    <%= render partial: 'description', object: @fleet %>
+    <% if @fleet.describable? %>
+      <%= render partial: 'description', object: @fleet %>
+    <% end %>
   <% end %>
 
 </div>
