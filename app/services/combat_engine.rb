@@ -6,11 +6,11 @@
 class CombatEngine
   SPACE_TYPES        = %w[Facility CapitalShip LightTransport Interceptor Fighter Bomber].freeze
   MOBILE_SPACE_TYPES = %w[CapitalShip LightTransport Interceptor Fighter Bomber].freeze
-  GROUND_TYPES       = %w[Warrior Infantry Artillery].freeze
+  GROUND_TYPES       = %w[Warrior Infantry Artillery Outpost].freeze
   ALL_COMBAT_TYPES   = (SPACE_TYPES + GROUND_TYPES).uniq.freeze
 
   ANTI_CAPITAL_TYPES = %w[Bomber CapitalShip Facility].freeze
-  CAPTURABLE_TYPES   = %w[Facility CapitalShip].freeze
+  CAPTURABLE_TYPES   = %w[Facility CapitalShip Outpost].freeze
 
   MAX_VOLLEYS        = 500
 
@@ -59,15 +59,23 @@ class CombatEngine
     ],
     'Warrior' => [
       %w[Warrior],
-      %w[Artillery Infantry]
+      %w[Artillery Infantry],
+      %w[Outpost]
     ],
     'Infantry' => [
       %w[Infantry Artillery],
-      %w[Warrior]
+      %w[Warrior],
+      %w[Outpost]
     ],
     'Artillery' => [
+      %w[Outpost],
       %w[Infantry Artillery],
       %w[Warrior]
+    ],
+    'Outpost' => [
+      %w[Infantry],
+      %w[Warrior Artillery],
+      %w[Outpost]
     ]
   }.freeze
 
@@ -139,7 +147,7 @@ class CombatEngine
     combatants = expand_combatants(planet_results)
 
     unless manual_flags[:space]
-      # Warriors podem abordar diretamente apenas 1 alvo ANTES do combate espacial e dos combates terrestres/embarcados
+      # Warriors podem abordar diretamente apenas 1 alvo espacial ANTES do combate espacial e dos combates terrestres/embarcados
       resolve_warrior_infiltration_captures!(combatants, directives, distance_km) unless manual_flags[:ground]
       resolve_stage_1_space!(combatants, directives, distance_km, ground_locked: manual_flags[:ground])
     end
@@ -173,7 +181,7 @@ class CombatEngine
       has_ct       = arm&.acronym.to_s.include?('Ct') || arm&.description.to_s.include?('Counter')
       count        = groupable ? res.quantity.to_i : [res.quantity.to_i, 1].min
 
-      # Unidades blocked/captured no turno anterior recuperam os sistemas ao entrar no space_combat
+      # Unidades blocked/captured no turno anterior recuperam os sistemas ao entrar no combate
       initial_blocked = false
 
       db_shield = res.shield
@@ -565,7 +573,7 @@ class CombatEngine
     excluded = winner_dir[:excluded_targets] || []
 
     embarked_pool = embarked_winner_troops.select do |c|
-      c.active_combatant? && GROUND_TYPES.include?(c.type) && !c.used_special_action &&
+      c.active_combatant? && GROUND_TYPES.include?(c.type) && c.type != 'Outpost' && !c.used_special_action &&
         excluded.none? { |ex| ex[:attacker_result_id] == c.result_id && ex[:target_result_id] == target.result_id }
     end
     free_warriors = combatants.select do |c|
@@ -667,7 +675,7 @@ class CombatEngine
   end
 
   # ----------------------------------------------------------------------------
-  # ESTÁGIO 2 — SOLO (GROUND: WARRIOR + INFANTRY + ARTILLERY DESEMBARCADOS)
+  # ESTÁGIO 2 — SOLO (GROUND: WARRIOR + INFANTRY + ARTILLERY + OUTPOST)
   # ----------------------------------------------------------------------------
 
   def resolve_stage_2_ground!(combatants, directives, distance_km)
@@ -679,6 +687,7 @@ class CombatEngine
       active_ground = ground_units.select(&:active_combatant?)
 
       break if active_ground.map(&:squad_id).uniq.size <= 1
+      break if outpost_blockade_ready?(active_ground, directives)
 
       any_target = active_ground.any? do |g|
         candidate_enemies_for(g, combatants, directives, :stage_2).any?
@@ -691,6 +700,7 @@ class CombatEngine
         c.terrain == 'Ground' && c.carrier_result_id.nil? && c.alive? && !c.used_special_action && c.active_combatant?
       end
       break if active_ground.map(&:squad_id).uniq.size <= 1
+      break if outpost_blockade_ready?(active_ground, directives)
 
       execute_simultaneous_volley!(
         shooters: active_ground,
@@ -700,6 +710,79 @@ class CombatEngine
         distance_km: distance_km,
         stage: :stage_2
       )
+    end
+
+    resolve_post_ground_outpost_actions!(combatants, directives)
+  end
+
+  # Se todas as defesas terrestres inimigas (exceto Outpost) caíram e o vencedor
+  # ordenou block/capture, encerra o combate terrestre para preservar o Outpost.
+  def outpost_blockade_ready?(active_ground, directives)
+    squads_with_active = active_ground.map(&:squad_id).uniq
+    return false unless squads_with_active.size == 2
+
+    squads_with_active.any? do |winner_sq|
+      dir = directives[winner_sq] || default_directive(winner_sq)
+      next false unless %w[block capture].include?(dir[:post_space_action])
+
+      my_mobile = active_ground.select { |c| c.squad_id == winner_sq && c.type != 'Outpost' }
+      next false if my_mobile.empty?
+      next false if dir[:post_space_action] == 'capture' && my_mobile.none? { |c| c.type == 'Warrior' }
+
+      enemy_active = active_ground.reject { |c| c.squad_id == winner_sq }
+      next false if enemy_active.empty?
+
+      next false unless enemy_active.all? { |e| e.type == 'Outpost' }
+
+      specific_ids = dir[:capture_target_result_ids]
+      enemy_active.all? { |e| specific_ids.empty? || specific_ids.include?(e.result_id) }
+    end
+  end
+
+  # Pós-combate terrestre: bloqueio ou captura de Outposts inimigos sem exigir tropas embarcadas.
+  # Warriors capturam Outposts cuja defesa terrestre já caiu no solo; unidades móveis bloqueiam se ordenado.
+  def resolve_post_ground_outpost_actions!(combatants, directives)
+    active_ground = combatants.select do |c|
+      c.terrain == 'Ground' && c.carrier_result_id.nil? && c.alive? && c.active_combatant? && !c.used_special_action
+    end
+    mobile_ground = active_ground.reject { |c| c.type == 'Outpost' }
+    mobile_squads = mobile_ground.map(&:squad_id).uniq
+    return unless mobile_squads.size == 1
+
+    winner_sq = mobile_squads.first
+    dir = directives[winner_sq] || default_directive(winner_sq)
+    action = dir[:post_space_action]
+    return unless %w[block capture].include?(action)
+
+    ignored_squads = dir[:ignored_squad_ids] || []
+    excluded = dir[:excluded_targets] || []
+    specific_ids = dir[:capture_target_result_ids]
+
+    enemy_outposts = combatants.select do |t|
+      t.type == 'Outpost' && t.terrain == 'Ground' && t.carrier_result_id.nil? &&
+        t.alive? && t.squad_id != winner_sq &&
+        !ignored_squads.include?(t.squad_id) &&
+        (specific_ids.empty? || specific_ids.include?(t.result_id))
+    end
+    return if enemy_outposts.empty?
+
+    available_warriors = mobile_ground.select { |c| c.squad_id == winner_sq && c.type == 'Warrior' && !c.used_special_action }
+
+    enemy_outposts.each do |outpost|
+      if action == 'capture'
+        warrior = available_warriors.find do |w|
+          !w.used_special_action &&
+            excluded.none? { |ex| ex[:attacker_result_id] == w.result_id && ex[:target_result_id] == outpost.result_id }
+        end
+        next unless warrior
+
+        warrior.used_special_action = true
+        outpost.state = :captured
+        outpost.captor_id = winner_sq
+        outpost.blocked = true
+      elsif action == 'block'
+        outpost.blocked = true
+      end
     end
   end
 
@@ -876,7 +959,7 @@ class CombatEngine
     end.map(&:result_id).uniq
 
     all_combatants.any? do |c|
-      c.squad_id == squad_id && c.alive? && GROUND_TYPES.include?(c.type) &&
+      c.squad_id == squad_id && c.alive? && GROUND_TYPES.include?(c.type) && c.type != 'Outpost' &&
         active_carrier_ids.include?(c.carrier_result_id)
     end
   end
@@ -942,10 +1025,20 @@ class CombatEngine
         true
       end
     when :stage_2
+      preserve_outpost = %w[block capture].include?(directive[:post_space_action])
+
       all_combatants.select do |t|
         next false unless t.terrain == 'Ground' && t.carrier_result_id.nil? && t.alive? && !t.used_special_action && t.squad_id != shooter.squad_id
         next false if ignored_squads.include?(t.squad_id)
         next false if excluded.any? { |ex| ex[:attacker_result_id] == shooter.result_id && ex[:target_result_id] == t.result_id }
+
+        if preserve_outpost && t.type == 'Outpost' && capture_target?(t, directive)
+          other_ground_defenders = all_combatants.any? do |o|
+            o.terrain == 'Ground' && o.carrier_result_id.nil? && o.active_combatant? &&
+              !o.used_special_action && o.squad_id == t.squad_id && o.type != 'Outpost'
+          end
+          next false if other_ground_defenders
+        end
 
         true
       end
@@ -1028,6 +1121,9 @@ class CombatEngine
     raw_ion   = shooter.ion_attack * ION_BASE_MULT * rand(0.95..1.05) * vet_mult * cmd_mult
     raw_ord   = (!ion_only_disable && use_ordnance) ? (shooter.ordnance_attack * ORDNANCE_BASE_MULT * rand(0.95..1.05) * vet_mult * cmd_mult * dist_mods[:ordnance]) : 0.0
 
+    # Bônus/penalidade específicos de Outpost no solo
+    ord_mult = (shooter.type == 'Artillery' && target.type == 'Outpost') ? 1.75 : 1.0
+
     target.volleys_under_fire += 1
     preserve_for_capture = (ion_mode == 'disable') && should_preserve_target_hull?(target, directive)
 
@@ -1035,7 +1131,7 @@ class CombatEngine
     ord_evasion = compute_evasion(shooter: shooter, target: target, is_ordnance: true, distance_km: distance_km)
 
     if raw_ord > 0.1
-      eff_ord = [raw_ord * (1.0 - ord_evasion), 0.0].max
+      eff_ord = [raw_ord * ord_mult * (1.0 - ord_evasion), 0.0].max
       apply_hull_shield_damage!(target: target, damage: eff_ord, preserve_hull: preserve_for_capture)
 
       apply_ordnance_cleave!(
@@ -1078,6 +1174,17 @@ class CombatEngine
         laser_mult *= 0.25
       end
 
+      # Balanceamento de Outpost no solo: vulnerável a Artillery, forte contra Infantry
+      if shooter.type == 'Artillery' && target.type == 'Outpost'
+        laser_mult *= 1.75
+      elsif shooter.type == 'Outpost' && target.type == 'Infantry'
+        laser_mult *= 1.50
+      elsif shooter.type == 'Infantry' && target.type == 'Outpost'
+        laser_mult *= 0.50
+      elsif shooter.type == 'Outpost' && target.type == 'Artillery'
+        laser_mult *= 0.75
+      end
+
       if shooter.type == 'Warrior' && target.type == 'Warrior' && shooter.force_power > target.force_power
         force_diff = shooter.force_power - target.force_power
         laser_mult += (force_diff * 0.0025).clamp(0.0, 0.25)
@@ -1086,6 +1193,7 @@ class CombatEngine
       siege_bonus = 0.0
       if target.terrain == 'Ground' && shooter.siege_power > 0 && target.armor_class >= 2
         siege_bonus = shooter.siege_power * 1.5
+        siege_bonus *= 1.5 if shooter.type == 'Artillery' && target.type == 'Outpost'
       end
 
       net_laser = [raw_laser * laser_mult * (1.0 - evasion) + siege_bonus, 0.0].max
@@ -1149,7 +1257,7 @@ class CombatEngine
       laser_mod = %w[Fighter Interceptor LightTransport Warrior Infantry].include?(shooter.type) ? 1.15 : 1.0
       { laser: laser_mod, ordnance: 0.85 }
     elsif distance_km >= 6
-      laser_mod = if %w[CapitalShip Facility Artillery].include?(shooter.type)
+      laser_mod = if %w[CapitalShip Facility Artillery Outpost].include?(shooter.type)
                     1.15
                   elsif %w[Fighter Interceptor LightTransport Infantry].include?(shooter.type)
                     0.85

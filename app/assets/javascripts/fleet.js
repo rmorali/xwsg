@@ -9,7 +9,7 @@ function syncBuildQuantityLock() {
 
   const selected   = unitSelect.options[unitSelect.selectedIndex];
   const unitType   = selected ? selected.dataset.unitType : '';
-  const isSingle   = unitType === 'Facility' || unitType === 'Warrior';
+  const isSingle   = unitType === 'Facility' || unitType === 'Outpost' || unitType === 'Warrior';
 
   if (isSingle) {
     qtyInput.value    = 1;

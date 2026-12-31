@@ -1,5 +1,5 @@
 class Fleet < ApplicationRecord
-  CANCELABLE_TYPES = %w[Facility CapitalShip Warrior].freeze
+  CANCELABLE_TYPES = %w[Facility CapitalShip Warrior Outpost].freeze
 
   default_scope { order(squad_id: :ASC, unit_id: :ASC) }
   scope :terrain, ->(terrain) { joins(:unit).where('terrain = ?', terrain) }
@@ -15,7 +15,7 @@ class Fleet < ApplicationRecord
   belongs_to :armament, class_name: 'Unit', foreign_key: 'armament_id', optional: true
   has_many :results
 
-  delegate :name, :credits, :type, :influence_ratio, :facility?, :image,
+  delegate :name, :credits, :type, :influence_ratio, :facility?, :outpost?, :image,
            :hyperdrive, :groupable, :carriable, :armable, :armory, :producing_time,
            :free_jump, :free_jump?, :can_hyperspace?, :restricted_to_friendly_planets?, to: :unit
 
@@ -46,7 +46,7 @@ class Fleet < ApplicationRecord
   end
 
   def visible_by_radar?
-    true if type == 'Facility' || type == 'CapitalShip' || type == 'Trooper'
+    true if type == 'Facility' || type == 'CapitalShip' || type == 'Trooper' || type == 'Outpost'
   end
 
   def loadable?

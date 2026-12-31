@@ -3,8 +3,13 @@
   discount_pct = @capital_ship_discount_pct.nil? ? squad.capital_ship_discount_pct : @capital_ship_discount_pct.to_i
   squad_credits = squad.credits.to_i
 
-  already_building_facility = @fleet.cargo.any? { |c| c.unit&.type == 'Facility' }
-  available_units = already_building_facility ? @units.reject { |u| u.type == 'Facility' } : @units
+  planet_has_facility = Fleet.joins(:unit).where(planet: @fleet.planet, units: { type: 'Facility' }).exists?
+  planet_has_outpost  = Fleet.joins(:unit).where(planet: @fleet.planet, units: { type: 'Outpost' }).exists?
+
+  available_units = @units.reject do |u|
+    (u.type == 'Facility' && planet_has_facility) ||
+      (u.type == 'Outpost' && planet_has_outpost)
+  end
 
   unit_options = available_units.map do |u|
     is_cap = (u.type == 'CapitalShip')

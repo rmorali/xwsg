@@ -91,11 +91,12 @@ class FleetsController < ApplicationController
 
     @carrier.with_lock do
       @carrier.reload
-      @facility = @carrier.type == 'Facility' ? @carrier : nil
       @unit = Unit.find(build_params[:unit])
-      @quantity = @unit.type == 'Warrior' ? 1 : build_params[:quantity].to_i
+      is_structure = %w[Facility Outpost].include?(@unit.type)
+      @facility = (!is_structure && @carrier.type == 'Facility') ? @carrier : nil
+      @quantity = (%w[Warrior Facility Outpost].include?(@unit.type)) ? 1 : build_params[:quantity].to_i
 
-      unless warrior_already_active?(@squad, @unit)
+      unless warrior_already_active?(@squad, @unit) || structure_already_on_planet?(planet, @unit)
         BuildFleet.new(@quantity, @unit, @squad, planet, @facility).build!
         GroupFleet.new(planet).group!
       end
@@ -188,8 +189,14 @@ class FleetsController < ApplicationController
 
   def available_build_units(squad, fleet, setup)
     units = Unit.allowed_for(squad.faction.name).where.not(type: 'Armament')
-    units = units.where.not(type: 'Facility') if fleet.type == 'Facility'
-    units = units.where(type: 'Facility') if fleet.type == setup.builder_unit
+
+    if fleet.type == 'Facility'
+      units = units.where.not(type: %w[Facility Outpost])
+    elsif fleet.type == setup.builder_unit
+      units = units.where(type: %w[Facility Outpost])
+      units = units.where.not(type: 'Facility') if Fleet.joins(:unit).where(planet: fleet.planet, units: { type: 'Facility' }).exists?
+      units = units.where.not(type: 'Outpost')  if Fleet.joins(:unit).where(planet: fleet.planet, units: { type: 'Outpost' }).exists?
+    end
 
     active_warrior_ids = Fleet.alive
                               .joins(:unit)
@@ -202,6 +209,12 @@ class FleetsController < ApplicationController
 
   def warrior_already_active?(squad, unit)
     unit.type == 'Warrior' && Fleet.alive.exists?(squad_id: squad.id, unit_id: unit.id)
+  end
+
+  def structure_already_on_planet?(planet, unit)
+    return false unless %w[Facility Outpost].include?(unit.type)
+
+    Fleet.joins(:unit).where(planet: planet, units: { type: unit.type }).exists?
   end
 
   def redirect_to_fleet_edit(fleet, planet:, squad:, unit_id:)

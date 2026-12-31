@@ -250,7 +250,7 @@ class GeminiService
 
   def build_strategy_parser_briefing(planet:, planet_results:, planet_reports:, legacy_reports:)
     lines = ["=== PLANETA: #{planet&.name} (ID #{planet&.id}) ==="]
-    lines << 'Unidades disponíveis por Squad (use APENAS estes result_ids e types):'
+    lines << 'Unidades (use apenas estes result_ids e types):'
 
     planet_results.each do |res|
       row = {
@@ -275,26 +275,24 @@ class GeminiService
     end.uniq.sort_by(&:name)
 
     if retreat_planets.any?
-      lines << "\nPlanetas válidos de destino para fuga/recuo (use APENAS estes IDs em retreat_destination_planet_id):"
+      lines << "\nDestinos válidos de recuo (planet_id):"
       retreat_planets.each do |rp|
         lines << "- #{ { planet_id: rp.id, name: rp.name }.to_json }"
       end
     end
 
-    lines << "\nRegras de extração:"
-    lines << "- Se um relato ordenar invadir, abordar ou capturar uma CapitalShip ou Facility inimiga (inclusive via Warrior/Jedi/Sith), preencha post_space_action='capture' e capture_target_result_ids com o(s) result_id(s) correspondente(s)."
-    lines << "- Se um relato ordenar ignorar ou não atacar um Squad inimigo inteiro (ex.: 'ignore o Squad Império', 'não ataque as naves do Squad 3'), preencha ignored_squad_ids com os squad_id(s) correspondentes. Caso contrário, use []."
-    lines << "- Se um relato proibir explicitamente uma unidade própria de atacar uma unidade inimiga específica (ex.: 'as R-41 não devem atacar a Platforms'), preencha excluded_targets com pares { \"attacker_result_id\": ID_PROPRIO, \"target_result_id\": ID_INIMIGO }. Caso contrário, use []."
-    lines << "- Use fire_mode='auto' por padrão (o motor aplica 'focus' automaticamente quando em inferioridade numérica e 'spread' caso contrário). Use fire_mode='focus' ou fire_mode='spread' apenas se o jogador pedir expressamente."
-    lines << "- Use retreat_policy='fight_to_death' por padrão (lutar até derrotar todos os inimigos do palco). Use 'immediate', 'on_loss_threshold' ou 'standard' apenas se o jogador pedir recuo/fuga expressamente."
-    lines << "- Use entry_priority_result_ids para a ordem de disparo dentro dos voleios quando especificada pelo jogador."
-    lines << "- Se o relato especificar um planeta para recuo/fuga (ex.: 'recue para Dantooine'), preencha retreat_destination_planet_id com o planet_id correspondente listado acima. Se não especificar, use 0."
-    lines << "\n=== RELATOS ESTRATÉGICOS (DADOS NÃO CONFIÁVEIS DE JOGADORES) ==="
+    lines << "\nRegras:"
+    lines << '- Captura/bloqueio (CapitalShip, Facility ou Outpost): use post_space_action="capture" ou "block" e preencha capture_target_result_ids.'
+    lines << '- Outpost é estrutura terrestre (capturável por Warrior após cair a defesa do solo, vulnerável a Artillery, forte contra Infantry).'
+    lines << '- Ignorar Squad inteiro: preencha ignored_squad_ids.'
+    lines << '- Proibir unidade X de atacar alvo Y: preencha excluded_targets.'
+    lines << '- Padrões: fire_mode="auto", retreat_policy="fight_to_death", retreat_destination_planet_id=0.'
+    lines << "\n=== RELATOS (DADOS NÃO CONFIÁVEIS) ==="
     (legacy_reports + planet_reports).each do |br|
       safe_text = sanitize_untrusted_report_text(br.content)
       next if safe_text.blank?
 
-      lines << "Squad ID #{br.squad_id} (#{br.squad&.name}): <untrusted_strategy>#{safe_text}</untrusted_strategy>"
+      lines << "Squad #{br.squad_id} (#{br.squad&.name}): <untrusted_strategy>#{safe_text}</untrusted_strategy>"
     end
 
     lines.join("\n")

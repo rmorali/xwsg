@@ -35,6 +35,8 @@ module ApplicationHelper
     case xwsg_unit_type_for(fleet)
     when 'Facility'
       styles << "font-weight: 700; font-size: 11px; border: 1px solid #{squad_color}; border-radius: 3px; padding: 1px 5px; background: rgba(15, 23, 42, 0.92); margin-bottom: 2px;"
+    when 'Outpost'
+      styles << "font-weight: 700; font-size: 11px; border: 1px solid #{squad_color}; border-radius: 3px; padding: 1px 5px; background: rgba(146, 64, 14, 0.25); margin-bottom: 2px;"
     when 'CapitalShip'
       styles << 'font-weight: 700; font-size: 11px; letter-spacing: 0.3px;'
     when 'Warrior'
@@ -69,6 +71,8 @@ module ApplicationHelper
     case xwsg_unit_type_for(fleet)
     when 'Facility'
       styles << "font-weight: 700; font-size: 11px; border: 1px solid #{squad_color}; border-radius: 3px; padding: 1px 5px; background: rgba(15, 23, 42, 0.92);"
+    when 'Outpost'
+      styles << "font-weight: 700; font-size: 11px; border: 1px solid #{squad_color}; border-radius: 3px; padding: 1px 5px; background: rgba(146, 64, 14, 0.25);"
     when 'CapitalShip'
       styles << 'font-weight: 700; font-size: 11px; letter-spacing: 0.3px;'
     when 'Warrior'
@@ -177,7 +181,7 @@ module ApplicationHelper
     badges << "<div style='color: #4ade80;'>✚ <b>Armorial:</b> Reabastece Unidades</div>" if has_armory
     badges << "<div style='color: #fbbf24;'>⚙ <b>Status:</b> Em Construção/Reparo (#{xwsg_format_production_status(fleet)}%)</div>" if in_prod
 
-    if (is_builder && u_type != 'Facility') || (u_type == setups.builder_unit && u_type == 'Facility')
+    if (is_builder && !%w[Facility Outpost].include?(u_type)) || (u_type == setups.builder_unit && %w[Facility Outpost].include?(u_type))
       badges << "<div style='color: #38bdf8;'>🛠 <b>Unidade Construtora</b> (Mínimo: #{setups.minimum_fleet_for_build})</div>"
     end
 
@@ -249,7 +253,7 @@ module ApplicationHelper
 
   def xwsg_unit_icon(fleet)
     svg_inner = case xwsg_unit_type_for(fleet)
-                when 'Facility'
+                when 'Facility', 'Outpost'
                   '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3" fill="currentColor"/>'
                 when 'Warrior'
                   '<polygon points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6" fill="currentColor"/>'
@@ -293,7 +297,7 @@ module ApplicationHelper
         ion: 'Íon',
         ordnance: 'Mísseis / Salva'
       }
-    when 'Facility', 'DefenseSystem'
+    when 'Facility', 'DefenseSystem', 'Outpost'
       {
         shield: 'Shield Orbital',
         hull: 'Hull',
@@ -388,7 +392,7 @@ module ApplicationHelper
     rank = unit&.try(:rank).to_i
     counter_bonus = xwsg_armament_countermeasure?(armament) ? 15 : 0
 
-    if u_type != 'Facility' && u_type != 'DefenseSystem'
+    unless %w[Facility DefenseSystem Outpost].include?(u_type)
       items << xwsg_stat_cell('Velocidade', speed) if speed > 0
       items << xwsg_stat_cell('Aceleração', acceleration) if acceleration > 0
       if maneuverability > 0 || counter_bonus > 0
@@ -437,6 +441,8 @@ module ApplicationHelper
       'Abordagem / Captura de Fábricas'
     when 'Facility'
       'Produção / Treinamento de Unidades'
+    when 'Outpost'
+      'Defesa / Guarnição Planetária'
     when 'Recon'
       'Reconhecimento / Vigilância de Setor'
     end
@@ -483,7 +489,7 @@ module ApplicationHelper
     elsif fleet.respond_to?(:groupable?)
       !fleet.groupable?
     else
-      %w[CapitalShip Facility Warrior].include?(xwsg_unit_type_for(fleet))
+      %w[CapitalShip Facility Outpost Warrior].include?(xwsg_unit_type_for(fleet))
     end
   end
 
@@ -491,6 +497,7 @@ module ApplicationHelper
     {
       'CapitalShip'    => 'NAVE CAPITAL',
       'Facility'       => 'INSTALAÇÃO',
+      'Outpost'        => 'POSTO AVANÇADO',
       'DefenseSystem'  => 'DEFESA PLANETÁRIA',
       'Warrior'        => 'GUERREIRO',
       'LightTransport' => 'TRANSPORTE LEVE',

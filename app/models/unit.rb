@@ -33,6 +33,10 @@ class Unit < ApplicationRecord
     type == 'Facility'
   end
 
+  def outpost?
+    type == 'Outpost'
+  end
+
   def can_hyperspace?
     hyperdrive.to_i >= 1
   end
