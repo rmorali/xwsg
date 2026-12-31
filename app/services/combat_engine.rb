@@ -173,7 +173,8 @@ class CombatEngine
       has_ct       = arm&.acronym.to_s.include?('Ct') || arm&.description.to_s.include?('Counter')
       count        = groupable ? res.quantity.to_i : [res.quantity.to_i, 1].min
 
-      initial_blocked = CAPTURABLE_TYPES.include?(unit.type) ? !!res.blocked? : false
+      # Unidades blocked/captured no turno anterior recuperam os sistemas ao entrar no space_combat
+      initial_blocked = false
 
       db_shield = res.shield
       db_hull   = res.hull

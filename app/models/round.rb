@@ -25,6 +25,7 @@ class Round < ApplicationRecord
   def next_phase!
     if strategy?
       space_combat!
+      Result.unscoped.where(round_id: id, blocked: true).update_all(blocked: false)
     else
       finished!
     end
