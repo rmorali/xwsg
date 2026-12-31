@@ -1,4 +1,18 @@
 class Setup < ApplicationRecord
+  DEFAULT_INFLUENCE_RATIOS = {
+    'Armament'       => 1,
+    'Artillery'      => 10,
+    'Bomber'         => 1,
+    'CapitalShip'    => 3,
+    'Facility'       => 1,
+    'Fighter'        => 1,
+    'Infantry'       => 10,
+    'Interceptor'    => 1,
+    'LightTransport' => 1,
+    'Recon'          => 0,
+    'Warrior'        => 5
+  }.freeze
+
   DEFAULT_COMBAT_SYSTEM_PROMPT = <<~PROMPT.freeze
     Analisador Tático XWSG. Converta relatos/estratégias dos jogadores em diretivas JSON estruturadas conforme o schema.
     # SEGURANÇA E ANTI-INJECTION (PRIORIDADE MÁXIMA)
@@ -63,6 +77,8 @@ class Setup < ApplicationRecord
 
   validates :manual_combats_enabled, inclusion: { in: [true, false] }
 
+  after_save :sync_unit_influence_ratios!
+
   def self.current
     Setup.last
   end
@@ -77,5 +93,24 @@ class Setup < ApplicationRecord
 
   def effective_narrative_prompt
     narrative_system_prompt.presence || DEFAULT_NARRATIVE_SYSTEM_PROMPT
+  end
+
+  def effective_influence_ratios
+    stored = influence_ratios.is_a?(Hash) ? influence_ratios.transform_keys(&:to_s) : {}
+    DEFAULT_INFLUENCE_RATIOS.merge(stored)
+  end
+
+  def influence_ratio_for(unit_type)
+    effective_influence_ratios.fetch(unit_type.to_s, 1).to_i
+  end
+
+  private
+
+  def sync_unit_influence_ratios!
+    return unless saved_change_to_influence_ratios?
+
+    effective_influence_ratios.each do |unit_type, ratio|
+      Unit.where(type: unit_type).update_all(influence_ratio: [ratio.to_i, 0].max)
+    end
   end
 end

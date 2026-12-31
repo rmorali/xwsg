@@ -12,6 +12,7 @@ class SetupsController < ApplicationController
     Infantry
     Interceptor
     LightTransport
+    Recon
     Warrior
   ].freeze
 
@@ -19,18 +20,31 @@ class SetupsController < ApplicationController
     @user = current_user
     @setup = Setup.current
     @units = available_builder_unit_types
+    @influence_ratios = @setup.effective_influence_ratios
     @round = Round.current
   end
 
   def edit
     @setup = Setup.current
     @units = available_builder_unit_types
+    @influence_ratios = @setup.effective_influence_ratios
   end
 
   def update
     @setup = Setup.find(params[:id])
-    @setup.update(setup_params)
-    Squad.update_all(ai_level: setup_params[:ai_level]) if setup_params[:ai_level].present?
+    attrs = setup_params.to_h
+
+    if attrs.key?('influence_ratios') && attrs['influence_ratios'].is_a?(Hash)
+      allowed_types = available_builder_unit_types
+      sanitized = attrs['influence_ratios'].each_with_object({}) do |(unit_type, value), acc|
+        next unless allowed_types.include?(unit_type.to_s)
+        acc[unit_type.to_s] = [value.to_i, 0].max
+      end
+      attrs['influence_ratios'] = @setup.effective_influence_ratios.merge(sanitized)
+    end
+
+    @setup.update(attrs)
+    Squad.update_all(ai_level: attrs['ai_level']) if attrs['ai_level'].present?
     redirect_back(fallback_location: root_path)
   end
 
@@ -129,7 +143,8 @@ class SetupsController < ApplicationController
       :ai_level,
       :manual_combats_enabled,
       :combat_system_prompt,
-      :narrative_system_prompt
+      :narrative_system_prompt,
+      influence_ratios: {}
     )
   end
 end

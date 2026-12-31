@@ -1,5 +1,6 @@
 <% is_admin = (@user.email == 'setup@xwsg.com') %>
 <% builder_unit_options = @units.presence || Unit.distinct.where.not(type: [nil, '']).order(:type).pluck(:type) %>
+<% default_ratios_json = Setup::DEFAULT_INFLUENCE_RATIOS.to_json %>
 
 <div class="fleet-terminal setup-terminal-wide" data-page-title="SISTEMA // PARÂMETROS XWSG">
   <div class="terminal-card">
@@ -180,7 +181,60 @@
             </div>
           </div>
 
-          <!-- TERCEIRA LINHA: JOGOS EXTERNOS (XWA / JA) -->
+          <!-- TERCEIRA LINHA: INFLUENCE RATIO POR CLASSE DE UNIDADE -->
+          <div class="setup-section-block setup-section-span-2">
+            <div class="setup-section-title">
+              <div class="setup-section-title-group">
+                <span>⚖️ INFLUENCE RATIO // PESO POR CLASSE DE UNIDADE</span>
+                <info class="tooltip">
+                  <span class="setup-tip-badge">?</span>
+                  <tip>
+                    <strong class="setup-tip-title">MULTIPLICADOR DE INFLUÊNCIA</strong><br>
+                    Define o peso de cada classe de unidade no cálculo de domínio planetário:<br>
+                    <code>quantidade × créditos × influence_ratio</code>.<br>
+                    Ao salvar, todas as unidades daquela classe em <code>units</code> são sincronizadas automaticamente.
+                  </tip>
+                </info>
+              </div>
+
+              <% if is_admin %>
+                <button type="button"
+                        class="setup-restore-btn setup-restore-btn--narrative"
+                        data-default-ratios="<%= default_ratios_json %>"
+                        onclick="
+                          const defaults = JSON.parse(this.dataset.defaultRatios);
+                          Object.entries(defaults).forEach(([unitType, value]) => {
+                            const input = document.getElementById('setup_influence_ratios_' + unitType);
+                            if (input) input.value = value;
+                          });
+                        ">
+                  RESTAURAR PADRÕES
+                </button>
+              <% end %>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; margin-top: 10px;">
+              <% builder_unit_options.each do |unit_type| %>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 10px; background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(71, 85, 105, 0.35); border-radius: 4px;">
+                  <label class="t-field-label"
+                         for="setup_influence_ratios_<%= unit_type %>"
+                         style="margin: 0; font-size: 11px; letter-spacing: 0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    <%= unit_type.upcase %>
+                  </label>
+                  <%= number_field_tag "setup[influence_ratios][#{unit_type}]",
+                                       @setup.influence_ratio_for(unit_type),
+                                       id: "setup_influence_ratios_#{unit_type}",
+                                       min: 0,
+                                       step: 1,
+                                       disabled: !is_admin,
+                                       class: 't-select',
+                                       style: 'width: 72px; flex-shrink: 0; text-align: center; font-weight: 700; padding: 4px 6px;' %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- QUARTA LINHA: JOGOS EXTERNOS (XWA / JA) -->
           <div class="setup-section-block setup-section-span-2 setup-section-block--external">
             <div class="setup-section-title setup-section-title--external">
               <div class="setup-section-title-group">
@@ -213,7 +267,7 @@
             </div>
           </div>
 
-          <!-- QUARTA LINHA: PROMPT MASTER DE CÁLCULO DE COMBATES -->
+          <!-- QUINTA LINHA: PROMPT MASTER DE CÁLCULO DE COMBATES -->
           <div class="setup-section-block setup-section-span-2 setup-section-block--combat">
             <div class="setup-section-title setup-section-title--combat">
               <div class="setup-section-title-group">
@@ -262,7 +316,7 @@
             </div>
           </div>
 
-          <!-- QUINTA LINHA: PROMPT MASTER DE NARRATIVAS (HOLONET) -->
+          <!-- SEXTA LINHA: PROMPT MASTER DE NARRATIVAS (HOLONET) -->
           <div class="setup-section-block setup-section-span-2 setup-section-block--narrative">
             <div class="setup-section-title">
               <div class="setup-section-title-group">
@@ -322,7 +376,7 @@
     <% end %>
   </div>
 
-  <!-- SEXTA LINHA: CONTROLE DE CICLO & RESET DE PARTIDA -->
+  <!-- SÉTIMA LINHA: CONTROLE DE CICLO & RESET DE PARTIDA -->
   <% if is_admin %>
     <% has_player_squads = Squad.where.not(id: @user.squad_id).exists? %>
     <% can_start_new_game = has_player_squads && Fleet.none? && Squad.sum(:credits).to_i.zero? %>
