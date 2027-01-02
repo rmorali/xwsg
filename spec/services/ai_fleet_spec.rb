@@ -258,4 +258,53 @@ RSpec.describe AiFleet, type: :service do
       expect(strike_cap.reload.destination).to eq(planet_b)
     end
   end
+
+  describe 'Produção Terrestre (Infantry, Artillery, Outpost) e IA Easy competitiva' do
+    let!(:artillery) do
+      u = create(:unit, type: 'Artillery', terrain: 'Ground', hyperdrive: 0, credits: 100, weight: 2, carriable: true, siege_power: 20)
+      u.update!(factions: [faction.name])
+      u
+    end
+
+    let!(:outpost) do
+      u = create(:unit, type: 'Outpost', terrain: 'Ground', hyperdrive: 0, credits: 400, weight: 10, hull: 400, shield: 200)
+      u.update!(factions: [faction.name])
+      u
+    end
+
+    it 'constrói Outpost no nível Easy antes de ocupar a Facility com produção espacial' do
+      @ai_squad.update!(ai_level: 1, credits: 2500)
+      create(:fleet, squad: @ai_squad, planet: planet_a, unit: @facility, quantity: 1, ready_in: 0, round: @round)
+
+      AiFleet.new(@ai_squad).act!
+
+      outposts = Fleet.joins(:unit).where(squad: @ai_squad, planet: planet_a, units: { type: 'Outpost' })
+      expect(outposts.count).to eq(1)
+    end
+
+    it 'garante pacote terrestre mínimo de Infantry e Artillery no estaleiro' do
+      @ai_squad.update!(ai_level: 2, credits: 3000)
+      create(:fleet, squad: @ai_squad, planet: planet_a, unit: @facility, quantity: 1, ready_in: 0, round: @round)
+      create(:fleet, squad: @ai_squad, planet: planet_a, unit: outpost, quantity: 1, ready_in: 0, round: @round)
+
+      AiFleet.new(@ai_squad).act!
+
+      inf_qty = Fleet.joins(:unit).where(squad: @ai_squad, planet: planet_a, units: { type: 'Infantry' }).sum(:quantity)
+      art_qty = Fleet.joins(:unit).where(squad: @ai_squad, planet: planet_a, units: { type: 'Artillery' }).sum(:quantity)
+      expect(inf_qty).to be >= 10
+      expect(art_qty).to be >= 2
+    end
+
+    it 'mantém ao menos 1 escolta na Facility durante movimentação do nível Easy' do
+      @ai_squad.update!(ai_level: 1, credits: 0)
+      allow_any_instance_of(AiFleet).to receive(:rand).and_return(1)
+
+      create(:fleet, squad: @ai_squad, planet: planet_a, unit: @facility, quantity: 1, ready_in: 0, round: @round)
+      only_escort = create(:fleet, squad: @ai_squad, planet: planet_a, unit: @fighter, quantity: 1, ready_in: 0, round: @round)
+
+      AiFleet.new(@ai_squad).act!
+
+      expect(only_escort.reload.destination).to be_nil
+    end
+  end
 end

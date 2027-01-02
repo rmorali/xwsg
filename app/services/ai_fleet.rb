@@ -65,7 +65,17 @@ class AiFleet
 
     organize_planets!
 
-    # 1. PRODUÇÃO NOS ESTALEIROS (FACILITIES PRONTAS E NÃO BLOQUEADAS)
+    # 1. EXPANSÃO ECONÔMICA E DEFENSIVA (FACILITY & OUTPOST)
+    # Executa antes de produce_at! para ter orçamento real e Facilities ainda livres (builder? == true)
+    unless easy?
+      expansion_ratio = medium? ? 0.35 : 0.45
+      expansion_threshold = [(@setup&.initial_credits.to_i * expansion_ratio), 1500].max
+      build_facility! if @squad.credits >= expansion_threshold
+    end
+    build_outpost!
+    organize_planets!
+
+    # 2. PRODUÇÃO NOS ESTALEIROS (FACILITIES PRONTAS E NÃO BLOQUEADAS)
     ready_facilities = squad_fleets.select { |f| f.type == 'Facility' && !f.in_production? && !f.blocked? }
 
     if ready_facilities.any?
@@ -78,7 +88,8 @@ class AiFleet
                              ready_facilities
                            end
 
-      arm_reserve = easy? ? 0 : (@squad.credits * 0.12).floor
+      arm_reserve_ratio = easy? ? 0.05 : 0.12
+      arm_reserve = (@squad.credits * arm_reserve_ratio).floor
       usable_credits = [@squad.credits - arm_reserve, 0].max
       budget_per_facility = usable_credits / ordered_facilities.count
 
@@ -89,27 +100,16 @@ class AiFleet
 
     organize_planets!
 
-    # 2. EXPANSÃO ECONÔMICA E DEFENSIVA: FACILITY & OUTPOST (Medium, Hard e Insane)
-    unless easy?
-      expansion_ratio = medium? ? 0.35 : 0.45
-      expansion_threshold = [(@setup&.initial_credits.to_i * expansion_ratio), 1500].max
-      build_facility! if @squad.credits >= expansion_threshold
-      build_outpost!
-      organize_planets!
-    end
-
-    # 3. GUARNIÇÃO TERRESTRE E EMBARQUE LOGÍSTICO
+    # 3. GUARNIÇÃO TERRESTRE E EMBARQUE LOGÍSTICO (todos os níveis)
     allied_planets.each do |planet|
-      deploy_planet_ground_garrison!(planet) unless easy?
+      deploy_planet_ground_garrison!(planet)
       embark_planet_forces!(planet)
     end
 
     organize_planets!
 
-    # 4. EQUIPAR OGIVAS / ARMAMENTOS (Medium, Hard e Insane)
-    unless easy?
-      squad_fleets.each { |fleet| arm!(fleet) }
-    end
+    # 4. EQUIPAR OGIVAS / ARMAMENTOS (todos os níveis, com chance crescente)
+    squad_fleets.each { |fleet| arm!(fleet) }
 
     # 5. FORMAÇÃO DE TASK FORCES E MOVIMENTAÇÃO TÁTICA
     allied_planets.each do |planet|
@@ -124,36 +124,47 @@ class AiFleet
     # Nível 1 (Easy): sem estratégia tática
     return nil if easy?
 
-    has_ground   = my_results.any? { |r| %w[Infantry Artillery Warrior].include?(r.unit&.type) }
-    has_warriors = my_results.any? { |r| r.unit&.type == 'Warrior' }
-    has_capitals = my_results.any? { |r| r.unit&.type == 'CapitalShip' }
-    has_fragile  = my_results.any? { |r| r.unit && !r.unit.groupable? && !STATIC_ASSETS.include?(r.unit.type) }
+    has_ground    = my_results.any? { |r| %w[Infantry Artillery Warrior].include?(r.unit&.type) }
+    has_warriors  = my_results.any? { |r| r.unit&.type == 'Warrior' }
+    has_artillery = my_results.any? { |r| r.unit&.type == 'Artillery' }
+    has_capitals  = my_results.any? { |r| r.unit&.type == 'CapitalShip' }
+    has_fragile   = my_results.any? { |r| r.unit && !r.unit.groupable? && !STATIC_ASSETS.include?(r.unit.type) }
 
     enemy_facility = enemy_results.any? { |r| r.unit&.type == 'Facility' }
     enemy_capital  = enemy_results.any? { |r| r.unit&.type == 'CapitalShip' }
     enemy_outpost  = enemy_results.any? { |r| r.unit&.type == 'Outpost' }
+    can_capture    = (has_ground || has_warriors) && (enemy_facility || enemy_capital || enemy_outpost)
 
     if medium?
       parts = []
-      if (has_ground || has_warriors) && (enemy_facility || enemy_capital || enemy_outpost)
+      if can_capture
         parts << 'Capture ou bloqueie estruturas inimigas (CapitalShip, Facility ou Outpost).'
       elsif has_capitals && enemy_facility
         parts << 'Bloqueie a Facility inimiga após eliminar a escolta.'
       end
+      parts << 'Use Artillery para destruir o Outpost inimigo.' if has_artillery && enemy_outpost
       parts << 'Engaje normalmente os demais alvos.'
       parts << 'Recue unidades não agrupáveis se sofrerem perdas graves.' if has_fragile
       parts.join(' ')
     elsif hard?
-      parts = ['Lute até o fim para destruir tudo. Não capture.']
-      parts << 'Foque em demolir a Facility inimiga.' if enemy_facility
+      parts = if can_capture
+                ['Lute até o fim e tente capturar estruturas inimigas com suas tropas de abordagem.']
+              else
+                ['Lute até o fim para destruir tudo. Não capture.']
+              end
+      parts << 'Foque em demolir ou capturar a Facility inimiga.' if enemy_facility
       parts << 'Foque nas CapitalShips inimigas.' if !enemy_facility && enemy_capital
       parts << 'Use Artillery para destruir o Outpost inimigo.' if enemy_outpost
       parts.join(' ')
     else
       # Nível 4 (Insane)
-      parts = ['Lute até o fim com fogo focado (focus). Não capture.']
+      parts = if can_capture
+                ['Lute até o fim com fogo focado (focus) e capture estruturas inimigas quando houver tropas de abordagem disponíveis.']
+              else
+                ['Lute até o fim com fogo focado (focus). Não capture.']
+              end
       if enemy_facility
-        parts << 'Elimine a escolta e destrua a Facility.'
+        parts << 'Elimine a escolta e neutralize a Facility.'
       elsif enemy_capital
         parts << 'Concentre fogo nas CapitalShips mais fortes primeiro.'
       end
@@ -201,15 +212,12 @@ class AiFleet
     budget = available_budget.to_i
     return if budget <= 0
 
-    # Passo 0 (Todos os níveis): Recrutar os 2 Warriors da facção (1 de cada modelo) se ausentes
-    budget = recruit_missing_warriors(budget, planet, facility)
-    return if budget <= 0
-
     local_fleets     = Fleet.includes(:unit).where(squad: @squad, planet: planet).to_a
     local_capitals   = local_fleets.select { |f| f.type == 'CapitalShip' }.sum(&:quantity)
     local_fighters   = local_fleets.select { |f| FIGHTER_TYPES.include?(f.type) }.sum(&:quantity)
     local_transports = local_fleets.select { |f| TRANSPORT_TYPES.include?(f.type) }.sum(&:quantity)
-    local_ground     = local_fleets.select { |f| TROOP_TYPES.include?(f.type) }.sum(&:quantity)
+    local_infantry   = local_fleets.select { |f| f.type == 'Infantry' }.sum(&:quantity)
+    local_artillery  = local_fleets.select { |f| f.type == 'Artillery' }.sum(&:quantity)
     has_cap_building = local_fleets.any? { |f| f.type == 'CapitalShip' && f.in_production? }
 
     intel = insane? ? neighbor_intel(planet) : {}
@@ -219,7 +227,7 @@ class AiFleet
       budget = buy_unit_type(budget, planet, facility, 'Fighter', max_qty: 2 - local_fighters, intel: intel)
     end
 
-    # Passo B: Transporte leve e guarnição básica
+    # Passo B: Transporte leve e pacote terrestre mínimo (Infantry + Artillery)
     if local_transports.zero? && budget >= 200
       new_budget = buy_unit_type(budget, planet, facility, 'LightTransport', max_qty: 1, intel: intel)
       if new_budget < budget
@@ -228,11 +236,22 @@ class AiFleet
       end
     end
 
-    if local_ground < 10 && budget >= 50
-      budget = buy_unit_type(budget, planet, facility, 'Infantry', max_qty: 10 - local_ground, intel: intel)
+    min_infantry  = easy? ? 10 : (medium? ? 12 : 15)
+    min_artillery = easy? ? 2 : (medium? ? 3 : 4)
+
+    if local_infantry < min_infantry && budget >= 50
+      budget = buy_unit_type(budget, planet, facility, 'Infantry', max_qty: min_infantry - local_infantry, intel: intel)
     end
 
-    # Passo C: Produção balanceada por déficit (respeitando producing_time de CapitalShip)
+    if local_artillery < min_artillery && budget >= 100
+      budget = buy_unit_type(budget, planet, facility, 'Artillery', max_qty: min_artillery - local_artillery, intel: intel)
+    end
+
+    # Passo C (Todos os níveis): Recrutar os 2 Warriors da facção se ausentes (após escolta e guarnição básica)
+    budget = recruit_missing_warriors(budget, planet, facility)
+    return if budget <= 0
+
+    # Passo D: Produção balanceada por déficit (respeitando producing_time de CapitalShip)
     4.times do
       break if budget <= 0
 
@@ -241,12 +260,12 @@ class AiFleet
 
       ranked_types.each do |unit_type|
         next if unit_type == 'CapitalShip' && (local_capitals >= 1 || has_cap_building)
-        next if unit_type == 'LightTransport' && local_transports >= 2
+        next if unit_type == 'LightTransport' && local_transports >= 3
 
         max_batch = case unit_type
                     when 'CapitalShip', 'LightTransport' then 1
                     when 'Infantry'                      then 10
-                    when 'Artillery'                     then 3
+                    when 'Artillery'                     then 4
                     else easy? ? 2 : 3
                     end
 
@@ -296,17 +315,16 @@ class AiFleet
     total_qty = all_units.sum(&:quantity).to_f
 
     ratios = BASE_SPACE_RATIOS.dup
-    ratios['Infantry']  = 0.25
-    ratios['Artillery'] = 0.08
+    ratios['Infantry']  = 0.22
+    ratios['Artillery'] = 0.12
 
     if medium?
-      ratios['CapitalShip'] += 0.10
-      ratios['Fighter']     -= 0.10
+      ratios['CapitalShip'] += 0.08
+      ratios['Fighter']     -= 0.08
     elsif hard? || insane?
-      ratios['Bomber']         += 0.08
-      ratios['Fighter']        += 0.05
-      ratios['Infantry']       -= 0.10
-      ratios['LightTransport'] -= 0.03
+      ratios['Bomber']         += 0.06
+      ratios['Fighter']        += 0.04
+      ratios['LightTransport'] -= 0.02
     end
 
     if insane? && intel.present?
@@ -324,12 +342,12 @@ class AiFleet
     ratios.transform_values! { |v| [v, 0.02].max / sum_weights }
 
     if total_qty < 5
-      return %w[Fighter LightTransport Infantry Interceptor Bomber Artillery CapitalShip]
+      return %w[Fighter LightTransport Infantry Artillery Interceptor Bomber CapitalShip]
     end
 
     ratios.keys.sort_by do |type|
       next 999 if type == 'CapitalShip' && (local_capitals >= 1 || has_cap_building)
-      next 999 if type == 'LightTransport' && local_transports >= 2
+      next 999 if type == 'LightTransport' && local_transports >= 3
 
       current_qty   = all_units.select { |f| f.type == type }.sum(&:quantity)
       current_ratio = current_qty / total_qty
@@ -404,16 +422,28 @@ class AiFleet
   end
 
   def build_outpost!
-    return if easy?
-
-    # Não acumula se já houver muitos Outposts em produção
+    # Não acumula muitos Outposts simultâneos em produção
     building_outposts = Fleet.joins(:unit)
                              .where(squad: @squad, units: { type: 'Outpost' })
                              .where('ready_in > 0')
                              .count
-    return if building_outposts >= (insane? ? 2 : 1)
+    max_concurrent = if insane?
+                       3
+                     elsif hard?
+                       2
+                     else
+                       1
+                     end
+    return if building_outposts >= max_concurrent
 
-    max_budget = @squad.credits * (medium? ? 0.35 : 0.45)
+    # No nível Easy, constrói no máximo 1 Outpost defensivo no total
+    if easy?
+      total_outposts = Fleet.joins(:unit).where(squad: @squad, units: { type: 'Outpost' }).count
+      return if total_outposts >= 1
+    end
+
+    budget_ratio = easy? ? 0.25 : (medium? ? 0.35 : 0.45)
+    max_budget = @squad.credits * budget_ratio
     available_outposts = Unit.allowed_for(@squad.faction.name)
                              .where(type: 'Outpost')
                              .to_a
@@ -590,6 +620,7 @@ class AiFleet
     return if fleet.armament_id.present?
 
     arm_chance = case @level
+                 when 1 then 15
                  when 2 then 30
                  when 3 then 45
                  when 4 then 60
@@ -706,7 +737,15 @@ class AiFleet
   end
 
   def dispatch_easy_roaming!(movable_fleets, _neighbors)
+    planet = movable_fleets.first&.planet
+    protected_fleet_id = nil
+    if planet && has_critical_asset?(planet)
+      garrison, _keep_qty = garrison_allocation(planet)
+      protected_fleet_id = garrison&.id || movable_fleets.min_by { |f| combat_power([f]) }&.id
+    end
+
     movable_fleets.each do |f|
+      next if protected_fleet_id && f.id == protected_fleet_id
       next if rand(1..100) > 65
 
       valid = Route.in_range_for(f).to_a
@@ -782,11 +821,15 @@ class AiFleet
                end
              elsif hard?
                if enemy_planets.any?
-                 enemy_planets.sample
+                 critical_enemies = enemy_planets.select do |p|
+                   Fleet.joins(:unit).where(planet: p, units: { type: CRITICAL_ASSETS }).where.not(squad: @squad).exists?
+                 end
+                 pool = critical_enemies.presence || enemy_planets
+                 pool.min_by { |p| threats_map[p.id] || combat_power(Fleet.includes(:unit).where(planet: p).where.not(squad: @squad)) }
                elsif neutral_planets.any?
                  neutral_planets.max_by { |p| p.credits.to_i }
-               else
-                 allied_planets_opts.sample
+               elsif allied_planets_opts.any?
+                 allied_planets_opts.max_by { |p| neighbor_intel(p)[:enemy_power] }
                end
              else
                if neutral_planets.any? && (enemy_planets.empty? || rand(1..10) <= 6)
