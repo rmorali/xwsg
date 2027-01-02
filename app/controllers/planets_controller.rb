@@ -1,4 +1,7 @@
 class PlanetsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :require_squad!, only: [:show]
+
   def index
     @planets = Planet.all
   end
@@ -19,6 +22,6 @@ class PlanetsController < ApplicationController
   private
 
   def resolve_squad
-    current_squad || Squad.find_by(id: params[:squad_id]) || current_user&.squad
+    current_squad
   end
 end

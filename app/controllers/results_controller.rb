@@ -1,4 +1,7 @@
 class ResultsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :require_squad!
+
   def index
     @squad = resolve_squad
     @enemies = Squad.all
@@ -42,7 +45,7 @@ class ResultsController < ApplicationController
   end
 
   def resolve_squad
-    current_squad || Squad.find_by(id: params[:squad_id]) || current_user&.squad
+    current_squad
   end
 
   def save_combat_results

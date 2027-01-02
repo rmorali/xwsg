@@ -31,6 +31,9 @@ Rails.application.routes.draw do
       get :map
       post :ready
     end
+    member do
+      post :enlist
+    end
   end
 
   resources :fleets do

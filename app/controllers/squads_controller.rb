@@ -1,4 +1,6 @@
 class SquadsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :require_squad!, except: %i[index new create enlist]
   respond_to :html, :js
 
   def index; end
@@ -11,6 +13,8 @@ class SquadsController < ApplicationController
   end
 
   def create
+    return redirect_to map_squads_path if current_squad.present?
+
     @squad = Squad.new(squad_params)
     @squad.color = resolve_color(squad_params[:color])
     @squad.credits = 0
@@ -29,6 +33,18 @@ class SquadsController < ApplicationController
       load_form_collections
       render :new, status: :unprocessable_entity
     end
+  end
+
+  def enlist
+    return redirect_to map_squads_path if current_squad.present?
+
+    squad = available_enlist_squads.find_by(id: params[:id])
+    unless squad
+      return redirect_to new_squad_path, alert: 'Esquadrão indisponível para alistamento.'
+    end
+
+    current_user.update!(squad: squad)
+    redirect_to map_squads_path, notice: "Você se alistou no esquadrão #{squad.name}!"
   end
 
   def edit
@@ -105,6 +121,13 @@ class SquadsController < ApplicationController
     @factions = Faction.all
     @colors = build_color_options(nil, include_current: false)
     @taken_colors = Squad.where.not(color: [nil, '']).pluck(:color).map(&:upcase)
+    @existing_squads = available_enlist_squads
+  end
+
+  def available_enlist_squads
+    admin_squad_id = User.find_by(email: 'setup@xwsg.com')&.squad_id
+    scope = Squad.includes(:faction).order(:name)
+    admin_squad_id.present? ? scope.where.not(id: admin_squad_id) : scope
   end
 
   def resolve_color(selected, exclude_squad_id: nil)

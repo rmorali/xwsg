@@ -1,11 +1,13 @@
 class FleetsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :require_squad!
   respond_to :html, :js
 
   def edit
     @setup = Setup.current
     @squad = current_squad
     @round = Round.current
-    @fleet = Fleet.find(params[:id])
+    @fleet = @squad.fleets.find(params[:id])
     @planet = @fleet.planet
     @destinations = Route.in_range_for(@fleet)
     @carriables = @fleet.carriables
