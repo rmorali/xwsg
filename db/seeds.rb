@@ -22,7 +22,7 @@ User.create!(email: 'setup@xwsg.com', password: '123456', squad: Squad.first, ad
 # Setores (string): 'Oeste' | 'Núcleo' | 'Leste' | 'Sul'
 
 alderaan      = Planet.create!(name: 'Alderaan', sector: 'Núcleo', x: 620, y: 430, credits: 0)
-aleen         = Planet.create!(name: 'Aleen', sector: 'Leste', x: 1580, y: 820, credits: 0)
+aleen         = Planet.create!(name: 'Aleen', sector: 'Leste', x: 1521, y: 820, credits: 0)
 bespin        = Planet.create!(name: 'Bespin', sector: 'Oeste', x: 380, y: 380, credits: 0)
 bonadan       = Planet.create!(name: 'Bonadan', sector: 'Leste', x: 1700, y: 440, credits: 0)
 concord_dawn  = Planet.create!(name: 'Concord Dawn', sector: 'Núcleo', x: 920, y: 390, credits: 0)
@@ -55,7 +55,7 @@ ryloth        = Planet.create!(name: 'Ryloth', sector: 'Sul', x: 920, y: 1140, c
 sullust       = Planet.create!(name: 'Sullust', sector: 'Sul', x: 738, y: 1300, credits: 0)
 tatooine      = Planet.create!(name: 'Tatooine', sector: 'Sul', x: 1240, y: 1100, credits: 0)
 terminus      = Planet.create!(name: 'Terminus', sector: 'Oeste', x: 95, y: 1230, credits: 0)
-utapau        = Planet.create!(name: 'Utapau', sector: 'Sul', x: 600, y: 1100, credits: 0)
+utapau        = Planet.create!(name: 'Utapau', sector: 'Sul', x: 610, y: 1120, credits: 0)
 yavin_iv      = Planet.create!(name: 'Yavin IV', sector: 'Leste', x: 1620, y: 250, credits: 0)
 
 Route.create!([
@@ -100,8 +100,8 @@ Route.create!([
   { vector_a: kessel, vector_b: nal_hutta, distance: 1 },
   { vector_a: kessel, vector_b: aleen, distance: 1 },
   { vector_a: aleen, vector_b: kamino, distance: 1 },
-  { vector_a: nal_hutta, vector_b: kamino, distance: 1 },
-  { vector_a: aleen, vector_b: tatooine, distance: 1 },
+  { vector_a: tatooine, vector_b: kamino, distance: 1 },
+  { vector_a: nal_hutta, vector_b: aleen, distance: 1 },
   { vector_a: dagobah, vector_b: utapau, distance: 1 },
   { vector_a: ord_mantell, vector_b: naboo, distance: 1 },
   { vector_a: ord_mantell, vector_b: utapau, distance: 1 },
