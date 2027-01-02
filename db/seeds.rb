@@ -24,7 +24,7 @@ User.create!(email: 'setup@xwsg.com', password: '123456', squad: Squad.first, ad
 alderaan      = Planet.create!(name: 'Alderaan', sector: 'Núcleo', x: 630, y: 415, credits: 0)
 aleen         = Planet.create!(name: 'Aleen', sector: 'Leste', x: 1521, y: 820, credits: 0)
 bespin        = Planet.create!(name: 'Bespin', sector: 'Oeste', x: 360, y: 365, credits: 0)
-bonadan       = Planet.create!(name: 'Bonadan', sector: 'Leste', x: 1700, y: 440, credits: 0)
+bonadan       = Planet.create!(name: 'Bonadan', sector: 'Leste', x: 1700, y: 470, credits: 0)
 concord_dawn  = Planet.create!(name: 'Concord Dawn', sector: 'Núcleo', x: 920, y: 390, credits: 0)
 corellia      = Planet.create!(name: 'Corellia', sector: 'Núcleo', x: 765, y: 590, credits: 0)
 coruscant     = Planet.create!(name: 'Coruscant', sector: 'Núcleo', x: 640, y: 220, credits: 0)
