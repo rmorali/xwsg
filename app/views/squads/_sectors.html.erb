@@ -1,5 +1,7 @@
-<% svg_width = ((@map_x_adjust + 1700) * @map_ratio).round %>
-<% svg_height = ((@map_y_adjust + 1300) * @map_ratio).round %>
+<% max_planet_x = @planets.present? ? @planets.map { |p| p.x.to_i }.max : 1700 %>
+<% max_planet_y = @planets.present? ? @planets.map { |p| p.y.to_i }.max : 1300 %>
+<% svg_width = ((@map_x_adjust + [max_planet_x, 1700].max + 120) * @map_ratio).round %>
+<% svg_height = ((@map_y_adjust + [max_planet_y, 1300].max + 120) * @map_ratio).round %>
 <% offset_x = 26 %>
 <% offset_y = 26 %>
 
