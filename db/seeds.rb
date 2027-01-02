@@ -12,7 +12,7 @@ Faction.create!([
 
 faction = Faction.third
 Squad.create!(name: 'BOT', color: 'yellow', faction: faction, ai: true, ai_level: 3)
-User.create!(email: 'setup@xwsg.com', password: '123456', squad: Squad.first)
+User.create!(email: 'setup@xwsg.com', password: '123456', squad: Squad.first, admin: true)
 
 # ==============================================================================
 # 2. MAPA GALÁCTICO (DIMITRY MORALI GAMBIT - 36 PLANETAS / 9 POR SETOR)

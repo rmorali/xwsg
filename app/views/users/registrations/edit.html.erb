@@ -76,7 +76,7 @@
         </div>
       <% end %>
 
-      <% unless resource.email == 'setup@xwsg.com' %>
+      <% unless resource.admin? %>
         <div class="auth-danger-zone">
           <div class="auth-danger-title">ENCERRAMENTO DE REGISTRO</div>
           <%= button_to 'Cancelar minha conta',

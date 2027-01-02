@@ -60,8 +60,8 @@ class Squad < ApplicationRecord
     current_round = Round.current
     return 0 if current_round.nil? || current_round.id.to_i < CAPITAL_SHIP_DISCOUNT_MIN_ROUND
 
-    admin_squad_id = User.find_by(email: 'setup@xwsg.com')&.squad_id
-    scope = admin_squad_id.present? ? Squad.where.not(id: admin_squad_id) : Squad.all
+    admin_squad_ids = User.admin_squad_ids
+    scope = admin_squad_ids.any? ? Squad.where.not(id: admin_squad_ids) : Squad.all
 
     leader_power = scope.map(&:total_fleet_value).max.to_i
     return 0 if leader_power < CAPITAL_SHIP_DISCOUNT_MIN_LEADER_POWER

@@ -1,4 +1,4 @@
-<% is_admin = (@user.email == 'setup@xwsg.com') %>
+<% is_admin = @user&.admin? %>
 <% builder_unit_options = @units.presence || Unit.distinct.where.not(type: [nil, '']).order(:type).pluck(:type) %>
 <% default_ratios_json = Setup::DEFAULT_INFLUENCE_RATIOS.to_json %>
 

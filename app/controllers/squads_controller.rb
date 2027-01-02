@@ -134,9 +134,9 @@ class SquadsController < ApplicationController
   end
 
   def available_enlist_squads
-    admin_squad_id = User.find_by(email: 'setup@xwsg.com')&.squad_id
+    admin_squad_ids = User.admin_squad_ids
     scope = Squad.includes(:faction).order(:name)
-    admin_squad_id.present? ? scope.where.not(id: admin_squad_id) : scope
+    admin_squad_ids.any? ? scope.where.not(id: admin_squad_ids) : scope
   end
 
   def resolve_color(selected, exclude_squad_id: nil)

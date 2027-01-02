@@ -71,7 +71,7 @@ class SetupsController < ApplicationController
 
   def reset_game
     ActiveRecord::Base.transaction do
-      admin_user = User.find_by(email: 'setup@xwsg.com')
+      admin_user = User.admins.first || User.find_by(email: 'setup@xwsg.com')
       admin_squad = Squad.find_by(id: admin_user&.squad_id) || Squad.order(:id).first
 
       # 1. Remove registros móveis respeitando as foreign keys
@@ -82,8 +82,8 @@ class SetupsController < ApplicationController
       # 2. Desvincula objetivos dos squads (preservando os registros do seeds)
       Objective.update_all(squad_id: nil, completed: false)
 
-      # 3. Remove usuários jogadores (mantendo apenas setup@xwsg.com)
-      User.where.not(email: 'setup@xwsg.com').delete_all
+      # 3. Remove usuários jogadores (mantendo apenas administradores)
+      User.where(admin: false).where.not(id: admin_user&.id).delete_all
 
       # 4. Mantém apenas o Squad do admin e zera todos os recursos/estados de partida
       if admin_squad.present?
@@ -126,7 +126,7 @@ class SetupsController < ApplicationController
   end
 
   def ensure_admin!
-    redirect_to setups_path, alert: 'Acesso restrito ao administrador.' unless current_user&.email == 'setup@xwsg.com'
+    redirect_to setups_path, alert: 'Acesso restrito ao administrador.' unless current_user&.admin?
   end
 
   def setup_params

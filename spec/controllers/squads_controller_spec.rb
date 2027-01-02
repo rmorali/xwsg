@@ -31,7 +31,7 @@ RSpec.describe SquadsController, type: :controller do
 
     it 'blocks enlisting into the admin squad' do
       admin_squad = create(:squad, name: 'Admin Squad')
-      create(:user, email: 'setup@xwsg.com', squad_id: admin_squad.id)
+      create(:user, admin: true, squad_id: admin_squad.id)
       user = create(:user, squad_id: nil)
       sign_in user
 
