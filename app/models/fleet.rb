@@ -45,8 +45,10 @@ class Fleet < ApplicationRecord
     # level >= 3 && type == 'CapitalShip' && !blocked?
   end
 
+  RADAR_VISIBLE_TYPES = %w[Facility CapitalShip Outpost Infantry Artillery Warrior].freeze
+
   def visible_by_radar?
-    true if type == 'Facility' || type == 'CapitalShip' || type == 'Trooper' || type == 'Outpost'
+    RADAR_VISIBLE_TYPES.include?(type)
   end
 
   def loadable?

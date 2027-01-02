@@ -105,11 +105,9 @@ class SetupsController < ApplicationController
       Route.where(wormhole: true).delete_all
       Planet.update_all(credits: 0, domination: nil)
 
-      # 6. Reinicia as sequências do SQLite das tabelas móveis
-      %w[battle_reports results fleets].each do |table_name|
-        ActiveRecord::Base.connection.execute("DELETE FROM sqlite_sequence WHERE name = '#{table_name}'")
-      end
-      ActiveRecord::Base.connection.execute("DELETE FROM sqlite_sequence WHERE name = 'squads'") if admin_squad.blank?
+      # 6. Reinicia as sequências das tabelas móveis
+      [BattleReport, Result, Fleet].each(&:reset_pk_sequence!)
+      Squad.reset_pk_sequence! if admin_squad.blank?
 
       # 7. Reinicia o Round com turno zerado (id: 0, phase: strategy)
       Round.reset!

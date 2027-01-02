@@ -14,7 +14,7 @@ class Round < ApplicationRecord
 
   def self.reset!
     delete_all
-    connection.execute("DELETE FROM sqlite_sequence WHERE name = 'rounds'")
+    reset_pk_sequence!
     create!(id: 0, phase: :strategy)
   end
 
