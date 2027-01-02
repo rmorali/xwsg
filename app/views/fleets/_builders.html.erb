@@ -34,6 +34,7 @@
   end
 %>
 
+<% if available_units.any? %>
 <div class="terminal-card" id="fleet-builder-card">
   <div class="terminal-card-header terminal-header-split">
     <div class="builder-header-title">
@@ -108,3 +109,4 @@
     </div>
   <% end %>
 </div>
+<% end %>
