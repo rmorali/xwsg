@@ -21,7 +21,7 @@ class Planet < ApplicationRecord
   end
 
   def income
-    @setup = Setup.current
+    @setup ||= Setup.current
     credits * @setup.planet_income_ratio
   end
 
@@ -30,7 +30,11 @@ class Planet < ApplicationRecord
   end
 
   def under_attack?
-    return true if fleets.distinct.count('squad_id') > 1
+    if fleets.loaded?
+      fleets.map(&:squad_id).compact.uniq.size > 1
+    else
+      true if fleets.distinct.count('squad_id') > 1
+    end
   end
 
   def fog_seen_by(squad)
@@ -86,11 +90,9 @@ class Planet < ApplicationRecord
   end
 
   def fleets_influence
-    influence = []
-    squads.each do |squad|
-      influence << [ squad, fleets.select { |f| f.squad == squad }.sum { |f| f.influence } ]
+    fleets.group_by(&:squad).map do |squad, squad_fleets|
+      [squad, squad_fleets.sum(&:influence)]
     end
-    influence
   end
 
   def squads

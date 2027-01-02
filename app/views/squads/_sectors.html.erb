@@ -9,7 +9,8 @@
 
 <% raw_wormholes = all_routes.select(&:wormhole?).uniq { |r| [r.vector_a.id, r.vector_b.id].sort } %>
 <% visible_wormhole_routes = if @squad
-                               seen_ids = (Planet.seen_by(@squad).pluck(:id) + Planet.fog_seen_by(@squad).pluck(:id)).to_set
+                               seen_ids = (@seen_planet_ids || Planet.seen_by(@squad).pluck(:id).to_set) +
+                                          (@fog_seen_planet_ids || Planet.fog_seen_by(@squad).pluck(:id).to_set)
                                raw_wormholes.select do |r|
                                  [r.vector_a, r.vector_b].any? do |p|
                                    seen_ids.include?(p.id) || (p.respond_to?(:wormholes_seen_by_radar) && p.wormholes_seen_by_radar(@squad))

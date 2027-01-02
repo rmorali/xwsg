@@ -91,15 +91,24 @@ class SquadsController < ApplicationController
     return redirect_to new_squad_path unless @squad
 
     @squad_credits = @squad.credits
-    @squad_gross_income = SetIncome.new(@squad, Planet.first).total
+    @setup = Setup.current
+    @squad_gross_income = SetIncome.new(@squad, Planet.first, setup: @setup).total
     @squad_upkeep = @squad.upkeep_cost
     @squad_income = @squad_gross_income - @squad_upkeep
     @map_ratio = @squad.map_ratio.to_f / 100.0
     @map_x_adjust = 10
     @map_y_adjust = 70
-    @planets = Planet.all
+    @planets = Planet.includes(fleets: %i[unit squad destination armament]).all.to_a
+    @routes = Route.includes(:vector_a, :vector_b).to_a
+    @seen_planet_ids = Planet.seen_by(@squad).pluck(:id).to_set
+    @fog_seen_planet_ids = Planet.fog_seen_by(@squad).pluck(:id).to_set
+    @cargo_by_carrier_id = @planets.flat_map(&:fleets).select { |f| f.carrier_id.present? }.group_by(&:carrier_id)
+    @wormhole_routes_by_planet_id = Hash.new { |h, k| h[k] = [] }
+    @routes.select(&:wormhole?).each do |route|
+      @wormhole_routes_by_planet_id[route.vector_a.id] << route if route.vector_a
+      @wormhole_routes_by_planet_id[route.vector_b.id] << route if route.vector_b
+    end
     @round = Round.current
-    @setup = Setup.current
     @status = +''
     @squads = Squad.all
 

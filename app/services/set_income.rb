@@ -1,8 +1,8 @@
 class SetIncome
-  def initialize(squad, planet)
+  def initialize(squad, planet, setup: nil)
     @squad = squad
     @planet = planet
-    @setup = Setup.current
+    @setup = setup || Setup.current
   end
 
   def current
@@ -25,8 +25,8 @@ class SetIncome
   def total
     return 0 if @squad.nil?
 
-    Planet.seen_by(@squad).sum do |planet|
-      SetIncome.new(@squad, planet).current
+    Planet.seen_by(@squad).includes(fleets: %i[unit squad]).sum do |planet|
+      SetIncome.new(@squad, planet, setup: @setup).current
     end
   end
 

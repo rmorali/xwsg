@@ -4,18 +4,23 @@
   <% facility = planet.fleets.select { |f| f.squad == @squad && f.type == 'Facility' }.first %>
   <% can_produce = facility && @round.strategy? && !@squad.ready? && !facility.in_production? %>
   <% my_influence = planet.fleets_influence.find { |i| i[0] == @squad }&.last.to_i %>
-  <% current_income = SetIncome.new(@squad, planet).current %>
+  <% current_income = SetIncome.new(@squad, planet, setup: @setup).current %>
 
-  <% visible_fleets = planet.fleets_seen_by(@squad).reject { |f| !f.carrier.nil? } %>
+  <% visible_fleets = planet.fleets_seen_by(@squad).reject { |f| !f.carrier_id.nil? } %>
   <% radar_fleets = @round.strategy? ? planet.fleets_seen_by_radar(@squad) : [] %>
-  <% fog_fleets = planet.fleets.none? { |f| f.squad == @squad } ? planet.fog_seen_by(@squad).reject { |f| !f.carrier.nil? || f.final_quantity.to_i <= 0 } : [] %>
+  <% fog_fleets = planet.fleets.none? { |f| f.squad == @squad } ? planet.fog_seen_by(@squad).reject { |f| !f.carrier_id.nil? || f.final_quantity.to_i <= 0 } : [] %>
   <% aura = planet_aura_data(planet, @squad, visible_fleets, radar_fleets, fog_fleets) %>
 
   <!-- WORMHOLE (ANOMALIA ESPACIAL) -->
-  <% if planet.wormhole? && (Planet.seen_by(@squad).include?(planet) || Planet.fog_seen_by(@squad).include?(planet) || planet.wormholes_seen_by_radar(@squad)) %>
+  <% wormhole_routes = @wormhole_routes_by_planet_id ? @wormhole_routes_by_planet_id[planet.id] : nil %>
+  <% has_wormhole = wormhole_routes ? wormhole_routes.any? : planet.wormhole? %>
+  <% seen_for_wormhole = @seen_planet_ids ? (@seen_planet_ids.include?(planet.id) || @fog_seen_planet_ids.include?(planet.id)) : (Planet.seen_by(@squad).include?(planet) || Planet.fog_seen_by(@squad).include?(planet)) %>
+  <% if has_wormhole && (seen_for_wormhole || planet.wormholes_seen_by_radar(@squad)) %>
+    <% wormhole_route = wormhole_routes&.last %>
+    <% wormhole_label = wormhole_route ? "Wormhole para: #{(wormhole_route.vector_a == planet ? wormhole_route.vector_b : wormhole_route.vector_a).name}" : planet.wormhole_to %>
     <div class="planet-wormhole" style="left:<%= pos_x - 15 %>px; top:<%= pos_y - 55 %>px;">
       <info class="tooltip">
-        <tip><span style="color:#a855f7; font-weight:bold;">ANOMALIA //</span> <%= planet.wormhole_to %></tip>
+        <tip><span style="color:#a855f7; font-weight:bold;">ANOMALIA //</span> <%= wormhole_label %></tip>
         <%= image_tag('wormhole.gif', class: 'wormhole-img') %>
       </info>
     </div>
@@ -91,7 +96,7 @@
             <% end %>
 
             <!-- Unidades Embarcadas (Cargo) -->
-            <% fleet.cargo.each do |cargo| %>
+            <% (@cargo_by_carrier_id ? (@cargo_by_carrier_id[fleet.id] || []) : fleet.cargo).each do |cargo| %>
               <% cargo_actionable = is_own_squad && @round.strategy? && !@squad.ready? && cargo.cancelable? %>
               <div class="fleet-cargo-row <%= 'is-actionable' if cargo_actionable %>">
                 <info class="tooltip">
@@ -139,7 +144,7 @@
                     <span class="fleet-destination">➔ <%= fleet.destination.name %></span>
                   <% end %>
 
-                  <% fleet.cargo.each do |cargo| %>
+                  <% (@cargo_by_carrier_id ? (@cargo_by_carrier_id[fleet.id] || []) : fleet.cargo).each do |cargo| %>
                     <% cargo_actionable = is_own_squad && @round.strategy? && !@squad.ready? && cargo.cancelable? %>
                     <div class="fleet-cargo-row <%= 'is-actionable' if cargo_actionable %>">
                       <info class="tooltip">
@@ -229,7 +234,7 @@
                     <tip><span style="color:#94a3b8; font-weight:bold;">ÚLTIMO CONTATO //</span> Turno <%= fleet.round.number %></tip>
                     <span style="<%= style(fleet) %>"><%= show_fog(fleet) %></span>
                   </info>
-                  <% fleet.cargo.each do |cargo| %>
+                  <% (@cargo_by_carrier_id ? (@cargo_by_carrier_id[fleet.id] || []) : fleet.cargo).each do |cargo| %>
                     <% unless cargo.final_quantity.to_i <= 0 %>
                       <div class="fleet-cargo-row">
                         <span class="cargo-branch">└</span>
