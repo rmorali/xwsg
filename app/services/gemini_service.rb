@@ -7,8 +7,9 @@ require 'set'
 
 class GeminiService
   BASE_URL         = 'https://generativelanguage.googleapis.com/v1beta/models'.freeze
-  COMBAT_MODELS    = %w[gemini-3.5-flash-lite gemini-3.5-flash].freeze
-  NARRATIVE_MODELS = %w[gemini-3.5-flash-lite gemini-3.5-flash].freeze
+  # Prioriza modelos 2.5 estáveis e econômicos (bem abaixo de US$ 10/mês em jogos diários)
+  COMBAT_MODELS    = %w[gemini-2.5-flash-lite gemini-2.5-flash].freeze
+  NARRATIVE_MODELS = %w[gemini-2.5-flash-lite gemini-2.5-flash].freeze
 
   STRATEGY_THINKING_BUDGET  = 512
   STRATEGY_MAX_OUTPUT       = 2048
@@ -455,12 +456,19 @@ class GeminiService
 
   def request_with_resilience(api_key:, system_prompt:, user_prompt:, temperature:, max_output_tokens:, response_mime_type:, response_schema:, disable_thinking:, thinking_budget: nil, preferred_models: NARRATIVE_MODELS, read_timeout: NARRATIVE_READ_TIMEOUT, pre_discovered_models: nil)
     discovered = pre_discovered_models || discover_flash_models(api_key)
-    models_to_try = (Array(preferred_models) + discovered).uniq
+    # Se a API retornou modelos disponíveis, prioriza os preferidos que existem nela + fallback descoberto
+    models_to_try = if discovered.any?
+                      ((Array(preferred_models) & discovered) + discovered).uniq
+                    else
+                      Array(preferred_models).uniq
+                    end
     last_err = nil
 
     models_to_try.each do |model|
-      model_disable_thinking = model.include?('lite') ? true : disable_thinking
-      model_thinking_budget  = model.include?('lite') ? nil : thinking_budget
+      # Modelos lite não recebem thinkingConfig (evita HTTP 400 INVALID_ARGUMENT)
+      is_lite = model.include?('lite')
+      model_disable_thinking = is_lite ? false : disable_thinking
+      model_thinking_budget  = is_lite ? nil : thinking_budget
 
       res = try_model(
         model: model,
@@ -486,9 +494,11 @@ class GeminiService
   def try_model(model:, api_key:, system_prompt:, user_prompt:, temperature:, max_output_tokens:, response_mime_type:, response_schema:, disable_thinking:, thinking_budget: nil, read_timeout: NARRATIVE_READ_TIMEOUT)
     use_thinking_flag = disable_thinking
     current_budget    = thinking_budget
+    use_schema        = response_schema.present?
     local_error       = nil
+    transient_retries = 0
 
-    2.times do |attempt|
+    4.times do |attempt|
       status, body = post_to_gemini(
         model: model,
         api_key: api_key,
@@ -497,7 +507,7 @@ class GeminiService
         temperature: temperature,
         max_output_tokens: max_output_tokens,
         response_mime_type: response_mime_type,
-        response_schema: response_schema,
+        response_schema: (use_schema ? response_schema : nil),
         disable_thinking: use_thinking_flag,
         thinking_budget: current_budget,
         read_timeout: read_timeout
@@ -521,29 +531,59 @@ class GeminiService
         local_error = "#{model}: HTTP 200 incompleto (#{finish_reason || 'sem texto'})"
         Rails.logger.warn("[GeminiService] #{local_error}")
 
-        if finish_reason == 'MAX_TOKENS' && !use_thinking_flag && attempt.zero?
-          use_thinking_flag = true
+        if finish_reason == 'MAX_TOKENS' && current_budget.present?
           current_budget = nil
+          use_thinking_flag = false
           next
         end
         break
-      elsif status == 400 && (use_thinking_flag || current_budget.present?) && body.to_s.include?('thinking')
-        use_thinking_flag = false
-        current_budget = nil
-        redo
-      elsif [429, 503, 504].include?(status)
+      elsif status == 400
+        api_error = extract_api_error(body)
+        down_error = api_error.downcase
+
+        if (use_thinking_flag || current_budget.present?) && down_error.include?('thinking')
+          Rails.logger.warn("[GeminiService] #{model} rejeitou thinkingConfig (HTTP 400): #{api_error}. Tentando novamente sem thinkingConfig.")
+          use_thinking_flag = false
+          current_budget = nil
+          next
+        elsif use_schema && (down_error.include?('schema') || down_error.include?('responseschema') || down_error.include?('response_schema'))
+          Rails.logger.warn("[GeminiService] #{model} rejeitou responseSchema (HTTP 400): #{api_error}. Tentando novamente apenas com JSON.")
+          use_schema = false
+          next
+        else
+          local_error = "#{model}: HTTP 400 - #{api_error}"
+          Rails.logger.error("[GeminiService] #{local_error}")
+          break
+        end
+      elsif [429, 503, 504].include?(status) && transient_retries < 1
+        transient_retries += 1
         local_error = "#{model}: HTTP #{status}"
         Rails.logger.warn("[GeminiService] #{model} indisponível/lento (HTTP #{status}), tentativa #{attempt + 1}...")
-        sleep(0.5 * (attempt + 1))
+        sleep(0.5 * transient_retries)
+        next
       else
-        api_msg = (JSON.parse(body).dig('error', 'message') rescue body.to_s[0..120])
-        local_error = "#{model}: HTTP #{status} - #{api_msg}"
+        api_error = extract_api_error(body)
+        local_error = "#{model}: HTTP #{status} - #{api_error}"
         Rails.logger.error("[GeminiService] #{local_error}")
         break
       end
     end
 
     { text: nil, error: local_error }
+  end
+
+  def extract_api_error(body)
+    parsed = JSON.parse(body.to_s)
+    err = parsed['error']
+    return body.to_s[0..500] unless err.is_a?(Hash)
+
+    parts = []
+    parts << err['status'] if err['status'].present?
+    parts << err['message'] if err['message'].present?
+    parts << "details=#{err['details'].to_json}" if err['details'].present?
+    parts.any? ? parts.join(' | ') : body.to_s[0..500]
+  rescue JSON::ParserError
+    body.to_s[0..500]
   end
 
   def post_to_gemini(model:, api_key:, system_prompt:, user_prompt:, temperature:, max_output_tokens:, response_mime_type:, response_schema:, disable_thinking:, thinking_budget: nil, read_timeout: NARRATIVE_READ_TIMEOUT)
@@ -592,7 +632,7 @@ class GeminiService
   end
 
   def discover_flash_models(api_key)
-    cached = Rails.cache.read('gemini_discovered_flash_models_v2')
+    cached = Rails.cache.read('gemini_discovered_flash_models_v3')
     return cached if cached.is_a?(Array) && cached.any?
 
     uri = URI(BASE_URL)
@@ -606,20 +646,20 @@ class GeminiService
       name = m['name'].to_s.downcase
       methods = m['supportedGenerationMethods'] || []
       name.include?('flash') &&
-        %w[image audio tts robotics computer 2.5 2.0 1.5].none? { |excluded| name.include?(excluded) } &&
+        %w[image audio tts robotics computer 2.0 1.5].none? { |excluded| name.include?(excluded) } &&
         methods.include?('generateContent')
     end.map { |m| m['name'].sub('models/', '') }
 
     sorted = flash_names.sort_by do |name|
       score = 10
-      score -= 4 if name.include?('3.5')
-      score -= 2 if name.include?('3.')
-      score += 1 if name.include?('lite')
-      score += 2 if name.include?('preview') || name.include?('exp')
+      score -= 4 if name.include?('2.5')
+      score -= 3 if name.include?('3.')
+      score -= 1 if name.include?('lite')
+      score += 3 if name.include?('preview') || name.include?('exp')
       score
     end
 
-    Rails.cache.write('gemini_discovered_flash_models_v2', sorted, expires_in: 6.hours) if sorted.any?
+    Rails.cache.write('gemini_discovered_flash_models_v3', sorted, expires_in: 6.hours) if sorted.any?
     sorted
   rescue StandardError
     []

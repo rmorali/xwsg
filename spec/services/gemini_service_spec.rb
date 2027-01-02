@@ -75,6 +75,77 @@ RSpec.describe GeminiService, type: :service do
       expect(result).to be_nil
       expect(service.last_error).to eq('Chave da API do Gemini não configurada')
     end
+
+    it 'omits thinkingConfig for lite models' do
+      models_response = instance_double(Net::HTTPSuccess, body: {
+        models: [
+          { name: 'models/gemini-2.5-flash-lite', supportedGenerationMethods: ['generateContent'] }
+        ]
+      }.to_json)
+      allow(models_response).to receive(:is_a?).with(Net::HTTPSuccess).and_return(true)
+
+      ok_response = instance_double(Net::HTTPResponse, code: '200', body: {
+        candidates: [{ content: { parts: [{ text: 'OK' }] } }]
+      }.to_json)
+
+      captured_payload = nil
+      allow(http_double).to receive(:request) do |req|
+        if req.is_a?(Net::HTTP::Get)
+          models_response
+        else
+          captured_payload = JSON.parse(req.body)
+          ok_response
+        end
+      end
+
+      result = service.ask(
+        system_prompt: 'Teste',
+        user_prompt: 'Teste',
+        disable_thinking: true
+      )
+
+      expect(result).to eq('OK')
+      expect(captured_payload['generationConfig']).not_to have_key('thinkingConfig')
+    end
+
+    it 'retries without responseSchema when API returns HTTP 400 mentioning schema' do
+      models_response = instance_double(Net::HTTPSuccess, body: {
+        models: [
+          { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] }
+        ]
+      }.to_json)
+      allow(models_response).to receive(:is_a?).with(Net::HTTPSuccess).and_return(true)
+
+      bad_request = instance_double(Net::HTTPResponse, code: '400', body: {
+        error: { status: 'INVALID_ARGUMENT', message: 'Invalid responseSchema provided' }
+      }.to_json)
+      ok_response = instance_double(Net::HTTPResponse, code: '200', body: {
+        candidates: [{ content: { parts: [{ text: '{"directives":[]}' }] } }]
+      }.to_json)
+
+      payloads = []
+      allow(http_double).to receive(:request) do |req|
+        if req.is_a?(Net::HTTP::Get)
+          models_response
+        else
+          payloads << JSON.parse(req.body)
+          payloads.size == 1 ? bad_request : ok_response
+        end
+      end
+
+      result = service.ask(
+        system_prompt: 'Teste',
+        user_prompt: 'Teste',
+        response_mime_type: 'application/json',
+        response_schema: { type: 'OBJECT', properties: { directives: { type: 'ARRAY' } } }
+      )
+
+      expect(result).to eq('{"directives":[]}')
+      expect(payloads.size).to eq(2)
+      expect(payloads[0]['generationConfig']).to have_key('responseSchema')
+      expect(payloads[1]['generationConfig']).not_to have_key('responseSchema')
+      expect(payloads[1].dig('generationConfig', 'responseMimeType')).to eq('application/json')
+    end
   end
 
   describe '#resolve_combats!' do
