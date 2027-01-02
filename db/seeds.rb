@@ -21,42 +21,42 @@ User.create!(email: 'setup@xwsg.com', password: '123456', squad: Squad.first, ad
 # Faixa de coordenadas: x (80..1700), y (29..1253)
 # Setores (string): 'Oeste' | 'Núcleo' | 'Leste' | 'Sul'
 
-alderaan      = Planet.create!(name: 'Alderaan', sector: 'Núcleo', x: 620, y: 430, credits: 0)
+alderaan      = Planet.create!(name: 'Alderaan', sector: 'Núcleo', x: 630, y: 415, credits: 0)
 aleen         = Planet.create!(name: 'Aleen', sector: 'Leste', x: 1521, y: 820, credits: 0)
-bespin        = Planet.create!(name: 'Bespin', sector: 'Oeste', x: 380, y: 380, credits: 0)
+bespin        = Planet.create!(name: 'Bespin', sector: 'Oeste', x: 360, y: 365, credits: 0)
 bonadan       = Planet.create!(name: 'Bonadan', sector: 'Leste', x: 1700, y: 440, credits: 0)
 concord_dawn  = Planet.create!(name: 'Concord Dawn', sector: 'Núcleo', x: 920, y: 390, credits: 0)
-corellia      = Planet.create!(name: 'Corellia', sector: 'Núcleo', x: 760, y: 580, credits: 0)
+corellia      = Planet.create!(name: 'Corellia', sector: 'Núcleo', x: 765, y: 590, credits: 0)
 coruscant     = Planet.create!(name: 'Coruscant', sector: 'Núcleo', x: 640, y: 220, credits: 0)
-dagobah       = Planet.create!(name: 'Dagobah', sector: 'Sul', x: 360, y: 1140, credits: 0)
+dagobah       = Planet.create!(name: 'Dagobah', sector: 'Sul', x: 360, y: 1155, credits: 0)
 dantooine     = Planet.create!(name: 'Dantooine', sector: 'Núcleo', x: 685, y: 29, credits: 0)
-endor         = Planet.create!(name: 'Endor', sector: 'Oeste', x: 330, y: 837, credits: 0)
-felucia       = Planet.create!(name: 'Felucia', sector: 'Leste', x: 1220, y: 250, credits: 0)
+endor         = Planet.create!(name: 'Endor', sector: 'Oeste', x: 310, y: 825, credits: 0)
+felucia       = Planet.create!(name: 'Felucia', sector: 'Leste', x: 1200, y: 255, credits: 0)
 fondor        = Planet.create!(name: 'Fondor', sector: 'Núcleo', x: 1000, y: 760, credits: 0)
 geonosis      = Planet.create!(name: 'Geonosis', sector: 'Sul', x: 1114, y: 930, credits: 0)
 hoth          = Planet.create!(name: 'Hoth', sector: 'Oeste', x: 380, y: 610, credits: 0)
-ilum          = Planet.create!(name: 'Ilum', sector: 'Oeste', x: 298, y: 190, credits: 0)
+ilum          = Planet.create!(name: 'Ilum', sector: 'Oeste', x: 325, y: 190, credits: 0)
 kamino        = Planet.create!(name: 'Kamino', sector: 'Leste', x: 1521, y: 1094, credits: 0)
-kashyyyk      = Planet.create!(name: 'Kashyyyk', sector: 'Leste', x: 1380, y: 420, credits: 0)
-kessel        = Planet.create!(name: 'Kessel', sector: 'Leste', x: 1479, y: 619, credits: 0)
-kuat          = Planet.create!(name: 'Kuat', sector: 'Núcleo', x: 1040, y: 590, credits: 0)
-malastare     = Planet.create!(name: 'Malastare', sector: 'Núcleo', x: 671, y: 745, credits: 0)
+kashyyyk      = Planet.create!(name: 'Kashyyyk', sector: 'Leste', x: 1385, y: 425, credits: 0)
+kessel        = Planet.create!(name: 'Kessel', sector: 'Leste', x: 1515, y: 615, credits: 0)
+kuat          = Planet.create!(name: 'Kuat', sector: 'Núcleo', x: 1020, y: 575, credits: 0)
+malastare     = Planet.create!(name: 'Malastare', sector: 'Núcleo', x: 675, y: 760, credits: 0)
 mandalore     = Planet.create!(name: 'Mandalore', sector: 'Núcleo', x: 900, y: 210, credits: 0)
-mon_calamari  = Planet.create!(name: 'Mon Calamari', sector: 'Leste', x: 1420, y: 90, credits: 0)
-mustafar      = Planet.create!(name: 'Mustafar', sector: 'Oeste', x: 140, y: 990, credits: 0)
-mygeeto       = Planet.create!(name: 'Mygeeto', sector: 'Oeste', x: 80, y: 150, credits: 0)
+mon_calamari  = Planet.create!(name: 'Mon Calamari', sector: 'Leste', x: 1420, y: 80, credits: 0)
+mustafar      = Planet.create!(name: 'Mustafar', sector: 'Oeste', x: 110, y: 1000, credits: 0)
+mygeeto       = Planet.create!(name: 'Mygeeto', sector: 'Oeste', x: 60, y: 130, credits: 0)
 naboo         = Planet.create!(name: 'Naboo', sector: 'Sul', x: 840, y: 940, credits: 0)
-nal_hutta     = Planet.create!(name: 'Nal Hutta', sector: 'Leste', x: 1254, y: 727, credits: 0)
-ord_mantell   = Planet.create!(name: 'Ord Mantell', sector: 'Sul', x: 535, y: 895, credits: 0)
+nal_hutta     = Planet.create!(name: 'Nal Hutta', sector: 'Leste', x: 1260, y: 745, credits: 0)
+ord_mantell   = Planet.create!(name: 'Ord Mantell', sector: 'Sul', x: 560, y: 930, credits: 0)
 polis_massa   = Planet.create!(name: 'Polis Massa', sector: 'Oeste', x: 120, y: 640, credits: 0)
-rattatak      = Planet.create!(name: 'Rattatak', sector: 'Oeste', x: 120, y: 420, credits: 0)
+rattatak      = Planet.create!(name: 'Rattatak', sector: 'Oeste', x: 110, y: 420, credits: 0)
 rodia         = Planet.create!(name: 'Rodia', sector: 'Sul', x: 1120, y: 1300, credits: 0)
-ryloth        = Planet.create!(name: 'Ryloth', sector: 'Sul', x: 920, y: 1140, credits: 0)
+ryloth        = Planet.create!(name: 'Ryloth', sector: 'Sul', x: 925, y: 1130, credits: 0)
 sullust       = Planet.create!(name: 'Sullust', sector: 'Sul', x: 738, y: 1300, credits: 0)
 tatooine      = Planet.create!(name: 'Tatooine', sector: 'Sul', x: 1240, y: 1100, credits: 0)
 terminus      = Planet.create!(name: 'Terminus', sector: 'Oeste', x: 95, y: 1230, credits: 0)
 utapau        = Planet.create!(name: 'Utapau', sector: 'Sul', x: 610, y: 1120, credits: 0)
-yavin_iv      = Planet.create!(name: 'Yavin IV', sector: 'Leste', x: 1620, y: 250, credits: 0)
+yavin_iv      = Planet.create!(name: 'Yavin IV', sector: 'Leste', x: 1635, y: 265, credits: 0)
 
 Route.create!([
   { vector_a: mygeeto, vector_b: ilum, distance: 1 },
@@ -100,6 +100,7 @@ Route.create!([
   { vector_a: kessel, vector_b: nal_hutta, distance: 1 },
   { vector_a: kessel, vector_b: aleen, distance: 1 },
   { vector_a: aleen, vector_b: kamino, distance: 1 },
+  { vector_a: aleen, vector_b: geonosis, distance: 1 },
   { vector_a: tatooine, vector_b: kamino, distance: 1 },
   { vector_a: nal_hutta, vector_b: aleen, distance: 1 },
   { vector_a: dagobah, vector_b: utapau, distance: 1 },
