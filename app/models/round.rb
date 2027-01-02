@@ -12,6 +12,10 @@ class Round < ApplicationRecord
     last
   end
 
+  def self.game_started?
+    Fleet.exists? || Squad.sum(:credits).to_i.positive? || current.number.positive?
+  end
+
   def self.reset!
     delete_all
     reset_pk_sequence!

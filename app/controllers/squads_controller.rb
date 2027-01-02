@@ -15,6 +15,10 @@ class SquadsController < ApplicationController
   def create
     return redirect_to map_squads_path if current_squad.present?
 
+    if Round.game_started?
+      return redirect_to new_squad_path, alert: 'A partida já foi iniciada. Não é possível criar um novo esquadrão — aliste-se em um existente.'
+    end
+
     @squad = Squad.new(squad_params)
     @squad.color = resolve_color(squad_params[:color])
     @squad.credits = 0
@@ -127,6 +131,7 @@ class SquadsController < ApplicationController
   private
 
   def load_form_collections
+    @game_started = Round.game_started?
     @factions = Faction.all
     @colors = build_color_options(nil, include_current: false)
     @taken_colors = Squad.where.not(color: [nil, '']).pluck(:color).map(&:upcase)

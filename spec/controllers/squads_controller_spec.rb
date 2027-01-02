@@ -41,4 +41,19 @@ RSpec.describe SquadsController, type: :controller do
       expect(response).to redirect_to(new_squad_path)
     end
   end
+
+  describe 'POST #create' do
+    it 'blocks creating a new squad after the game has started' do
+      faction = create(:faction)
+      user = create(:user, squad_id: nil)
+      allow(Round).to receive(:game_started?).and_return(true)
+      sign_in user
+
+      expect do
+        post :create, params: { squad: { name: 'Late Squad', color: '#38BDF8', faction_id: faction.id } }
+      end.not_to change(Squad, :count)
+
+      expect(response).to redirect_to(new_squad_path)
+    end
+  end
 end

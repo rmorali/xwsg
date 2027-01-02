@@ -6,57 +6,64 @@
       <%= image_tag('star wars.png', alt: 'XWSG') %>
     </div>
 
-    <h2 class="tactical-title">Novo Esquadrão</h2>
-    <p class="tactical-subtitle">Defina o indicativo, a cor tática e a facção da sua frota</p>
+    <% if @game_started %>
+      <h2 class="tactical-title">Alistamento de Esquadrão</h2>
+      <p class="tactical-subtitle">A partida já foi iniciada. Não é possível criar novos esquadrões — escolha um esquadrão existente para se alistar.</p>
+    <% else %>
+      <h2 class="tactical-title">Novo Esquadrão</h2>
+      <p class="tactical-subtitle">Defina o indicativo, a cor tática e a facção da sua frota</p>
 
-    <%= simple_form_for @squad do |f| %>
-      <%= f.error_notification %>
+      <%= simple_form_for @squad do |f| %>
+        <%= f.error_notification %>
 
-      <div class="xwsg-form-stack">
-        <div class="xwsg-field-block">
-          <label class="xwsg-field-label" for="squad_name">Nome do Esquadrão</label>
-          <%= f.input :name,
-                      label: false,
-                      error: 'Informe o nome do esquadrão',
-                      input_html: {
-                        class: 'xwsg-control',
-                        placeholder: 'Ex.: Esquadrão Rogue',
-                        autocomplete: 'off',
-                        autofocus: true
-                      } %>
+        <div class="xwsg-form-stack">
+          <div class="xwsg-field-block">
+            <label class="xwsg-field-label" for="squad_name">Nome do Esquadrão</label>
+            <%= f.input :name,
+                        label: false,
+                        error: 'Informe o nome do esquadrão',
+                        input_html: {
+                          class: 'xwsg-control',
+                          placeholder: 'Ex.: Esquadrão Rogue',
+                          autocomplete: 'off',
+                          autofocus: true
+                        } %>
+          </div>
+
+          <div class="xwsg-field-block">
+            <label class="xwsg-field-label" for="new_squad_color_trigger">
+              Cor Tática <span class="xwsg-field-hint">(• em uso)</span>
+            </label>
+            <%= render 'squads/color_picker',
+                       form: f,
+                       picker_id: 'new_squad_color',
+                       target_container_id: 'squad_new_card',
+                       colors: @colors,
+                       taken_colors: @taken_colors %>
+          </div>
+
+          <div class="xwsg-field-block">
+            <label class="xwsg-field-label" for="squad_faction_id">Facção</label>
+            <%= f.input :faction_id,
+                        collection: @factions,
+                        include_blank: false,
+                        label: false,
+                        input_html: { class: 'xwsg-control' } %>
+          </div>
+
+          <div class="xwsg-submit-wrap">
+            <%= f.submit 'Criar Esquadrão', class: 'btn-tactical-primary' %>
+          </div>
         </div>
-
-        <div class="xwsg-field-block">
-          <label class="xwsg-field-label" for="new_squad_color_trigger">
-            Cor Tática <span class="xwsg-field-hint">(• em uso)</span>
-          </label>
-          <%= render 'squads/color_picker',
-                     form: f,
-                     picker_id: 'new_squad_color',
-                     target_container_id: 'squad_new_card',
-                     colors: @colors,
-                     taken_colors: @taken_colors %>
-        </div>
-
-        <div class="xwsg-field-block">
-          <label class="xwsg-field-label" for="squad_faction_id">Facção</label>
-          <%= f.input :faction_id,
-                      collection: @factions,
-                      include_blank: false,
-                      label: false,
-                      input_html: { class: 'xwsg-control' } %>
-        </div>
-
-        <div class="xwsg-submit-wrap">
-          <%= f.submit 'Criar Esquadrão', class: 'btn-tactical-primary' %>
-        </div>
-      </div>
+      <% end %>
     <% end %>
 
     <% if @existing_squads.present? %>
-      <hr style="margin: 1.5rem 0; border-color: rgba(148, 163, 184, 0.2);">
-      <h3 class="tactical-title" style="font-size: 1.1rem;">Alistar-se em Esquadrão Existente</h3>
-      <p class="tactical-subtitle">Ou assuma o comando de um esquadrão já ativo na galáxia</p>
+      <% unless @game_started %>
+        <hr style="margin: 1.5rem 0; border-color: rgba(148, 163, 184, 0.2);">
+        <h3 class="tactical-title" style="font-size: 1.1rem;">Alistar-se em Esquadrão Existente</h3>
+        <p class="tactical-subtitle">Ou assuma o comando de um esquadrão já ativo na galáxia</p>
+      <% end %>
 
       <div class="xwsg-form-stack">
         <% @existing_squads.each do |existing_squad| %>

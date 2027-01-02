@@ -49,7 +49,7 @@ class SetupsController < ApplicationController
   end
 
   def new_game
-    if Fleet.none? && Squad.sum(:credits).to_i.zero?
+    unless Round.game_started?
       GameLogic.new.new_game!
       @round = Round.current
     else

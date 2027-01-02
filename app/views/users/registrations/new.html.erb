@@ -32,9 +32,16 @@
 
         <div class="auth-field">
           <label class="auth-label">
-            ESQUADRÃO <span class="auth-hint">(vazio para criar novo)</span>
+            ESQUADRÃO
+            <% if @game_started %>
+              <span class="auth-hint">(partida em andamento — apenas alistamento)</span>
+            <% else %>
+              <span class="auth-hint">(vazio para criar novo)</span>
+            <% end %>
           </label>
-          <%= f.collection_select(:squad_id, Squad.all, :id, :name, { include_blank: '— Criar Novo Esquadrão —' }, { class: 'auth-select' }) %>
+          <% squads_for_select = @available_squads || Squad.where.not(id: User.admin_squad_ids).order(:name) %>
+          <% blank_option = @game_started ? '— Selecione um Esquadrão —' : '— Criar Novo Esquadrão —' %>
+          <%= f.collection_select(:squad_id, squads_for_select, :id, :name, { include_blank: blank_option }, { class: 'auth-select', required: @game_started }) %>
         </div>
 
         <div class="auth-actions">
